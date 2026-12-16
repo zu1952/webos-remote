@@ -1,0 +1,3 @@
+"NSLocalNetworkUsageDescription" = "Доступ к локальной сети нужен для поиска и управления вашим Smart TV по Wi-Fi.";
+"NSMicrophoneUsageDescription" = "Доступ к микрофону используется только при нажатии кнопки голосового ввода для поиска на ТВ.";
+"NSSpeechRecognitionUsageDescription" = "Распознавание речи используется для голосового поиска и ввода текста на телевизоре.";

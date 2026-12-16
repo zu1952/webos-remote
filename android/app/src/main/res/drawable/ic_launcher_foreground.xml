@@ -1,0 +1,100 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:translateX="54"
+        android:translateY="54"
+        android:scaleX="0.041"
+        android:scaleY="0.041">
+        <group
+            android:translateX="-500"
+            android:translateY="-522">
+
+            <!-- TV Stand & Frame Shadow -->
+            <path
+                android:fillColor="#38000000"
+                android:pathData="M331,712 H597 A17,17 0 0 1 614,729 V729 A17,17 0 0 1 597,746 H331 A17,17 0 0 1 314,729 V729 A17,17 0 0 1 331,712 Z" />
+            <path
+                android:fillColor="#38000000"
+                android:pathData="M186,212 H742 A58,58 0 0 1 800,270 V624 A58,58 0 0 1 742,682 H186 A58,58 0 0 1 128,624 V270 A58,58 0 0 1 186,212 Z" />
+
+            <!-- White TV Stand & Bezel -->
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M414,658 H514 V704 H414 Z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M331,698 H597 A17,17 0 0 1 614,715 V715 A17,17 0 0 1 597,732 H331 A17,17 0 0 1 314,715 V715 A17,17 0 0 1 331,698 Z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M186,194 H742 A58,58 0 0 1 800,252 V606 A58,58 0 0 1 742,664 H186 A58,58 0 0 1 128,606 V252 A58,58 0 0 1 186,194 Z" />
+
+            <!-- Glossy Dark Sapphire Screen -->
+            <path
+                android:fillColor="#0D1F45"
+                android:pathData="M198,234 H730 A30,30 0 0 1 760,264 V594 A30,30 0 0 1 730,624 H198 A30,30 0 0 1 168,594 V264 A30,30 0 0 1 198,234 Z" />
+
+            <!-- Clipped Diagonal Glass Sheen -->
+            <group>
+                <clip-path android:pathData="M198,234 H730 A30,30 0 0 1 760,264 V594 A30,30 0 0 1 730,624 H198 A30,30 0 0 1 168,594 V264 A30,30 0 0 1 198,234 Z" />
+                <path
+                    android:fillColor="#16FFFFFF"
+                    android:pathData="M168,234 L506,234 L298,624 L168,624 Z" />
+            </group>
+
+            <!-- Wireless Sync Arcs inside TV Screen -->
+            <path
+                android:pathData="M385,488 A210,210 0 0 1 568,323"
+                android:strokeWidth="16"
+                android:strokeColor="#E0F2FE"
+                android:strokeAlpha="0.35"
+                android:strokeLineCap="round" />
+            <path
+                android:pathData="M446,496 A148,148 0 0 1 569,385"
+                android:strokeWidth="32"
+                android:strokeColor="#E0F2FE"
+                android:strokeLineCap="round" />
+            <path
+                android:pathData="M507,508 A86,86 0 0 1 575,447"
+                android:strokeWidth="32"
+                android:strokeColor="#E0F2FE"
+                android:strokeLineCap="round" />
+            <path
+                android:fillColor="#E0F2FE"
+                android:pathData="M542,504 A20,20 0 1 0 582,504 A20,20 0 1 0 542,504 Z" />
+
+            <!-- Remote Drop Shadow -->
+            <path
+                android:fillColor="#48000000"
+                android:pathData="M696,414 H754 A104,104 0 0 1 858,518 V764 A104,104 0 0 1 754,868 H696 A104,104 0 0 1 592,764 V518 A104,104 0 0 1 696,414 Z" />
+
+            <!-- White Upright Pill Remote -->
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M710,396 H768 A104,104 0 0 1 872,500 V746 A104,104 0 0 1 768,850 H710 A104,104 0 0 1 606,746 V500 A104,104 0 0 1 710,396 Z" />
+
+            <!-- Top Indicator Dot -->
+            <path
+                android:fillColor="#1E293B"
+                android:pathData="M721,474 A18,18 0 1 0 757,474 A18,18 0 1 0 721,474 Z" />
+
+            <!-- OK Ring Recess & Stroke -->
+            <path
+                android:fillColor="#F0F9FF"
+                android:pathData="M687,608 A52,52 0 1 0 791,608 A52,52 0 1 0 687,608 Z" />
+            <path
+                android:pathData="M669,608 A70,70 0 1 0 809,608 A70,70 0 1 0 669,608 Z"
+                android:strokeWidth="38"
+                android:strokeColor="#1D78E8" />
+
+            <!-- Bottom Pill Button -->
+            <path
+                android:fillColor="#CBD5E1"
+                android:pathData="M706,746 H772 A11,11 0 0 1 783,757 V757 A11,11 0 0 1 772,768 H706 A11,11 0 0 1 695,757 V757 A11,11 0 0 1 706,746 Z" />
+
+        </group>
+    </group>
+</vector>

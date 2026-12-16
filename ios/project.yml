@@ -1,0 +1,72 @@
+name: RemoteControl
+options:
+  bundleIdPrefix: dev.zu1952
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "15.4"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    SUPPORTS_MACCATALYST: "NO"
+    GENERATE_INFOPLIST_FILE: "NO"
+targets:
+  SmartTVRemote:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Shared
+      - path: SmartTVRemote/Assets.xcassets
+      - path: SmartTVRemote/en.lproj
+      - path: SmartTVRemote/ru.lproj
+      - path: SmartTVRemote/kk.lproj
+      - path: SmartTVRemote/ky.lproj
+      - path: SmartTVRemote/uz.lproj
+    info:
+      path: SmartTVRemote/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.zu1952.webosremote
+        PRODUCT_NAME: SmartTVRemote
+        INFOPLIST_FILE: SmartTVRemote/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) BRAND_GENERIC"
+        MARKETING_VERSION: "0.2.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Automatic
+  RemoteControlTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Tests
+    dependencies:
+      - target: SmartTVRemote
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.zu1952.webosremote.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/SmartTVRemote.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SmartTVRemote"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        GENERATE_INFOPLIST_FILE: "YES"
+schemes:
+  SmartTVRemote:
+    build:
+      targets:
+        SmartTVRemote: all
+        RemoteControlTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - RemoteControlTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

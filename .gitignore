@@ -1,0 +1,30 @@
+# Gradle & Android
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# webOS diagnostic probe runtime outputs
+tools/webos-probe/.webos-keys.json
+tools/webos-probe/report.json
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.vscode/
+
+# iOS & Expo EAS
+node_modules/
+/build/
+ios/build/
+ios/DerivedData/
+ios/RemoteControl.xcodeproj/xcuserdata/
+ios/RemoteControl.xcodeproj/project.xcworkspace/xcuserdata/
+*.p8

@@ -1,0 +1,54 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "ios-simulator": {
+      "env": {
+        "IOS_SCHEME": "SmartTVRemote",
+        "IOS_CONFIGURATION": "Debug",
+        "RUN_IOS_TESTS": "1"
+      },
+      "ios": {
+        "image": "latest",
+        "config": "ios-simulator.yml",
+        "simulator": true,
+        "scheme": "SmartTVRemote",
+        "buildConfiguration": "Debug"
+      }
+    },
+    "ios-preview": {
+      "distribution": "internal",
+      "env": {
+        "IOS_SCHEME": "SmartTVRemote",
+        "IOS_CONFIGURATION": "Release"
+      },
+      "ios": {
+        "image": "latest",
+        "config": "ios-native.yml",
+        "scheme": "SmartTVRemote",
+        "buildConfiguration": "Release"
+      }
+    },
+    "ios-production": {
+      "distribution": "store",
+      "autoIncrement": true,
+      "env": {
+        "IOS_SCHEME": "SmartTVRemote",
+        "IOS_CONFIGURATION": "Release"
+      },
+      "ios": {
+        "image": "latest",
+        "config": "ios-native.yml",
+        "scheme": "SmartTVRemote",
+        "buildConfiguration": "Release"
+      }
+    }
+  },
+  "submit": {
+    "ios-production": {
+      "ios": {}
+    }
+  }
+}

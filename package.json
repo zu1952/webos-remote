@@ -1,0 +1,11 @@
+{
+  "name": "webos-remote",
+  "version": "0.2.0",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "ios:eas:sim": "eas build --platform ios --profile ios-simulator",
+    "ios:eas:preview": "eas build --platform ios --profile ios-preview",
+    "ios:eas:prod": "eas build --platform ios --profile ios-production",
+    "ios:eas:submit": "eas submit --platform ios --profile ios-production"
+  }
+}

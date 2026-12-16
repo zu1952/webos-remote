@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="splash_subtitle">ПУЛЬТ ДЛЯ ТВ</string>
+    <string name="splash_searching">Поиск телевизора...</string>
+    <string name="platform_label_remote">Пульт</string>
+
+    <string name="mode_dpad">Крестовина</string>
+    <string name="mode_touchpad">Тачпад</string>
+    <string name="mode_numpad">0...9</string>
+    <string name="tab_smart_hub">Smart Hub</string>
+    <string name="tab_remote">Пульт</string>
+
+    <string name="action_close">Закрыть</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_done">Готово</string>
+    <string name="action_retry">Повторить</string>
+    <string name="action_open">Открыть</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_connect">Подключить</string>
+    <string name="action_send">Отправить</string>
+    <string name="action_clear">Очистить</string>
+    <string name="action_search">Найти</string>
+    <string name="action_power_on">Включить</string>
+    <string name="action_power_off">Выключить</string>
+    <string name="voice_prompt">Скажите запрос для ТВ</string>
+
+    <string name="language_title">Язык приложения</string>
+    <string name="language_button_cd">Язык</string>
+    <string name="language_system">Системный (по языку телефона)</string>
+    <string name="language_system_subtitle">Сейчас: %1$s</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_kazakh">Қазақша</string>
+    <string name="language_kyrgyz">Кыргызча</string>
+    <string name="language_uzbek">Özbekça</string>
+    <string name="language_english">English</string>
+
+    <string name="cd_add_by_ip">Добавить по IP</string>
+    <string name="cd_search_tv">Поиск ТВ</string>
+    <string name="discovery_hint_title">Подключение к Smart TV</string>
+    <string name="discovery_hint_body">1. Включите телевизор и убедитесь, что ТВ и телефон в одной Wi-Fi сети (VPN выключен).\n2. Нажмите «Найти ТВ» и выберите ваш телевизор.\n3. Подтвердите подключение на экране ТВ.\n\nЧтобы позже включать выключенный ТВ с телефона: Настройки → Все настройки → Общие → Внешние устройства → Включение ТВ с мобильного → Включить через Wi-Fi.</string>
+    <string name="discovery_searching">Поиск...</string>
+    <string name="discovery_find_tv">Найти ТВ</string>
+    <string name="discovery_enter_ip">Ввести IP</string>
+    <string name="discovery_my_devices">Мои устройства</string>
+    <string name="discovery_found_network">Найденные в сети</string>
+    <string name="cd_actions">Действия</string>
+    <string name="add_dialog_title">Добавить ТВ по IP</string>
+    <string name="add_dialog_ip_label">IP-адрес (например 192.168.8.35)</string>
+    <string name="add_dialog_name_label">Название (необязательно)</string>
+    <string name="add_dialog_mac_label">MAC-адрес для WoL (необязательно)</string>
+
+    <string name="status_connecting">Подключение...</string>
+    <string name="status_off_wake_hint">Выключен • нажмите ⏻ чтобы включить</string>
+    <string name="status_sleep_wake_hint">В режиме сна • нажмите ⏻ чтобы включить</string>
+    <string name="status_now_app">Сейчас: %1$s</string>
+    <string name="cd_devices_list">Список устройств</string>
+    <string name="cd_volume_down">Тише</string>
+    <string name="cd_volume_up">Громче</string>
+    <string name="cd_mute">Без звука</string>
+    <string name="cd_switch_to_speakers">Переключить звук на динамики (удерживайте для настройки)</string>
+    <string name="cd_switch_to_headphones">Переключить звук на наушники (удерживайте для настройки)</string>
+    <string name="audio_config_title">Настройка аудио-кнопки</string>
+    <string name="audio_current_on_tv">Сейчас на ТВ: %1$s</string>
+    <string name="audio_role_speakers">Динамики</string>
+    <string name="audio_role_headphones">Наушники</string>
+    <string name="audio_other_role_hint">Сейчас назначен для «%1$s» (поменяются местами)</string>
+    <string name="audio_now_badge">Сейчас</string>
+    <string name="keyboard_dialog_title">Ввод текста на ТВ</string>
+    <string name="keyboard_dialog_placeholder">Введите запрос или текст...</string>
+    <string name="keyboard_delete_char_tv">Удалить символ на ТВ</string>
+
+    <string name="now_playing_fallback">Сейчас воспроизводится</string>
+    <string name="now_playing_paused">На паузе</string>
+    <string name="now_playing_idle">Ничего не воспроизводится</string>
+    <string name="now_playing_state_active">Сейчас играет</string>
+    <string name="now_playing_yt_queue_hint">Нажмите, чтобы открыть очередь воспроизведения</string>
+    <string name="now_playing_playback_controls">Управление воспроизведением</string>
+    <string name="now_playing_yt_search_hint">Найдите ролик через поиск</string>
+    <string name="now_playing_pick_on_tv">Выберите контент на экране ТВ</string>
+    <string name="cd_search_videos">Поиск видео</string>
+    <string name="browser_url_placeholder">Введите URL или поисковый запрос...</string>
+    <string name="cd_send_to_tv">Отправить на ТВ</string>
+    <string name="live_channel_minus">Канал −</string>
+    <string name="live_channel_plus">Канал +</string>
+    <string name="live_channel_list">Список каналов</string>
+    <string name="cd_info">Инфо</string>
+    <string name="cd_pause">Пауза</string>
+    <string name="cd_play">Воспроизвести</string>
+    <string name="cd_up">Вверх</string>
+    <string name="cd_down">Вниз</string>
+    <string name="cd_left">Влево</string>
+    <string name="cd_right">Вправо</string>
+    <string name="cd_next_video">Следующее видео</string>
+    <string name="cd_fast_forward">Быстрая перемотка вперёд</string>
+    <string name="cd_subtitles">Субтитры</string>
+    <string name="cd_fast_rewind">Быстрая перемотка назад</string>
+    <string name="cd_back">Назад</string>
+
+    <string name="smarthub_active_app_banner">Открыто: %1$s • Управление</string>
+    <string name="cd_open_active_app">К управлению приложением</string>
+    <string name="smarthub_inputs_title">Источники сигнала (HDMI / AV)</string>
+    <string name="smarthub_live_tv">ТВ (Эфир)</string>
+    <string name="smarthub_apps_title">Приложения Smart TV (%1$d)</string>
+    <string name="smarthub_channels_chip">Каналы (%1$d)</string>
+    <string name="smarthub_loading_apps">Загрузка списка приложений с телевизора...</string>
+
+    <string name="cd_inputs">Входы</string>
+    <string name="cd_mic">Микрофон</string>
+    <string name="touchpad_magic_remote">Тачпад Air Mouse</string>
+    <string name="remote_ch_up">Канал +</string>
+    <string name="remote_ch_down">Канал −</string>
+    <string name="cd_tv_channels">ТВ-каналы</string>
+    <string name="cd_stop">Стоп</string>
+    <string name="cd_home">Домой</string>
+    <string name="cd_settings">Настройки</string>
+    <string name="inputs_dialog_title">Выбор входа</string>
+    <string name="status_active">Активен</string>
+    <string name="inputs_open_tv_panel">Открыть на ТВ</string>
+    <string name="more_params_title">Параметры</string>
+    <string name="param_info">Информация (Info)</string>
+    <string name="param_guide">Телегид (Guide)</string>
+    <string name="param_subtitles">Субтитры (CC)</string>
+    <string name="param_audio_track">Аудиодорожка (AD)</string>
+    <string name="param_all_tv_settings">Все настройки ТВ</string>
+
+    <string name="touchpad_swipe_title">Свайп-тачпад</string>
+    <string name="touchpad_connecting">Тачпад подключается...</string>
+    <string name="touchpad_swipe_hint">Свайп — навигация • Нажатие — OK</string>
+    <string name="touchpad_cursor_hint">Проведите для курсора • Нажмите для выбора</string>
+    <string name="touchpad_scroll">Скролл</string>
+
+    <string name="cd_voice_hold_keyboard">Голосовой ввод (удерживайте для клавиатуры)</string>
+    <string name="cd_keyboard_hold_voice">Клавиатура (удерживайте для микрофона)</string>
+    <string name="yt_search_title">Поиск на YouTube</string>
+    <string name="yt_search_placeholder">Название видео...</string>
+    <string name="yt_search_empty_hint">Нажмите кнопку ввода (удерживайте для смены микрофона и клавиатуры), затем выберите ролик.</string>
+    <string name="yt_search_no_results">Ничего не найдено по запросу «%1$s».</string>
+    <string name="yt_queue_title">Очередь воспроизведения</string>
+    <string name="yt_queue_subtitle_fallback">Далее на YouTube</string>
+    <string name="cd_refresh_queue">Обновить очередь</string>
+    <string name="yt_queue_empty">Сейчас на YouTube ничего не воспроизводится.</string>
+    <string name="yt_queue_find_video">Найти видео</string>
+    <string name="yt_queue_badge_playing">Сейчас играет</string>
+    <string name="yt_queue_badge_up_next">Далее на ТВ</string>
+    <string name="cd_service_info">Сервис и инфо</string>
+    <string name="cd_copy_sn">Скопировать S/N</string>
+</resources>

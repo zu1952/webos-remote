@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Optional: Request com.apple.developer.networking.multicast from Apple Developer portal
+	     for full UDP SSDP multicast discovery on physical iPhones. Without this entitlement,
+	     the app automatically uses its fast LAN TCP sweep fallback on ports 3001/3000. -->
+	<key>com.apple.developer.networking.multicast</key>
+	<true/>
+</dict>
+</plist>

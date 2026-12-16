@@ -1,0 +1,60 @@
+build:
+  name: Pure SwiftUI iOS Simulator Build & Test
+  steps:
+    - eas/checkout
+    - run:
+        name: Ensure Xcode project is up to date (optional XcodeGen)
+        working_directory: ./ios
+        command: |
+          if command -v xcodegen >/dev/null 2>&1; then
+            xcodegen generate --spec project.yml
+          else
+            echo "Using committed ios/RemoteControl.xcodeproj"
+          fi
+    - run:
+        name: Build iOS Simulator App
+        working_directory: ./ios
+        command: |
+          set -euo pipefail
+          SCHEME="${IOS_SCHEME:-SmartTVRemote}"
+          CONFIG="${IOS_CONFIGURATION:-Debug}"
+          xcodebuild \
+            -project RemoteControl.xcodeproj \
+            -scheme "$SCHEME" \
+            -configuration "$CONFIG" \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ./DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+    - run:
+        name: Run XCTest Unit Tests
+        working_directory: ./ios
+        command: |
+          set -euo pipefail
+          if [ "${RUN_IOS_TESTS:-0}" = "1" ]; then
+            SIM_DEST=$(xcrun simctl list devices available iPhone | grep -m 1 -Eo '[0-9A-F-]{36}' || true)
+            if [ -n "$SIM_DEST" ]; then
+              xcodebuild test \
+                -project RemoteControl.xcodeproj \
+                -scheme "$SCHEME" \
+                -destination "platform=iOS Simulator,id=$SIM_DEST" \
+                -derivedDataPath ./DerivedData \
+                CODE_SIGNING_ALLOWED=NO
+            else
+              echo "No iPhone simulator UDID found, skipping unit test execution."
+            fi
+          fi
+    - run:
+        name: Package Simulator App Archive
+        working_directory: ./ios
+        command: |
+          set -euo pipefail
+          SCHEME="${IOS_SCHEME:-SmartTVRemote}"
+          CONFIG="${IOS_CONFIGURATION:-Debug}"
+          APP_DIR="./DerivedData/Build/Products/${CONFIG}-iphonesimulator"
+          mkdir -p ../build
+          tar -czf "../build/${SCHEME}-simulator.tar.gz" -C "$APP_DIR" "${SCHEME}.app"
+    - eas/find_and_upload_build_artifacts:
+        inputs:
+          application_archive_path: build/*.tar.gz

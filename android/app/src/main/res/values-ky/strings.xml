@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="splash_subtitle">ТВ ПУЛЬТУ</string>
+    <string name="splash_searching">Сыналгы изделүүдө...</string>
+    <string name="platform_label_remote">Пульт</string>
+
+    <string name="mode_dpad">Крестче</string>
+    <string name="mode_touchpad">Тачпад</string>
+    <string name="mode_numpad">0...9</string>
+    <string name="tab_smart_hub">Smart Hub</string>
+    <string name="tab_remote">Пульт</string>
+
+    <string name="action_close">Жабуу</string>
+    <string name="action_cancel">Жокко чыгаруу</string>
+    <string name="action_done">Даяр</string>
+    <string name="action_retry">Кайталоо</string>
+    <string name="action_open">Ачуу</string>
+    <string name="action_delete">Өчүрүү</string>
+    <string name="action_connect">Туташтыруу</string>
+    <string name="action_send">Жөнөтүү</string>
+    <string name="action_clear">Тазалоо</string>
+    <string name="action_search">Издөө</string>
+    <string name="action_power_on">Күйгүзүү</string>
+    <string name="action_power_off">Өчүрүү</string>
+    <string name="voice_prompt">ТВ үчүн сурамды айтыңыз</string>
+
+    <string name="language_title">Колдонмо тили</string>
+    <string name="language_button_cd">Тил</string>
+    <string name="language_system">Тутумдук (телефон тили боюнча)</string>
+    <string name="language_system_subtitle">Азыр: %1$s</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_kazakh">Қазақша</string>
+    <string name="language_kyrgyz">Кыргызча</string>
+    <string name="language_uzbek">Özbekça</string>
+    <string name="language_english">English</string>
+
+    <string name="cd_add_by_ip">IP аркылуу кошуу</string>
+    <string name="cd_search_tv">ТВ издөө</string>
+    <string name="discovery_hint_title">Smart TV-га туташуу</string>
+    <string name="discovery_hint_body">1. Сыналгыны күйгүзүңүз жана ТВ менен телефон бир Wi-Fi тармагында экенин текшериңиз (VPN өчүк).\n2. «ТВ табуу» басып, сыналгыңызды тандаңыз.\n3. Сыналгы экранындагы туташуу сурамын ырастаңыз.\n\nКийин өчүк ТВны телефондон күйгүзүү үчүн: Жөндөөлөр → Бардык жөндөөлөр → Жалпы → Сырткы түзмөктөр → ТВны мобилдик түзмөктөн күйгүзүү → Wi-Fi аркылуу күйгүзүү.</string>
+    <string name="discovery_searching">Издөө...</string>
+    <string name="discovery_find_tv">ТВ табуу</string>
+    <string name="discovery_enter_ip">IP киргизүү</string>
+    <string name="discovery_my_devices">Менин түзмөктөрүм</string>
+    <string name="discovery_found_network">Тармактан табылгандар</string>
+    <string name="cd_actions">Аракеттер</string>
+    <string name="add_dialog_title">ТВны IP аркылуу кошуу</string>
+    <string name="add_dialog_ip_label">IP дареги (мисалы, 192.168.8.35)</string>
+    <string name="add_dialog_name_label">Аталышы (милдеттүү эмес)</string>
+    <string name="add_dialog_mac_label">WoL үчүн MAC дареги (милдеттүү эмес)</string>
+
+    <string name="status_connecting">Туташууда...</string>
+    <string name="status_off_wake_hint">Өчүк • күйгүзүү үчүн ⏻ басыңыз</string>
+    <string name="status_sleep_wake_hint">Уйку режиминде • ойготуу үчүн ⏻ басыңыз</string>
+    <string name="status_now_app">Азыр: %1$s</string>
+    <string name="cd_devices_list">Түзмөктөр тизмеси</string>
+    <string name="cd_volume_down">Үндү азайтуу</string>
+    <string name="cd_volume_up">Үндү көбөйтүү</string>
+    <string name="cd_mute">Үнсүз</string>
+    <string name="cd_switch_to_speakers">Үндү динамиктерге которуу (жөндөө үчүн басып туруңуз)</string>
+    <string name="cd_switch_to_headphones">Үндү кулакчынга которуу (жөндөө үчүн басып туруңуз)</string>
+    <string name="audio_config_title">Аудио баскычын жөндөө</string>
+    <string name="audio_current_on_tv">ТВдагы учурдагы: %1$s</string>
+    <string name="audio_role_speakers">Динамиктер</string>
+    <string name="audio_role_headphones">Кулакчын</string>
+    <string name="audio_other_role_hint">Азыр «%1$s» үчүн дайындалган (орундары алмашат)</string>
+    <string name="audio_now_badge">Активдүү</string>
+    <string name="keyboard_dialog_title">ТВга текст киргизүү</string>
+    <string name="keyboard_dialog_placeholder">Сурамды же текстти жазыңыз...</string>
+    <string name="keyboard_delete_char_tv">ТВдагы белгини өчүрүү</string>
+
+    <string name="now_playing_fallback">Азыр ойноп жатат</string>
+    <string name="now_playing_paused">Тыным алынды</string>
+    <string name="now_playing_idle">Эч нерсе ойнотулбай жатат</string>
+    <string name="now_playing_state_active">Азыр ойнотулууда</string>
+    <string name="now_playing_yt_queue_hint">Ойнотуу кезегин ачуу үчүн басыңыз</string>
+    <string name="now_playing_playback_controls">Ойнотууну башкаруу</string>
+    <string name="now_playing_yt_search_hint">Издөө аркылуу видео табыңыз</string>
+    <string name="now_playing_pick_on_tv">ТВ экранынан контентти тандаңыз</string>
+    <string name="cd_search_videos">Видео издөө</string>
+    <string name="browser_url_placeholder">URL же издөө сурамын жазыңыз...</string>
+    <string name="cd_send_to_tv">ТВга жөнөтүү</string>
+    <string name="live_channel_minus">Канал −</string>
+    <string name="live_channel_plus">Канал +</string>
+    <string name="live_channel_list">Каналдар тизмеси</string>
+    <string name="cd_info">Маалымат</string>
+    <string name="cd_pause">Тыным</string>
+    <string name="cd_play">Ойнотуу</string>
+    <string name="cd_up">Өйдө</string>
+    <string name="cd_down">Ылдый</string>
+    <string name="cd_left">Солго</string>
+    <string name="cd_right">Оңго</string>
+    <string name="cd_next_video">Кийинки видео</string>
+    <string name="cd_fast_forward">Алдыга түрүү</string>
+    <string name="cd_subtitles">Субтитрлер</string>
+    <string name="cd_fast_rewind">Артка түрүү</string>
+    <string name="cd_back">Артка</string>
+
+    <string name="smarthub_active_app_banner">Ачык: %1$s • Башкаруу</string>
+    <string name="cd_open_active_app">Колдонмону башкарууну ачуу</string>
+    <string name="smarthub_inputs_title">Сигнал булактары (HDMI / AV)</string>
+    <string name="smarthub_live_tv">ТВ (Эфир)</string>
+    <string name="smarthub_apps_title">Smart TV колдонмолору (%1$d)</string>
+    <string name="smarthub_channels_chip">Каналдар (%1$d)</string>
+    <string name="smarthub_loading_apps">ТВ колдонмолор тизмеси жүктөлүүдө...</string>
+
+    <string name="cd_inputs">Кириштер</string>
+    <string name="cd_mic">Микрофон</string>
+    <string name="touchpad_magic_remote">Air Mouse тачпады</string>
+    <string name="remote_ch_up">Канал +</string>
+    <string name="remote_ch_down">Канал −</string>
+    <string name="cd_tv_channels">ТВ каналдар</string>
+    <string name="cd_stop">Токтотуу</string>
+    <string name="cd_home">Башкы бет</string>
+    <string name="cd_settings">Жөндөөлөр</string>
+    <string name="inputs_dialog_title">Киришти тандоо</string>
+    <string name="status_active">Активдүү</string>
+    <string name="inputs_open_tv_panel">ТВдан ачуу</string>
+    <string name="more_params_title">Кошумча аракеттер</string>
+    <string name="param_info">Маалымат (Info)</string>
+    <string name="param_guide">Телегид (Guide)</string>
+    <string name="param_subtitles">Субтитрлер (CC)</string>
+    <string name="param_audio_track">Аудиожол (AD)</string>
+    <string name="param_all_tv_settings">Бардык ТВ жөндөөлөрү</string>
+
+    <string name="touchpad_swipe_title">Свайп-тачпад</string>
+    <string name="touchpad_connecting">Тачпад туташууда...</string>
+    <string name="touchpad_swipe_hint">Сыдыруу — навигация • Басуу — OK</string>
+    <string name="touchpad_cursor_hint">Курсор үчүн жылдырыңыз • Тандоо үчүн басыңыз</string>
+    <string name="touchpad_scroll">Айлантуу</string>
+
+    <string name="cd_voice_hold_keyboard">Үн менен киргизүү (баскычтоп үчүн басып туруңуз)</string>
+    <string name="cd_keyboard_hold_voice">Баскычтоп (микрофон үчүн басып туруңуз)</string>
+    <string name="yt_search_title">YouTube издөө</string>
+    <string name="yt_search_placeholder">Видеонун аталышы...</string>
+    <string name="yt_search_empty_hint">Киргизүү баскычын басыңыз (микрофон/баскычтопту алмаштыруу үчүн басып туруңуз), андан кийин видеону тандаңыз.</string>
+    <string name="yt_search_no_results">«%1$s» сурамы боюнча эч нерсе табылган жок.</string>
+    <string name="yt_queue_title">Ойнотуу кезеги</string>
+    <string name="yt_queue_subtitle_fallback">YouTube-та кийинки</string>
+    <string name="cd_refresh_queue">Кезекти жаңыртуу</string>
+    <string name="yt_queue_empty">Азыр YouTube-та эч нерсе ойнотулбай жатат.</string>
+    <string name="yt_queue_find_video">Видео табуу</string>
+    <string name="yt_queue_badge_playing">Азыр ойноодо</string>
+    <string name="yt_queue_badge_up_next">ТВда кийинки</string>
+    <string name="cd_service_info">Сервис жана маалымат</string>
+    <string name="cd_copy_sn">S/N көчүрүү</string>
+</resources>

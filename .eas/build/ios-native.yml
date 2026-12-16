@@ -1,0 +1,21 @@
+build:
+  name: Pure SwiftUI iOS Release Build
+  steps:
+    - eas/checkout
+    - eas/resolve_build_config
+    - run:
+        name: Ensure Xcode project is up to date (optional XcodeGen)
+        working_directory: ./ios
+        command: |
+          if command -v xcodegen >/dev/null 2>&1; then
+            xcodegen generate --spec project.yml
+          else
+            echo "Using committed ios/RemoteControl.xcodeproj"
+          fi
+    - eas/configure_ios_credentials
+    - eas/configure_ios_version
+    - eas/generate_gymfile_from_template:
+        inputs:
+          credentials: ${ eas.job.secrets.buildCredentials }
+    - eas/run_fastlane
+    - eas/find_and_upload_build_artifacts

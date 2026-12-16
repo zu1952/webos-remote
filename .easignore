@@ -1,0 +1,16 @@
+# Exclude Android, diagnostic CLI tools, build outputs, and keystores from EAS cloud upload
+android/
+tools/
+/build/
+ios/build/
+ios/DerivedData/
+node_modules/
+.git/
+*.apk
+*.aab
+*.keystore
+*.jks
+*.p8
+*.iml
+.DS_Store
+Thumbs.db
