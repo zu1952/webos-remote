@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Пульт для телевизоров LG и webOS Hub — Управление ТВ со смартфона (iOS и Android)</title>
+  <meta name="description" content="Умный Wi-Fi пульт для телевизоров LG Smart TV и моделей на базе webOS Hub: Candy, Haier, Konka, RCA, Blaupunkt, Hyundai, Aiwa, Hikers, Hartens, DEXP, JVC и др. Замена Magic Remote, тачпад и голосовой поиск YouTube." />
+  <meta name="keywords" content="пульт для тв, webos пульт, webos hub бренды, пульт lg, пульт candy, пульт konka, пульт hyundai, пульт hikers, замена magic remote, управление телевизором с телефона" />
+  
+  <!-- Системный баннер установки для Safari на iOS -->
+  <meta name="apple-itunes-app" content="app-id=ВАШ_APP_ID" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      padding: 48px 0 36px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 2.1rem;
+      line-height: 1.25;
+      margin-bottom: 16px;
+    }
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 680px;
+      margin: 0 auto 28px;
+    }
+
+    .store-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 1rem;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-ios {
+      background: var(--text);
+      color: var(--bg);
+    }
+    .btn-ios:hover { background: #e2e8f0; }
+    .btn-android {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-android:hover { background: var(--primary-hover); }
+
+    section {
+      padding: 44px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    h2 {
+      font-size: 1.55rem;
+      margin-bottom: 12px;
+    }
+    .section-desc {
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tag-free {
+      font-size: 0.75rem;
+      background: var(--surface-light);
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+    .tag-pro {
+      font-size: 0.75rem;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+    ul {
+      padding-left: 20px;
+      color: var(--text-muted);
+    }
+    li { margin-bottom: 8px; }
+
+    .search-box {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 18px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--primary); }
+    .brand-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+    .brand-item span {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-left: 4px;
+    }
+    .empty-msg {
+      color: var(--text-muted);
+      display: none;
+      margin-top: 10px;
+    }
+
+    .legal-block {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+    .legal-block h3 { margin-bottom: 10px; font-size: 1.15rem; }
+    .legal-block p { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 10px; }
+
+    footer {
+      padding: 32px 0 48px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+    footer a { color: #60a5fa; text-decoration: none; margin: 0 8px; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <div class="badge">Поддержка LG Smart TV и webOS Hub</div>
+      <h1>Умный Wi-Fi пульт для телевизоров на базе webOS</h1>
+      <p class="subtitle">
+        Замена классического пульта и указки Magic Remote для iPhone и Android. Тачпад, голосовой поиск YouTube, виджет на экран блокировки и быстрое переключение аудио.
+      </p>
+      <div class="store-buttons">
+        <a href="https://apple.com" class="btn btn-ios" target="_blank" rel="noopener">
+          Скачать в App Store (iOS)
+        </a>
+        <a href="https://google.com" class="btn btn-android" target="_blank" rel="noopener">
+          Скачать в Google Play (Android)
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="supported-brands">
+      <h2>Поддерживаемые бренды телевизоров на webOS</h2>
+      <p class="section-desc">
+        Приложение работает со всеми телевизорами LG Smart TV (webOS 3.0 и новее), а также с более чем 600 брендами партнёрской платформы <strong>webOS Hub</strong>. Введите марку вашего ТВ для проверки:
+      </p>
+
+      <input
+        type="text"
+        id="brandSearch"
+        class="search-box"
+        placeholder="Например: LG, Candy, Konka, Hyundai, Hikers, Haier..."
+        aria-label="Поиск бренда телевизора"
+      />
+
+      <div class="brand-list" id="brandList"></div>
+      <p class="empty-msg" id="emptyMsg">
+        Бренд не найден в кратком списке? Если в меню вашего телевизора указана система <strong>webOS</strong> или <strong>webOS Hub</strong>, приложение подключится к нему по Wi-Fi автоматически.
+      </p>
+    </section>
+
+    <section id="features">
+      <h2>Возможности приложения</h2>
+      <p class="section-desc">Протестируйте все функции версии Pro бесплатно в течение 7 дней (Trial) или пользуйтесь базовой версией без ограничений по времени.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Базовая версия <span class="tag-free">Free</span></h3>
+          <ul>
+            <li>Автоматический поиск и подключение к ТВ по домашнему Wi-Fi.</li>
+            <li>Классический пульт с привычной раскладкой кнопок и громкостью.</li>
+            <li>Сенсорный тачпад (эмуляция Air Mouse / Magic Remote).</li>
+            <li>Быстрый запуск установленных на телевизоре приложений.</li>
+            <li>Управление YouTube: текстовый и голосовой поиск, субтитры, очередь воспроизведения.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Расширенная версия <span class="tag-pro">Pro / 7 дней Trial</span></h3>
+          <ul>
+            <li>Управление несколькими телевизорами с заданием имён («Гостиная», «Спальня»).</li>
+            <li>Виджет быстрого запуска пульта и обложка текущего ролика на экране блокировки.</li>
+            <li>Режим «Не гасить экран» (и фоновое удержание соединения на Android).</li>
+            <li>Настраиваемые кнопки быстрого переключения аудиовыхода (саундбар, наушники, Bluetooth).</li>
+            <li>Сервисные утилиты: таймер автовыключения ТВ, тесты экрана (калибровка, битые пиксели) и паспорт устройства.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="legal">
+      <h2>Правовая информация</h2>
+
+      <div class="legal-block" id="privacy">
+        <h3>Политика конфиденциальности (Privacy Policy)</h3>
+        <p><strong>Дата вступления в силу:</strong> 2026 г.</p>
+        <p>
+          1. <strong>Сбор и использование данных:</strong> Приложение использует доступ к локальной сети Wi-Fi исключительно для обнаружения совместимых телевизоров на платформе webOS и передачи команд управления. Мы не собираем, не храним и не передаём третьим лицам ваши персональные данные, историю просмотров или голосовые запросы.
+        </p>
+        <p>
+          2. <strong>Реклама и аналитика:</strong> В бесплатной версии (Free) могут использоваться сторонние рекламные SDK (например, Google AdMob), которые обрабатывают обезличенные технические идентификаторы устройства в соответствии со своей политикой конфиденциальности. В версии Pro реклама полностью отключена.
+        </p>
+        <p>
+          3. <strong>Контакты:</strong> По всем вопросам работы приложения и конфиденциальности пишите на support@ваш-домен.com.
+        </p>
+      </div>
+
+      <div class="legal-block" id="terms">
+        <h3>Условия использования (Terms of Use)</h3>
+        <p>
