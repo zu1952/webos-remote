@@ -73,7 +73,7 @@ struct SmartTVRemoteWidget: Widget {
             RemoteWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("webOS Remote")
-        .description("Quick launch Smart TV Remote from the Lock Screen.")
+        .description("Quick launch webOS Remote from the Lock Screen.")
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .systemSmall])
     }
 }

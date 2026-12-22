@@ -743,7 +743,7 @@ struct MyTvSupportSheet: View {
                                         ar: "تجربة Pro (\(entitlement.trialDaysRemaining) ي)",
                                         zhHant: "Pro 試用（\(entitlement.trialDaysRemaining) 天）",
                                         ko: "Pro 체험 (\(entitlement.trialDaysRemaining)일)",
-                                        ja: "Pro トライアル（残り\(entitlement.trialDaysRemaining}日）"
+                                        ja: "Pro トライアル（残り\(entitlement.trialDaysRemaining)日）"
                                     )
                                 case .free: return "Free"
                                 case .proMonthly: return "Pro Monthly"

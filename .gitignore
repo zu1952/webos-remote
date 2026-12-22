@@ -28,3 +28,7 @@ ios/DerivedData/
 ios/RemoteControl.xcodeproj/xcuserdata/
 ios/RemoteControl.xcodeproj/project.xcworkspace/xcuserdata/
 *.p8
+*.p12
+*.cer
+*.csr
+*.mobileprovision
