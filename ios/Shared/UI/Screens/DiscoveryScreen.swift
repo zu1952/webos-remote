@@ -118,7 +118,7 @@ struct DiscoveryScreen: View {
                 }
 
                 if vm.entitlement.showAds {
-                    AdBannerView(onUpgradeTap: { vm.openPaywall(showAllPlans: false) })
+                    AdBannerView()
                 }
             }
             .background(RemoteTheme.background)
