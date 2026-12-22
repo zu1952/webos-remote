@@ -8,9 +8,13 @@
 	<array>
 		<string>en</string>
 		<string>ru</string>
-		<string>kk</string>
-		<string>ky</string>
-		<string>uz</string>
+		<string>fr</string>
+		<string>es</string>
+		<string>de</string>
+		<string>ar</string>
+		<string>zh-Hant</string>
+		<string>ko</string>
+		<string>ja</string>
 	</array>
 	<key>CFBundleDisplayName</key>
 	<string>webOS Remote</string>
@@ -28,6 +32,17 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>dev.zu1952.webosremote</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>webosremote</string>
+			</array>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSApplicationQueriesSchemes</key>

@@ -1,0 +1,3 @@
+"NSLocalNetworkUsageDescription" = "L'accès au réseau local est nécessaire pour trouver et contrôler votre Smart TV en Wi-Fi.";
+"NSMicrophoneUsageDescription" = "L'accès au microphone est utilisé uniquement lorsque vous appuyez sur la saisie vocale pour rechercher sur la TV.";
+"NSSpeechRecognitionUsageDescription" = "La reconnaissance vocale est utilisée pour la recherche vocale et la saisie de texte sur votre TV.";

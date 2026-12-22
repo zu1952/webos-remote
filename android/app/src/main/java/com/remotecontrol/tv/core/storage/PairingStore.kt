@@ -3,6 +3,9 @@ package com.remotecontrol.tv.core.storage
 import android.content.Context
 import android.content.SharedPreferences
 import com.remotecontrol.tv.core.i18n.AppLanguage
+import com.remotecontrol.tv.core.model.AudioOutputPreset
+import com.remotecontrol.tv.core.model.AudioPresetIcon
+import com.remotecontrol.tv.core.model.AudioPresetLogic
 import com.remotecontrol.tv.core.model.ControlMode
 import com.remotecontrol.tv.core.model.SearchInputMode
 import com.remotecontrol.tv.core.model.TvBrandFormatter
@@ -68,6 +71,57 @@ class PairingStore(context: Context) : LocalCertPinStore {
             .apply()
     }
 
+    fun getAudioPresets(deviceId: String): List<AudioOutputPreset> {
+        val raw = prefs.getString("$KEY_AUDIO_PRESETS_PREFIX$deviceId", null)
+        if (!raw.isNullOrBlank()) {
+            val parsed = runCatching {
+                val arr = JSONArray(raw)
+                buildList {
+                    for (i in 0 until arr.length()) {
+                        val obj = arr.optJSONObject(i) ?: continue
+                        val id = obj.optString("id").takeIf { it.isNotBlank() } ?: continue
+                        val name = obj.optString("name").takeIf { it.isNotBlank() } ?: continue
+                        val icon = runCatching {
+                            AudioPresetIcon.valueOf(obj.optString("icon").takeIf { it.isNotBlank() } ?: AudioPresetIcon.CUSTOM.name)
+                        }.getOrDefault(AudioPresetIcon.CUSTOM)
+                        val outputId = obj.optString("outputId").takeIf { it.isNotBlank() } ?: continue
+                        add(AudioOutputPreset(id = id, name = name, icon = icon, outputId = outputId))
+                    }
+                }
+            }.getOrDefault(emptyList())
+            if (parsed.size >= AudioPresetLogic.MIN_PRESETS) {
+                return parsed
+            }
+        }
+        val legacyRoom = prefs.getString("$KEY_ROOM_AUDIO_PREFIX$deviceId", null)
+            ?.takeIf { it.isNotBlank() }
+            ?: DEFAULT_ROOM_SOUND_OUTPUT
+        val legacyPersonal = prefs.getString("$KEY_PERSONAL_AUDIO_PREFIX$deviceId", null)
+            ?.takeIf { it.isNotBlank() }
+            ?: DEFAULT_PERSONAL_SOUND_OUTPUT
+        return AudioPresetLogic.defaultPresets(
+            tvOutputId = legacyRoom,
+            headphonesOutputId = legacyPersonal
+        )
+    }
+
+    fun saveAudioPresets(deviceId: String, presets: List<AudioOutputPreset>) {
+        val arr = JSONArray()
+        presets.forEach { preset ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", preset.id)
+                    put("name", preset.name)
+                    put("icon", preset.icon.name)
+                    put("outputId", preset.outputId)
+                }
+            )
+        }
+        prefs.edit()
+            .putString("$KEY_AUDIO_PRESETS_PREFIX$deviceId", arr.toString())
+            .apply()
+    }
+
     fun getSearchInputMode(): SearchInputMode {
         val raw = prefs.getString(KEY_SEARCH_INPUT_MODE, null)
         return runCatching {
@@ -124,6 +178,37 @@ class PairingStore(context: Context) : LocalCertPinStore {
 
     fun setWolGuideDismissed(dismissed: Boolean) {
         prefs.edit().putBoolean(KEY_WOL_GUIDE_DISMISSED, dismissed).apply()
+    }
+
+    fun getKeepScreenAwake(): Boolean = prefs.getBoolean(KEY_KEEP_SCREEN_AWAKE, false)
+
+    fun saveKeepScreenAwake(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_KEEP_SCREEN_AWAKE, enabled).apply()
+    }
+
+    fun getBackgroundKeepAlive(): Boolean = prefs.getBoolean(KEY_BACKGROUND_KEEP_ALIVE, false)
+
+    fun saveBackgroundKeepAlive(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_BACKGROUND_KEEP_ALIVE, enabled).apply()
+    }
+
+    fun getSubscriptionTier(): String? =
+        prefs.getString(KEY_SUBSCRIPTION_TIER, null)?.takeIf { it.isNotBlank() }
+
+    fun saveSubscriptionTier(tier: String) {
+        prefs.edit().putString(KEY_SUBSCRIPTION_TIER, tier).apply()
+    }
+
+    fun getTrialEndEpochMs(): Long = prefs.getLong(KEY_TRIAL_END_EPOCH_MS, 0L)
+
+    fun saveTrialEndEpochMs(endMs: Long) {
+        prefs.edit().putLong(KEY_TRIAL_END_EPOCH_MS, endMs).apply()
+    }
+
+    fun isPaywallOnboardingShown(): Boolean = prefs.getBoolean(KEY_PAYWALL_ONBOARDING_SHOWN, false)
+
+    fun setPaywallOnboardingShown(shown: Boolean) {
+        prefs.edit().putBoolean(KEY_PAYWALL_ONBOARDING_SHOWN, shown).apply()
     }
 
     fun getSleepTimer(): PersistedSleepTimer? {
@@ -197,6 +282,19 @@ class PairingStore(context: Context) : LocalCertPinStore {
             .toMutableList()
         updated.add(0, device)
         persistDevices(updated)
+    }
+
+    fun renameDevice(deviceId: String, newName: String): TvDevice? {
+        val cleanName = newName.trim()
+        if (cleanName.isEmpty()) return null
+        val devices = getSavedDevices()
+        val index = devices.indexOfFirst { it.id == deviceId }
+        if (index < 0) return null
+        val updatedDevice = devices[index].copy(name = cleanName)
+        val updatedList = devices.toMutableList()
+        updatedList[index] = updatedDevice
+        persistDevices(updatedList)
+        return updatedDevice
     }
 
     fun removeDevice(deviceId: String) {
@@ -320,6 +418,7 @@ class PairingStore(context: Context) : LocalCertPinStore {
         private const val KEY_CLIENT_PREFIX = "client_key_"
         private const val KEY_TLS_PIN_PREFIX = "tls_pin_"
         private const val KEY_ROOM_AUDIO_PREFIX = "room_sound_output_"
+        private const val KEY_AUDIO_PRESETS_PREFIX = "audio_presets_"
         private const val KEY_PERSONAL_AUDIO_PREFIX = "personal_sound_output_"
         private const val KEY_LAST_MODE_PREFIX = "last_control_mode_"
         private const val KEY_LAST_APP_PREFIX = "last_context_app_"
@@ -334,6 +433,11 @@ class PairingStore(context: Context) : LocalCertPinStore {
         private const val KEY_SLEEP_TIMER_END_AT_MS = "sleep_timer_end_at_ms"
         private const val KEY_SLEEP_TIMER_DEVICE_ID = "sleep_timer_device_id"
         private const val KEY_SLEEP_TIMER_MODE = "sleep_timer_mode"
+        private const val KEY_KEEP_SCREEN_AWAKE = "keep_screen_awake"
+        private const val KEY_BACKGROUND_KEEP_ALIVE = "background_keep_alive"
+        private const val KEY_SUBSCRIPTION_TIER = "subscription_tier"
+        private const val KEY_TRIAL_END_EPOCH_MS = "trial_end_epoch_ms"
+        private const val KEY_PAYWALL_ONBOARDING_SHOWN = "paywall_onboarding_shown"
         const val DEFAULT_ROOM_SOUND_OUTPUT = "tv_speaker"
         const val DEFAULT_PERSONAL_SOUND_OUTPUT = "headphone"
         const val DEFAULT_TOUCHPAD_SENSITIVITY = 1.4f

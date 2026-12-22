@@ -34,9 +34,13 @@ final class VoiceRecognizer: ObservableObject {
                 self.errorMessage = AppLocaleManager.tr(
                     ru: "Разрешите распознавание речи в Настройках iPhone",
                     en: "Allow Speech Recognition in iPhone Settings",
-                    kk: "iPhone баптауларында сөзді тануға рұқсат беріңіз",
-                    ky: "iPhone жөндөөлөрүнөн үн таанууга уруксат бериңиз",
-                    uz: "iPhone sozlamalarida nutqni tanişga ruxsat bering"
+                    fr: "Autorisez la reconnaissance vocale dans les Réglages de l'iPhone",
+                    es: "Permite el reconocimiento de voz en Ajustes del iPhone",
+                    de: "Spracherkennung in den iPhone-Einstellungen erlauben",
+                    ar: "اسمح بالتعرّف على الصوت في إعدادات iPhone",
+                    zhHant: "請在 iPhone 設定中允許語音辨識",
+                    ko: "iPhone 설정에서 음성 인식을 허용하세요",
+                    ja: "iPhone の設定で音声認識を許可してください"
                 )
                 return
             }
@@ -47,9 +51,13 @@ final class VoiceRecognizer: ObservableObject {
                 self.errorMessage = AppLocaleManager.tr(
                     ru: "Разрешите доступ к микрофону в Настройках iPhone",
                     en: "Allow Microphone access in iPhone Settings",
-                    kk: "iPhone баптауларында микрофонға рұқсат беріңіз",
-                    ky: "iPhone жөндөөлөрүнөн микрофонго уруксат бериңиз",
-                    uz: "iPhone sozlamalarida mikrofonga ruxsat bering"
+                    fr: "Autorisez l'accès au microphone dans les Réglages de l'iPhone",
+                    es: "Permite el acceso al micrófono en Ajustes del iPhone",
+                    de: "Mikrofonzugriff in den iPhone-Einstellungen erlauben",
+                    ar: "اسمح بالوصول إلى الميكروفون في إعدادات iPhone",
+                    zhHant: "請在 iPhone 設定中允許使用麥克風",
+                    ko: "iPhone 설정에서 마이크 접근을 허용하세요",
+                    ja: "iPhone の設定でマイクへのアクセスを許可してください"
                 )
                 return
             }
@@ -100,7 +108,7 @@ final class VoiceRecognizer: ObservableObject {
     private func resolveAvailableRecognizer() -> SFSpeechRecognizer? {
         var candidates: [Locale] = [Locale(identifier: AppLocaleManager.speechRecognitionLocale())]
         let tag = AppLocaleManager.effectiveTag()
-        if tag == "kk" || tag == "ky" || tag == "uz" || tag == "ru" {
+        if tag == "ru" {
             candidates.append(Locale(identifier: "ru-RU"))
         }
         candidates.append(Locale.current)
@@ -122,9 +130,13 @@ final class VoiceRecognizer: ObservableObject {
             errorMessage = AppLocaleManager.tr(
                 ru: "Голосовой ввод сейчас недоступен",
                 en: "Voice input is currently unavailable",
-                kk: "Дауыспен енгізу қазір қолжетімсіз",
-                ky: "Үн менен киргизүү азыр жеткиликсиз",
-                uz: "Ovozli kiritiş hozir mavjud emas"
+                fr: "La saisie vocale est actuellement indisponible",
+                es: "La entrada de voz no está disponible en este momento",
+                de: "Spracheingabe ist derzeit nicht verfügbar",
+                ar: "الإدخال الصوتي غير متاح حالياً",
+                zhHant: "目前無法使用語音輸入",
+                ko: "현재 음성 입력을 사용할 수 없습니다",
+                ja: "現在、音声入力は利用できません"
             )
             return
         }
@@ -148,9 +160,13 @@ final class VoiceRecognizer: ObservableObject {
                 errorMessage = AppLocaleManager.tr(
                     ru: "Микрофон сейчас недоступен. Проверьте аудиоустройство и повторите.",
                     en: "Microphone audio format is currently unavailable. Check your audio route and retry.",
-                    kk: "Микрофон қазір қолжетімсіз. Аудио құрылғыны тексеріп, қайта көріңіз.",
-                    ky: "Микрофон азыр жеткиликсиз. Аудио түзмөгүн текшерип, кайра аракет кылыңыз.",
-                    uz: "Mikrofon hozir mavjud emas. Audio qurilmani tekşirib, qayta urinib köring."
+                    fr: "Le microphone est actuellement indisponible. Vérifiez la sortie audio et réessayez.",
+                    es: "El micrófono no está disponible. Revisa la ruta de audio e inténtalo de nuevo.",
+                    de: "Mikrofon derzeit nicht verfügbar. Prüfe das Audiogerät und versuche es erneut.",
+                    ar: "الميكروفون غير متاح حالياً. تحقق من جهاز الصوت وأعد المحاولة.",
+                    zhHant: "目前無法使用麥克風。請檢查音訊裝置後重試。",
+                    ko: "현재 마이크를 사용할 수 없습니다. 오디오 장치를 확인하고 다시 시도하세요.",
+                    ja: "現在マイクは利用できません。オーディオ機器を確認して再試行してください。"
                 )
                 return
             }
@@ -191,9 +207,13 @@ final class VoiceRecognizer: ObservableObject {
             errorMessage = AppLocaleManager.tr(
                 ru: "Не удалось запустить голосовой ввод. Повторите попытку.",
                 en: "Could not start voice input. Please try again.",
-                kk: "Дауыспен енгізуді іске қосу мүмкін болмады. Қайта көріңіз.",
-                ky: "Үн менен киргизүүнү иштетүү мүмкүн болгон жок. Кайра аракет кылыңыз.",
-                uz: "Ovozli kiritişni işga tuşirib bölmadi. Qayta urinib köring."
+                fr: "Impossible de démarrer la saisie vocale. Veuillez réessayer.",
+                es: "No se pudo iniciar la entrada de voz. Inténtalo de nuevo.",
+                de: "Spracheingabe konnte nicht gestartet werden. Bitte erneut versuchen.",
+                ar: "تعذر بدء الإدخال الصوتي. يرجى المحاولة مرة أخرى.",
+                zhHant: "無法啟動語音輸入，請再試一次。",
+                ko: "음성 입력을 시작할 수 없습니다. 다시 시도하세요.",
+                ja: "音声入力を開始できませんでした。もう一度お試しください。"
             )
         }
     }

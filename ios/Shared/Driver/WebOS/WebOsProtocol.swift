@@ -25,82 +25,23 @@ enum WebOsAudioOutputs {
                 id: "tv_speaker",
                 label: AppLocaleManager.tr(
                     ru: "Динамики ТВ",
-                    en: "TV Speakers",
-                    kk: "ТД динамиктері",
-                    ky: "ТВ динамиктери",
-                    uz: "TV karnaylari"
+                    en: "TV Speaker",
+                    fr: "Haut-parleurs TV",
+                    es: "Altavoces TV",
+                    de: "TV-Lautsprecher",
+                    ar: "سماعات التلفاز",
+                    zhHant: "電視揚聲器",
+                    ko: "TV 스피커",
+                    ja: "テレビスピーカー"
                 )
             ),
-            AudioOutputOption(
-                id: "headphone",
-                label: AppLocaleManager.tr(
-                    ru: "Проводной выход (3.5 мм / колонки)",
-                    en: "Wired Out (3.5 mm / Headphones)",
-                    kk: "Сымды шығыс (3.5 мм / бағандар)",
-                    ky: "Зымдуу чыгыш (3.5 мм / кулакчын)",
-                    uz: "Simli çiqiş (3.5 mm / quloqçin)"
-                )
-            ),
-            AudioOutputOption(
-                id: "bt_soundbar",
-                label: AppLocaleManager.tr(
-                    ru: "Bluetooth-наушники / колонка",
-                    en: "Bluetooth Headphones / Speaker",
-                    kk: "Bluetooth-құлаққап / баған",
-                    ky: "Bluetooth-кулакчын / колонка",
-                    uz: "Bluetooth quloqçin / karnay"
-                )
-            ),
-            AudioOutputOption(
-                id: "external_arc",
-                label: AppLocaleManager.tr(
-                    ru: "HDMI ARC / Саундбар",
-                    en: "HDMI ARC / Soundbar",
-                    kk: "HDMI ARC / Саундбар",
-                    ky: "HDMI ARC / Саундбар",
-                    uz: "HDMI ARC / Saundbar"
-                )
-            ),
-            AudioOutputOption(
-                id: "external_optical",
-                label: AppLocaleManager.tr(
-                    ru: "Оптический выход (Optical)",
-                    en: "Optical Out",
-                    kk: "Оптикалық шығыс (Optical)",
-                    ky: "Оптикалык чыгыш (Optical)",
-                    uz: "Optik çiqiş (Optical)"
-                )
-            ),
-            AudioOutputOption(
-                id: "lineout",
-                label: AppLocaleManager.tr(
-                    ru: "Линейный выход (Line Out)",
-                    en: "Line Out",
-                    kk: "Желілік шығыс (Line Out)",
-                    ky: "Сызыктуу чыгыш (Line Out)",
-                    uz: "Çiziqli çiqiş (Line Out)"
-                )
-            ),
-            AudioOutputOption(
-                id: "tv_speaker_headphone",
-                label: AppLocaleManager.tr(
-                    ru: "Динамики ТВ + Проводной выход",
-                    en: "TV Speakers + Wired Out",
-                    kk: "ТД динамиктері + Сымды шығыс",
-                    ky: "ТВ динамиктери + Зымдуу чыгыш",
-                    uz: "TV karnaylari + Simli çiqiş"
-                )
-            ),
-            AudioOutputOption(
-                id: "tv_external_speaker",
-                label: AppLocaleManager.tr(
-                    ru: "Динамики ТВ + Оптика",
-                    en: "TV Speakers + Optical",
-                    kk: "ТД динамиктері + Оптика",
-                    ky: "ТВ динамиктери + Оптика",
-                    uz: "TV karnaylari + Optika"
-                )
-            )
+            AudioOutputOption(id: "headphone", label: "AUX 3.5 mm"),
+            AudioOutputOption(id: "bt_soundbar", label: "Bluetooth"),
+            AudioOutputOption(id: "external_arc", label: "HDMI ARC"),
+            AudioOutputOption(id: "external_optical", label: "Optical"),
+            AudioOutputOption(id: "lineout", label: "Line Out"),
+            AudioOutputOption(id: "tv_speaker_headphone", label: "TV Speaker + AUX 3.5 mm"),
+            AudioOutputOption(id: "tv_external_speaker", label: "TV Speaker + Optical")
         ]
     }
 
@@ -109,9 +50,13 @@ enum WebOsAudioOutputs {
             return AppLocaleManager.tr(
                 ru: "Не определено",
                 en: "Unknown",
-                kk: "Анықталмаған",
-                ky: "Аныкталган жок",
-                uz: "Aniqlanmadi"
+                fr: "Inconnu",
+                es: "Desconocido",
+                de: "Unbekannt",
+                ar: "غير معروف",
+                zhHant: "未知",
+                ko: "알 수 없음",
+                ja: "不明"
             )
         }
         return standardOptions.first(where: { $0.id == clean })?.label ?? clean
@@ -130,9 +75,13 @@ enum WebOsAudioOutputs {
                 label: AppLocaleManager.tr(
                     ru: "Выход ТВ (\(id))",
                     en: "TV Output (\(id))",
-                    kk: "ТД шығысы (\(id))",
-                    ky: "ТВ чыгышы (\(id))",
-                    uz: "TV çiqişi (\(id))"
+                    fr: "Sortie TV (\(id))",
+                    es: "Salida del TV (\(id))",
+                    de: "TV-Ausgang (\(id))",
+                    ar: "مخرج التلفاز (\(id))",
+                    zhHant: "電視輸出 (\(id))",
+                    ko: "TV 출력 (\(id))",
+                    ja: "テレビ出力 (\(id))"
                 )
             )
         ]
@@ -359,9 +308,13 @@ enum WebOsProtocol {
                 ? AppLocaleManager.tr(
                     ru: "Канал \(number)",
                     en: "Channel \(number)",
-                    kk: "Арна \(number)",
-                    ky: "Канал \(number)",
-                    uz: "Kanal \(number)"
+                    fr: "Chaîne \(number)",
+                    es: "Canal \(number)",
+                    de: "Kanal \(number)",
+                    ar: "القناة \(number)",
+                    zhHant: "頻道 \(number)",
+                    ko: "채널 \(number)",
+                    ja: "チャンネル \(number)"
                 )
                 : rawName
             result.append(TvChannel(id: id, number: number, name: name))

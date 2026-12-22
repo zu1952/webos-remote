@@ -181,7 +181,17 @@ fun SmartHubMode(
                         onClick = onOpenUtilities,
                         label = {
                             Text(
-                                AppLocaleManager.tr("Утилиты", "Tools", "Утилиталар", "Утилиталар", "Utilitalar")
+                                AppLocaleManager.tr(
+                                    ru = "Утилиты",
+                                    en = "Tools",
+                                    fr = "Outils",
+                                    es = "Herramientas",
+                                    de = "Werkzeuge",
+                                    ar = "الأدوات",
+                                    zhHant = "工具",
+                                    ko = "도구",
+                                    ja = "ツール"
+                                )
                             )
                         },
                         leadingIcon = {

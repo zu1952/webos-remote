@@ -22,9 +22,13 @@ targets:
       - path: SmartTVRemote/Assets.xcassets
       - path: SmartTVRemote/en.lproj
       - path: SmartTVRemote/ru.lproj
-      - path: SmartTVRemote/kk.lproj
-      - path: SmartTVRemote/ky.lproj
-      - path: SmartTVRemote/uz.lproj
+      - path: SmartTVRemote/fr.lproj
+      - path: SmartTVRemote/es.lproj
+      - path: SmartTVRemote/de.lproj
+      - path: SmartTVRemote/ar.lproj
+      - path: SmartTVRemote/zh-Hant.lproj
+      - path: SmartTVRemote/ko.lproj
+      - path: SmartTVRemote/ja.lproj
     info:
       path: SmartTVRemote/Info.plist
     settings:
@@ -38,6 +42,25 @@ targets:
         MARKETING_VERSION: "0.2.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
+    dependencies:
+      - target: SmartTVRemoteWidget
+  SmartTVRemoteWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: SmartTVRemoteWidget
+    info:
+      path: SmartTVRemoteWidget/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.zu1952.webosremote.widget
+        PRODUCT_NAME: SmartTVRemoteWidget
+        INFOPLIST_FILE: SmartTVRemoteWidget/Info.plist
+        MARKETING_VERSION: "0.2.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
   RemoteControlTests:
     type: bundle.unit-test
     platform: iOS

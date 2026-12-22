@@ -175,9 +175,13 @@ final class LgWebOsController: NSObject, TvController, URLSessionWebSocketDelega
             $0.statusMessage = AppLocaleManager.tr(
                 ru: "Не удалось подключиться к \(device.name). Проверьте, что ТВ включён и находится в той же Wi-Fi сети.",
                 en: "Failed to connect to \(device.name). Make sure the TV is on and on the same Wi-Fi network.",
-                kk: "\(device.name) құрылғысына қосылу сәтсіз аяқталды. ТД қосулы екенін және бір Wi-Fi желісінде екенін тексеріңіз.",
-                ky: "\(device.name) түзмөгүнө туташуу мүмкүн болгон жок. ТВ күйүп турганын жана бир Wi-Fi тармагында экенин текшериңиз.",
-                uz: "\(device.name) ga ulanib bölmadi. TV yoqilganligini va bir xil Wi-Fi tarmoğida ekanligini tekşiring."
+                fr: "Impossible de se connecter à \(device.name). Vérifiez que la TV est allumée et sur le même réseau Wi-Fi.",
+                es: "No se pudo conectar a \(device.name). Asegúrate de que el TV esté encendido y en la misma red Wi-Fi.",
+                de: "Verbindung zu \(device.name) fehlgeschlagen. Stelle sicher, dass der TV eingeschaltet und im selben WLAN ist.",
+                ar: "تعذر الاتصال بـ \(device.name). تأكد من تشغيل التلفاز واتصاله بنفس شبكة Wi-Fi.",
+                zhHant: "無法連線至 \(device.name)。請確認電視已開機且與手機位於同一 Wi-Fi 網路。",
+                ko: "\(device.name)에 연결하지 못했습니다. TV가 켜져 있고 같은 Wi-Fi 네트워크에 연결되어 있는지 확인하세요.",
+                ja: "\(device.name) に接続できませんでした。テレビの電源が入っており、同じ Wi-Fi ネットワークに接続されているか確認してください。"
             )
         }
     }
@@ -196,9 +200,13 @@ final class LgWebOsController: NSObject, TvController, URLSessionWebSocketDelega
                 statusMessage: AppLocaleManager.tr(
                     ru: "Подключение к \(device.name) (\(device.ip))...",
                     en: "Connecting to \(device.name) (\(device.ip))...",
-                    kk: "\(device.name) (\(device.ip)) құрылғысына қосылуда...",
-                    ky: "\(device.name) (\(device.ip)) түзмөгүнө туташууда...",
-                    uz: "\(device.name) (\(device.ip)) ga ulanmoqda..."
+                    fr: "Connexion à \(device.name) (\(device.ip))...",
+                    es: "Conectando a \(device.name) (\(device.ip))...",
+                    de: "Verbindung zu \(device.name) (\(device.ip))...",
+                    ar: "جارٍ الاتصال بـ \(device.name) (\(device.ip))...",
+                    zhHant: "正在連線至 \(device.name) (\(device.ip))...",
+                    ko: "\(device.name) (\(device.ip))에 연결 중...",
+                    ja: "\(device.name) (\(device.ip)) に接続中..."
                 )
             )
         )
@@ -241,16 +249,24 @@ final class LgWebOsController: NSObject, TvController, URLSessionWebSocketDelega
                     ? AppLocaleManager.tr(
                         ru: "Сертификат безопасности ТВ (\(device.ip)) изменился. Нажмите «Доверять новому сертификату» для переподключения.",
                         en: "TV (\(device.ip)) security certificate changed. Tap \"Trust new certificate\" to reconnect.",
-                        kk: "ТД (\(device.ip)) қауіпсіздік сертификаты өзгерді. Қайта қосылу үшін «Жаңа сертификатқа сену» түймесін басыңыз.",
-                        ky: "ТВ (\(device.ip)) коопсуздук сертификаты өзгөрдү. Кайра туташуу үчүн «Жаңы сертификатка ишенүү» баскычын басыңыз.",
-                        uz: "TV (\(device.ip)) xavfsizlik sertifikati özgardi. Qayta ulaniş uçun «Yangi sertifikatga işoniş» tugmasini bosing."
+                        fr: "Le certificat de sécurité de la TV (\(device.ip)) a changé. Appuyez sur « Faire confiance au nouveau certificat » pour vous reconnecter.",
+                        es: "El certificado de seguridad del TV (\(device.ip)) cambió. Toca \"Confiar en el nuevo certificado\" para reconectar.",
+                        de: "Das Sicherheitszertifikat des TV (\(device.ip)) hat sich geändert. Tippe auf \"Neuem Zertifikat vertrauen\", um neu zu verbinden.",
+                        ar: "تغيّرت شهادة أمان التلفاز (\(device.ip)). اضغط على «الوثوق بالشهادة الجديدة» لإعادة الاتصال.",
+                        zhHant: "電視 (\(device.ip)) 的安全性憑證已變更。點擊「信任新憑證」以重新連線。",
+                        ko: "TV (\(device.ip)) 보안 인증서가 변경되었습니다. 다시 연결하려면 \"새 인증서 신뢰\"를 탭하세요.",
+                        ja: "テレビ (\(device.ip)) のセキュリティ証明書が変更されました。再接続するには「新しい証明書を信頼」をタップしてください。"
                     )
                     : AppLocaleManager.tr(
                         ru: "Не удалось подключиться к \(device.name). Проверьте, что ТВ включён и находится в той же Wi-Fi сети.",
                         en: "Failed to connect to \(device.name). Make sure the TV is on and on the same Wi-Fi network.",
-                        kk: "\(device.name) құрылғысына қосылу сәтсіз аяқталды. ТД қосулы екенін және бір Wi-Fi желісінде екенін тексеріңіз.",
-                        ky: "\(device.name) түзмөгүнө туташуу мүмкүн болгон жок. ТВ күйүп турганын жана бир Wi-Fi тармагында экенин текшериңиз.",
-                        uz: "\(device.name) ga ulanib bölmadi. TV yoqilganligini va bir xil Wi-Fi tarmoğida ekanligini tekşiring."
+                        fr: "Impossible de se connecter à \(device.name). Vérifiez que la TV est allumée et sur le même réseau Wi-Fi.",
+                        es: "No se pudo conectar a \(device.name). Asegúrate de que el TV esté encendido y en la misma red Wi-Fi.",
+                        de: "Verbindung zu \(device.name) fehlgeschlagen. Stelle sicher, dass der TV eingeschaltet und im selben WLAN ist.",
+                        ar: "تعذر الاتصال بـ \(device.name). تأكد من تشغيل التلفاز واتصاله بنفس شبكة Wi-Fi.",
+                        zhHant: "無法連線至 \(device.name)。請確認電視已開機且與手機位於同一 Wi-Fi 網路。",
+                        ko: "\(device.name)에 연결하지 못했습니다. TV가 켜져 있고 같은 Wi-Fi 네트워크에 연결되어 있는지 확인하세요.",
+                        ja: "\(device.name) に接続できませんでした。テレビの電源が入っており、同じ Wi-Fi ネットワークに接続されているか確認してください。"
                     )
             }
             return
@@ -287,9 +303,13 @@ final class LgWebOsController: NSObject, TvController, URLSessionWebSocketDelega
                 $0.statusMessage = AppLocaleManager.tr(
                     ru: "Подключено (\(connectedUrl))",
                     en: "Connected (\(connectedUrl))",
-                    kk: "Қосылды (\(connectedUrl))",
-                    ky: "Туташты (\(connectedUrl))",
-                    uz: "Ulandi (\(connectedUrl))"
+                    fr: "Connecté (\(connectedUrl))",
+                    es: "Conectado (\(connectedUrl))",
+                    de: "Verbunden (\(connectedUrl))",
+                    ar: "متصل (\(connectedUrl))",
+                    zhHant: "已連線 (\(connectedUrl))",
+                    ko: "연결됨 (\(connectedUrl))",
+                    ja: "接続済み (\(connectedUrl))"
                 )
             }
 
@@ -310,9 +330,13 @@ final class LgWebOsController: NSObject, TvController, URLSessionWebSocketDelega
             return AppLocaleManager.tr(
                 ru: "Время ожидания подтверждения на ТВ истекло",
                 en: "TV pairing prompt timed out",
-                kk: "ТД-да растауды күту уақыты аяқталды",
-                ky: "ТВда ырастоону күтүү убактысы аяктады",
-                uz: "TVda tasdiqlaşni kutiş vaqti tugadi"
+                fr: "Délai d'attente de la confirmation TV dépassé",
+                es: "Se agotó el tiempo de confirmación en el TV",
+                de: "Zeitüberschreitung bei der TV-Bestätigung",
+                ar: "انتهت مهلة تأكيد الاقتران على التلفاز",
+                zhHant: "等待電視確認配對逾時",
+                ko: "TV 페어링 확인 시간이 초과되었습니다",
+                ja: "テレビでのペアリング確認がタイムアウトしました"
             )
         }
         let msg = error.localizedDescription
@@ -322,26 +346,38 @@ final class LgWebOsController: NSObject, TvController, URLSessionWebSocketDelega
             return AppLocaleManager.tr(
                 ru: "Запрос на сопряжение отклонён на телевизоре",
                 en: "Pairing request was rejected on the TV",
-                kk: "Жұптау сұранысы теледидарда қабылданбады",
-                ky: "Жуптоо суранычы сыналгыда четке кагылды",
-                uz: "Ulaş sörovi televizorda rad etildi"
+                fr: "La demande d'association a été refusée sur la TV",
+                es: "La solicitud de vinculación fue rechazada en el TV",
+                de: "Kopplungsanfrage wurde auf dem TV abgelehnt",
+                ar: "تم رفض طلب الاقتران على التلفاز",
+                zhHant: "配對請求已在電視上被拒絕",
+                ko: "TV에서 페어링 요청이 거부되었습니다",
+                ja: "ペアリング要求がテレビで拒否されました"
             )
         }
         if msg.localizedCaseInsensitiveContains("certificate pin mismatch") {
             return AppLocaleManager.tr(
                 ru: "Сертификат ТВ изменился. Удалите ТВ из списка и подключитесь заново.",
                 en: "TV certificate changed. Remove the TV from the list and connect again.",
-                kk: "ТД сертификаты өзгерді. ТД-ны тізімнен өшіріп, қайта қосылыңыз.",
-                ky: "ТВ сертификаты өзгөрдү. ТВны тизмеден өчүрүп, кайра туташыңыз.",
-                uz: "TV sertifikati özgardi. TVni röyxatdan öçirib, qayta ulaning."
+                fr: "Le certificat TV a changé. Supprimez la TV de la liste et reconnectez-vous.",
+                es: "El certificado del TV cambió. Elimina el TV de la lista y vuelve a conectarte.",
+                de: "Das TV-Zertifikat hat sich geändert. Entferne den TV aus der Liste und verbinde dich erneut.",
+                ar: "تغيّرت شهادة التلفاز. احذف التلفاز من القائمة وأعد الاتصال.",
+                zhHant: "電視憑證已變更。請從清單移除電視後重新連線。",
+                ko: "TV 인증서가 변경되었습니다. 목록에서 TV를 삭제하고 다시 연결하세요.",
+                ja: "テレビの証明書が変更されました。リストからテレビを削除して再接続してください。"
             )
         }
         return AppLocaleManager.tr(
             ru: "Ошибка сопряжения с телевизором",
             en: "TV pairing error",
-            kk: "Теледидармен жұптау қатесі",
-            ky: "Сыналгы менен жупташтыруу катасы",
-            uz: "Televizor bilan boğlaş xatosi"
+            fr: "Erreur d'association TV",
+            es: "Error de vinculación con el TV",
+            de: "TV-Kopplungsfehler",
+            ar: "خطأ في الاقتران بالتلفاز",
+            zhHant: "電視配對錯誤",
+            ko: "TV 페어링 오류",
+            ja: "テレビのペアリングエラー"
         )
     }
 
@@ -352,9 +388,13 @@ final class LgWebOsController: NSObject, TvController, URLSessionWebSocketDelega
         let wifiWakeMsg = AppLocaleManager.tr(
             ru: "Включение по Wi-Fi (Wake-on-LAN)...",
             en: "Waking via Wi-Fi (Wake-on-LAN)...",
-            kk: "Wi-Fi арқылы қосу (Wake-on-LAN)...",
-            ky: "Wi-Fi аркылуу күйгүзүү (Wake-on-LAN)...",
-            uz: "Wi-Fi orqali yoqiş (Wake-on-LAN)..."
+            fr: "Allumage via Wi-Fi (Wake-on-LAN)...",
+            es: "Encendiendo por Wi-Fi (Wake-on-LAN)...",
+            de: "Einschalten über WLAN (Wake-on-LAN)...",
+            ar: "التشغيل عبر Wi-Fi (Wake-on-LAN)...",
+            zhHant: "正在透過 Wi-Fi 喚醒 (Wake-on-LAN)...",
+            ko: "Wi-Fi로 켜는 중 (Wake-on-LAN)...",
+            ja: "Wi-Fi で起動中 (Wake-on-LAN)..."
         )
 
         if let macAddr = validMac {
@@ -397,17 +437,25 @@ final class LgWebOsController: NSObject, TvController, URLSessionWebSocketDelega
             finalMessage = AppLocaleManager.tr(
                 ru: "Сигнал Wi-Fi (WoL) отправлен. Проверьте опцию «Включение по Wi-Fi / Mobile TV On» на ТВ.",
                 en: "Wi-Fi (WoL) signal sent. Make sure \"Turn On via Wi-Fi / Mobile TV On\" is enabled on the TV.",
-                kk: "Wi-Fi (WoL) сигналы жіберілді. ТД-да «Wi-Fi / Mobile TV On арқылы қосу» қосулы екенін тексеріңіз.",
-                ky: "Wi-Fi (WoL) сигналы жөнөтүлдү. ТВда «Wi-Fi / Mobile TV On аркылуу күйгүзүү» күйүк экенин текшериңиз.",
-                uz: "Wi-Fi (WoL) signali yuborildi. TVda \"Wi-Fi / Mobile TV On orqali yoqiş\" yoqilganligini tekşiring."
+                fr: "Signal Wi-Fi (WoL) envoyé. Vérifiez que « Allumage via Wi-Fi / Mobile TV On » est activé sur la TV.",
+                es: "Señal Wi-Fi (WoL) enviada. Asegúrate de activar \"Activar mediante Wi-Fi / Mobile TV On\" en el TV.",
+                de: "WLAN-Signal (WoL) gesendet. Stelle sicher, dass \"Über WLAN einschalten / Mobile TV On\" am TV aktiv ist.",
+                ar: "تم إرسال إشارة Wi-Fi (WoL). تأكد من تفعيل خيار «التشغيل عبر Wi-Fi / Mobile TV On» على التلفاز.",
+                zhHant: "已傳送 Wi-Fi (WoL) 訊號。請確認電視已開啟「透過 Wi-Fi 開啟 / Mobile TV On」。",
+                ko: "Wi-Fi(WoL) 신호 전송됨. TV에서 \"Wi-Fi로 켜기 / Mobile TV On\"이 켜져 있는지 확인하세요.",
+                ja: "Wi-Fi (WoL) 信号を送信しました。テレビの「Wi-Fi経由でオン / Mobile TV On」が有効か確認してください。"
             )
         } else {
             finalMessage = AppLocaleManager.tr(
                 ru: "MAC-адрес ТВ не сохранён. Включите ТВ один раз и подключитесь, либо укажите MAC при добавлении.",
                 en: "TV MAC address is not saved. Turn the TV on and connect once, or enter its MAC address manually.",
-                kk: "ТД MAC мекенжайы сақталмаған. ТД-ны бір рет қосып байланысыңыз немесе MAC мекенжайын қолмен енгізіңіз.",
-                ky: "ТВнын MAC дареги сакталган эмес. ТВны бир жолу күйгүзүп туташыңыз же MAC дарегин кол менен киргизиңиз.",
-                uz: "TV MAC manzili saqlanmagan. TVni bir marta yoqib ulaning yoki MAC manzilini qölda kiriting."
+                fr: "Adresse MAC de la TV non enregistrée. Allumez la TV et connectez-vous une fois, ou saisissez son adresse MAC.",
+                es: "La MAC del TV no está guardada. Enciende el TV y conéctate una vez, o ingresa la MAC manualmente.",
+                de: "TV-MAC nicht gespeichert. Schalte den TV ein und verbinde dich einmal oder gib die MAC manuell ein.",
+                ar: "عنوان MAC غير محفوظ. شغّل التلفاز واتصل مرة واحدة أو أدخل عنوان MAC يدوياً.",
+                zhHant: "尚未儲存電視 MAC 位址。請開啟電視並連線一次，或手動輸入 MAC 位址。",
+                ko: "TV MAC 주소가 저장되지 않았습니다. TV를 켜고 한 번 연결하거나 MAC 주소를 직접 입력하세요.",
+                ja: "テレビの MAC アドレスが未保存です。テレビをオンにして一度接続するか、MAC アドレスを手動で入力してください。"
             )
         }
 
@@ -624,9 +672,13 @@ final class LgWebOsController: NSObject, TvController, URLSessionWebSocketDelega
             $0.statusMessage = AppLocaleManager.tr(
                 ru: "Связь с телевизором прервана",
                 en: "Connection to TV lost",
-                kk: "Теледидармен байланыс үзілді",
-                ky: "Сыналгы менен байланыш үзүлдү",
-                uz: "Televizor bilan aloqa uzildi"
+                fr: "Connexion à la TV perdue",
+                es: "Se perdió la conexión con el TV",
+                de: "Verbindung zum TV unterbrochen",
+                ar: "انقطع الاتصال بالتلفاز",
+                zhHant: "與電視的連線中斷",
+                ko: "TV와의 연결이 끊어졌습니다",
+                ja: "テレビとの接続が切れました"
             )
             $0.pointerSupported = false
         }
@@ -688,9 +740,13 @@ final class LgWebOsController: NSObject, TvController, URLSessionWebSocketDelega
             $0.statusMessage = AppLocaleManager.tr(
                 ru: "Соединение закрыто",
                 en: "Connection closed",
-                kk: "Байланыс жабылды",
-                ky: "Байланыш жабылды",
-                uz: "Aloqa yopildi"
+                fr: "Connexion fermée",
+                es: "Conexión cerrada",
+                de: "Verbindung geschlossen",
+                ar: "تم إغلاق الاتصال",
+                zhHant: "連線已關閉",
+                ko: "연결이 종료되었습니다",
+                ja: "接続が閉じられました"
             )
             $0.pointerSupported = false
         }
@@ -716,9 +772,13 @@ final class LgWebOsController: NSObject, TvController, URLSessionWebSocketDelega
                         $0.statusMessage = AppLocaleManager.tr(
                             ru: "Подтвердите подключение на экране ТВ с помощью родного пульта («Да» / «Принять»)",
                             en: "Confirm the connection on your TV screen using your TV remote (\"Yes\" / \"Allow\")",
-                            kk: "Теледидар экранындағы қосылуды ТД-ның өз пультімен растаңыз («Иә» / «Қабылдау»)",
-                            ky: "Сыналгы экранындагы туташууну ТВнын өз пульту менен ырастаңыз («Ооба» / «Кабыл алуу»)",
-                            uz: "Televizor ekranidagi ulanişni TVning öz pulti bilan tasdiqlang («Ha» / «Ruxsat beriş»)"
+                            fr: "Confirmez la connexion sur l'écran de la TV avec sa télécommande (« Oui » / « Autoriser »)",
+                            es: "Confirma la conexión en la pantalla del TV con su control remoto (\"Sí\" / \"Permitir\")",
+                            de: "Bestätige die Verbindung auf dem TV-Bildschirm mit der Original-Fernbedienung (\"Ja\" / \"Zulassen\")",
+                            ar: "أكّد الاتصال على شاشة التلفاز باستخدام ريموت التلفاز («نعم» / «سماح»)",
+                            zhHant: "請使用電視遙控器在電視螢幕上確認連線（「是」/「允許」）",
+                            ko: "TV 리모컨을 사용하여 TV 화면에서 연결을 확인하세요(\"예\" / \"허용\")",
+                            ja: "テレビのリモコンを使ってテレビ画面で接続を承認してください（「はい」/「許可」）"
                         )
                     }
                 }
@@ -1144,6 +1204,33 @@ final class LgWebOsController: NSObject, TvController, URLSessionWebSocketDelega
                     self.updateState { $0.soundOutput = confirmed }
                 }
             }
+        }
+    }
+
+    func setSoundOutputWithFallback(primary: String, fallback: String?) async {
+        let cleanPrimary = primary.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanFallback = fallback?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanPrimary.isEmpty else { return }
+        guard let fb = cleanFallback, !fb.isEmpty, fb != cleanPrimary else {
+            await setSoundOutput(cleanPrimary)
+            return
+        }
+        _ = try? await request("ssap://audio/changeSoundOutput", payload: ["output": cleanPrimary])
+        try? await Task.sleep(nanoseconds: 300_000_000)
+        let confirmedPrimary: String? = (try? await request("ssap://audio/getSoundOutput")).flatMap {
+            WebOsProtocol.parseSoundOutput($0)
+        }
+        if let confirmedPrimary {
+            updateState { $0.soundOutput = confirmedPrimary }
+        }
+        if confirmedPrimary == cleanPrimary {
+            return
+        }
+        _ = try? await request("ssap://audio/changeSoundOutput", payload: ["output": fb])
+        try? await Task.sleep(nanoseconds: 300_000_000)
+        if let actual = try? await request("ssap://audio/getSoundOutput"),
+           let confirmedFallback = WebOsProtocol.parseSoundOutput(actual) {
+            updateState { $0.soundOutput = confirmedFallback }
         }
     }
 

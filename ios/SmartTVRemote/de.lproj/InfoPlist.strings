@@ -1,0 +1,3 @@
+"NSLocalNetworkUsageDescription" = "Der Zugriff auf das lokale Netzwerk wird benötigt, um deinen Smart TV per WLAN zu finden und zu steuern.";
+"NSMicrophoneUsageDescription" = "Der Mikrofonzugriff wird nur verwendet, wenn du auf die Spracheingabe für die TV-Suche tippst.";
+"NSSpeechRecognitionUsageDescription" = "Die Spracherkennung wird für die Sprachsuche und Texteingabe auf deinem TV verwendet.";

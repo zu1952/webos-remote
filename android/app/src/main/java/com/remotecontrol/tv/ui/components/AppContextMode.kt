@@ -134,9 +134,13 @@ fun AppContextMode(
                 AppLocaleManager.tr(
                     ru = "Нажмите, чтобы подключить YouTube по коду ТВ (1 раз)",
                     en = "Tap to link YouTube with TV code (one-time)",
-                    kk = "YouTube-ты ТД кодымен қосу үшін басыңыз (1 рет)",
-                    ky = "YouTube'ту ТВ коду менен кошуу үчүн басыңыз (1 жолу)",
-                    uz = "YouTube'ni TV kodi bilan ulaş uçun bosing (1 marta)"
+                    fr = "Appuyez pour lier YouTube avec le code TV (une seule fois)",
+                    es = "Toca para vincular YouTube con código de TV (una vez)",
+                    de = "Tippen, um YouTube per TV-Code zu verknüpfen (einmalig)",
+                    ar = "اضغط لربط YouTube برمز التلفاز (مرة واحدة)",
+                    zhHant = "點擊透過電視代碼連結 YouTube（僅需一次）",
+                    ko = "탭하여 TV 코드로 YouTube 연결(1회)",
+                    ja = "タップしてテレビコードで YouTube を連携（初回のみ）"
                 )
             } else if (isPlaying || isPaused) {
                 stringResource(R.string.now_playing_yt_queue_hint)

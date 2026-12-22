@@ -25,9 +25,13 @@ object BrandConfig {
             AppLocaleManager.tr(
                 ru = "Алматы",
                 en = "Almaty",
-                kk = "Алматы",
-                ky = "Алматы",
-                uz = "Almati"
+                fr = "Almaty",
+                es = "Almaty",
+                de = "Almaty",
+                ar = "ألماتي",
+                zhHant = "阿拉木圖",
+                ko = "알마티",
+                ja = "アルマトイ"
             )
         } else {
             ""
@@ -55,9 +59,13 @@ object BrandConfig {
                 AppLocaleManager.tr(
                     ru = "Здравствуйте! Нужна поддержка по ТВ $brand.",
                     en = "Hello! I need support for my $brand TV.",
-                    kk = "Сәлеметсіз бе! $brand теледидары бойынша қолдау қажет.",
-                    ky = "Саламатсызбы! $brand сыналгысы боюнча колдоо керек.",
-                    uz = "Assalomu alaykum! $brand televizori böyiça yordam kerak."
+                    fr = "Bonjour ! J'ai besoin d'assistance pour mon téléviseur $brand.",
+                    es = "¡Hola! Necesito soporte para mi televisor $brand.",
+                    de = "Hallo! Ich brauche Unterstützung für meinen $brand-Fernseher.",
+                    ar = "مرحباً! أحتاج إلى دعم لتلفاز $brand الخاص بي.",
+                    zhHant = "您好！我需要 $brand 電視的支援。",
+                    ko = "안녕하세요! $brand TV 지원이 필요합니다.",
+                    ja = "こんにちは！$brand テレビのサポートが必要です。"
                 )
             )
             city?.trim()?.takeIf { it.isNotEmpty() }?.let {
@@ -65,9 +73,13 @@ object BrandConfig {
                     AppLocaleManager.tr(
                         ru = "Город: $it",
                         en = "City: $it",
-                        kk = "Қала: $it",
-                        ky = "Шаар: $it",
-                        uz = "Şahar: $it"
+                        fr = "Ville : $it",
+                        es = "Ciudad: $it",
+                        de = "Stadt: $it",
+                        ar = "المدينة: $it",
+                        zhHant = "城市：$it",
+                        ko = "도시: $it",
+                        ja = "都市：$it"
                     )
                 )
             }
@@ -76,9 +88,13 @@ object BrandConfig {
                     AppLocaleManager.tr(
                         ru = "Модель: $it",
                         en = "Model: $it",
-                        kk = "Модель: $it",
-                        ky = "Модели: $it",
-                        uz = "Model: $it"
+                        fr = "Modèle : $it",
+                        es = "Modelo: $it",
+                        de = "Modell: $it",
+                        ar = "الطراز: $it",
+                        zhHant = "型號：$it",
+                        ko = "모델: $it",
+                        ja = "モデル：$it"
                     )
                 )
             }
@@ -87,9 +103,13 @@ object BrandConfig {
                     AppLocaleManager.tr(
                         ru = "Серийный номер (S/N): $it",
                         en = "Serial Number (S/N): $it",
-                        kk = "Сериялық нөмір (S/N): $it",
-                        ky = "Сериялык номери (S/N): $it",
-                        uz = "Seriya raqami (S/N): $it"
+                        fr = "Numéro de série (S/N) : $it",
+                        es = "Número de serie (S/N): $it",
+                        de = "Seriennummer (S/N): $it",
+                        ar = "الرقم التسلسلي (S/N): $it",
+                        zhHant = "序號 (S/N)：$it",
+                        ko = "일련번호 (S/N): $it",
+                        ja = "シリアル番号 (S/N)：$it"
                     )
                 )
             }
@@ -101,9 +121,13 @@ object BrandConfig {
                     AppLocaleManager.tr(
                         ru = "Версия ПО: $it",
                         en = "TV Software: $it",
-                        kk = "БҚ нұсқасы: $it",
-                        ky = "ПТ версиясы: $it",
-                        uz = "Dastur versiyasi: $it"
+                        fr = "Logiciel TV : $it",
+                        es = "Software del TV: $it",
+                        de = "TV-Software: $it",
+                        ar = "برنامج التلفاز: $it",
+                        zhHant = "電視軟體：$it",
+                        ko = "TV 소프트웨어: $it",
+                        ja = "TVソフトウェア：$it"
                     )
                 )
             }
@@ -112,9 +136,13 @@ object BrandConfig {
                     AppLocaleManager.tr(
                         ru = "Сеть: $it",
                         en = "Network: $it",
-                        kk = "Желі: $it",
-                        ky = "Тармак: $it",
-                        uz = "Tarmoq: $it"
+                        fr = "Réseau : $it",
+                        es = "Red: $it",
+                        de = "Netzwerk: $it",
+                        ar = "الشبكة: $it",
+                        zhHant = "網路：$it",
+                        ko = "네트워크: $it",
+                        ja = "ネットワーク：$it"
                     )
                 )
             }
@@ -123,9 +151,13 @@ object BrandConfig {
                     AppLocaleManager.tr(
                         ru = "Сейчас на ТВ: $it",
                         en = "On TV now: $it",
-                        kk = "Қазір ТД-да: $it",
-                        ky = "Азыр ТВда: $it",
-                        uz = "Hozir TVda: $it"
+                        fr = "Sur la TV actuellement : $it",
+                        es = "Ahora en el TV: $it",
+                        de = "Aktuell auf dem TV: $it",
+                        ar = "على التلفاز الآن: $it",
+                        zhHant = "電視目前內容：$it",
+                        ko = "현재 TV 화면: $it",
+                        ja = "現在のテレビ画面：$it"
                     )
                 )
             }
@@ -134,9 +166,13 @@ object BrandConfig {
                     AppLocaleManager.tr(
                         ru = "Приложение: $it",
                         en = "App: $it",
-                        kk = "Қосымша: $it",
-                        ky = "Тиркеме: $it",
-                        uz = "Ilova: $it"
+                        fr = "Application : $it",
+                        es = "Aplicación: $it",
+                        de = "App: $it",
+                        ar = "التطبيق: $it",
+                        zhHant = "應用程式：$it",
+                        ko = "앱: $it",
+                        ja = "アプリ：$it"
                     )
                 )
             }
@@ -145,18 +181,26 @@ object BrandConfig {
                     AppLocaleManager.tr(
                         ru = "Тема: $it",
                         en = "Topic: $it",
-                        kk = "Тақырып: $it",
-                        ky = "Темасы: $it",
-                        uz = "Mavzu: $it"
+                        fr = "Sujet : $it",
+                        es = "Tema: $it",
+                        de = "Thema: $it",
+                        ar = "الموضوع: $it",
+                        zhHant = "主題：$it",
+                        ko = "주제: $it",
+                        ja = "トピック：$it"
                     )
                 )
             }
             val problemLabel = AppLocaleManager.tr(
                 ru = "Описание проблемы:",
                 en = "Problem description:",
-                kk = "Мәселе сипаттамасы:",
-                ky = "Көйгөйдүн сүрөттөмөсү:",
-                uz = "Muammo tavsifi:"
+                fr = "Description du problème :",
+                es = "Descripción del problema:",
+                de = "Problembeschreibung:",
+                ar = "وصف المشكلة:",
+                zhHant = "問題描述：",
+                ko = "문제 설명:",
+                ja = "問題の説明："
             )
             add("")
             val cleanProblem = problemDescription?.trim()?.takeIf { it.isNotEmpty() }

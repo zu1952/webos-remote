@@ -40,9 +40,13 @@ struct YouTubeQueueSheet: View {
                                 AppLocaleManager.tr(
                                     ru: "Тяните ≡ для порядка • ← удалить • → далее",
                                     en: "Drag ≡ to reorder • ← remove • → play next",
-                                    kk: "Реттеу үшін ≡ тартыңыз • ← өшіру • → келесі",
-                                    ky: "Иреттөө үчүн ≡ тартыңыз • ← өчүрүү • → кийинки",
-                                    uz: "Tartiblaş uçun ≡ torting • ← öçiriş • → keyingi"
+                                    fr: "Glissez ≡ pour réorganiser • ← supprimer • → ensuite",
+                                    es: "Arrastra ≡ para ordenar • ← quitar • → siguiente",
+                                    de: "≡ ziehen zum Sortieren • ← entfernen • → als Nächstes",
+                                    ar: "اسحب ≡ لإعادة الترتيب • ← حذف • → التالي",
+                                    zhHant: "拖曳 ≡ 排序 • ← 移除 • → 下一部播放",
+                                    ko: "≡ 드래그하여 순서 변경 • ← 삭제 • → 다음 재생",
+                                    ja: "≡ をドラッグして並べ替え • ← 削除 • → 次に再生"
                                 )
                             )
                             .font(.caption2)
@@ -83,9 +87,13 @@ struct YouTubeQueueSheet: View {
                                         AppLocaleManager.tr(
                                             ru: "Подключение YouTube к ТВ (1 раз)",
                                             en: "Link YouTube to TV (one-time)",
-                                            kk: "YouTube-ты ТД-ға қосу (1 рет)",
-                                            ky: "YouTube'ту ТВга туташтыруу (1 жолу)",
-                                            uz: "YouTube'ni TVga ulaş (1 marta)"
+                                            fr: "Lier YouTube à la TV (1 fois)",
+                                            es: "Vincular YouTube al TV (una vez)",
+                                            de: "YouTube mit TV verknüpfen (einmalig)",
+                                            ar: "ربط YouTube بالتلفاز (مرة واحدة)",
+                                            zhHant: "將 YouTube 連結至電視（僅需一次）",
+                                            ko: "YouTube를 TV에 연결(1회)",
+                                            ja: "YouTube をテレビに連携（初回のみ）"
                                         )
                                     )
                                     .font(.subheadline.weight(.semibold))
@@ -95,9 +103,13 @@ struct YouTubeQueueSheet: View {
                                         AppLocaleManager.tr(
                                             ru: "YouTube на ТВ скрыл автоопределение. Чтобы показывались название видео и очередь, откройте на ТВ: YouTube → Настройки → Подключить по коду ТВ и введите 12 цифр:",
                                             en: "YouTube on TV hid auto-discovery. To see video titles and queue, open on TV: YouTube → Settings → Link with TV code and enter the 12 digits:",
-                                            kk: "ТД-дағы YouTube автоанықтауды жасырды. Видео атауы мен кезекті көру үшін ТД-да ашыңыз: YouTube → Баптаулар → ТД коды арқылы қосу және 12 санды енгізіңіз:",
-                                            ky: "ТВдагы YouTube автоаныктоону жашырды. Видеонун аты жана кезек көрүнүшү үчүн ТВда ачыңыз: YouTube → Жөндөөлөр → ТВ коду менен туташуу жана 12 санды киргизиңиз:",
-                                            uz: "TVdagi YouTube avto-aniqlaşni yaşirdi. Video nomi va navbat körinişi uçun TVda oçing: YouTube → Sozlamalar → TV kodi bilan ulaş va 12 raqamni kiriting:"
+                                            fr: "YouTube sur la TV a masqué la détection auto. Pour voir les titres et la file, ouvrez sur la TV : YouTube → Paramètres → Associer avec un code TV et saisissez les 12 chiffres :",
+                                            es: "YouTube en el TV ocultó la detección automática. Para ver títulos y cola, abre en el TV: YouTube → Ajustes → Vincular con código de TV e ingresa los 12 dígitos:",
+                                            de: "YouTube auf dem TV blendet die Auto-Erkennung aus. Für Videotitel und Warteschlange öffne am TV: YouTube → Einstellungen → Mit TV-Code verknüpfen und gib die 12 Ziffern ein:",
+                                            ar: "أخفى YouTube على التلفاز الاكتشاف التلقائي. لعرض عناوين الفيديو وقائمة التشغيل، افتح على التلفاز: YouTube ← الإعدادات ← الربط برمز التلفاز وأدخل الـ 12 رقماً:",
+                                            zhHant: "電視版 YouTube 隱藏了自動偵測。若要顯示影片標題與佇列，請在電視上開啟：YouTube → 設定 → 使用電視代碼連結，並輸入 12 位數字：",
+                                            ko: "TV의 YouTube가 자동 검색을 숨겼습니다. 동영상 제목과 대기열을 보려면 TV에서 YouTube → 설정 → TV 코드로 연결을 열고 12자리 숫자를 입력하세요:",
+                                            ja: "テレビ版 YouTube で自動検出が非表示になっています。動画タイトルとキューを表示するには、テレビで YouTube → 設定 → テレビコードでリンク を開き、12桁の数字を入力してください："
                                         )
                                     )
                                     .font(.caption)
@@ -130,9 +142,13 @@ struct YouTubeQueueSheet: View {
                                                 AppLocaleManager.tr(
                                                     ru: "Подключить",
                                                     en: "Link TV",
-                                                    kk: "Қосу",
-                                                    ky: "Туташтыруу",
-                                                    uz: "Ulaş"
+                                                    fr: "Lier la TV",
+                                                    es: "Vincular TV",
+                                                    de: "TV verknüpfen",
+                                                    ar: "ربط التلفاز",
+                                                    zhHant: "連結電視",
+                                                    ko: "TV 연결",
+                                                    ja: "テレビを連携"
                                                 )
                                             )
                                             .fontWeight(.semibold)
@@ -174,9 +190,13 @@ struct YouTubeQueueSheet: View {
                                         AppLocaleManager.tr(
                                             ru: "Привязать по коду ТВ",
                                             en: "Link with TV code",
-                                            kk: "ТД кодымен қосу",
-                                            ky: "ТВ коду менен кошуу",
-                                            uz: "TV kodi bilan ulaş"
+                                            fr: "Lier avec le code TV",
+                                            es: "Vincular con código de TV",
+                                            de: "Mit TV-Code verknüpfen",
+                                            ar: "الربط برمز التلفاز",
+                                            zhHant: "使用電視代碼連結",
+                                            ko: "TV 코드로 연결",
+                                            ja: "テレビコードで連携"
                                         )
                                     )
                                 }
@@ -263,7 +283,17 @@ struct YouTubeQueueSheet: View {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button(
-                        AppLocaleManager.tr(ru: "Готово", en: "Done", kk: "Дайын", ky: "Даяр", uz: "Tayyor")
+                        AppLocaleManager.tr(
+                            ru: "Готово",
+                            en: "Done",
+                            fr: "Terminé",
+                            es: "Listo",
+                            de: "Fertig",
+                            ar: "تم",
+                            zhHant: "完成",
+                            ko: "완료",
+                            ja: "完了"
+                        )
                     ) {
                         isCodeFieldFocused = false
                     }
@@ -394,9 +424,13 @@ private struct QueueSwipeableRowView: View {
                             AppLocaleManager.tr(
                                 ru: "Далее",
                                 en: "Play next",
-                                kk: "Келесі",
-                                ky: "Кийинки",
-                                uz: "Keyingi"
+                                fr: "Ensuite",
+                                es: "Siguiente",
+                                de: "Als Nächstes",
+                                ar: "التالي",
+                                zhHant: "下一部",
+                                ko: "다음 재생",
+                                ja: "次に再生"
                             )
                         )
                         .font(.caption.weight(.semibold))

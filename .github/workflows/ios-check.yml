@@ -1,0 +1,51 @@
+name: iOS Build & Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-check.yml"
+
+concurrency:
+  group: ios-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios-test:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Select latest Xcode 26+
+        run: |
+          set -euo pipefail
+          XCODE_APP=$(ls -d /Applications/Xcode_2*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$XCODE_APP" ]; then
+            sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          fi
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
+
+      - name: Build and run RemoteControlTests on iOS Simulator
+        working-directory: ./ios
+        run: |
+          set -euo pipefail
+          SIM_DEST=$(xcrun simctl list devices available iPhone | grep -m 1 -Eo '[0-9A-F-]{36}' | head -n 1 || true)
+          if [ -z "$SIM_DEST" ]; then
+            echo "No available iPhone simulator found"
+            exit 1
+          fi
+          echo "Using simulator: $SIM_DEST"
+          xcodebuild test \
+            -project RemoteControl.xcodeproj \
+            -scheme SmartTVRemote \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIM_DEST" \
+            -derivedDataPath ./build \
+            -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO

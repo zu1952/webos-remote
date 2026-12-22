@@ -1,0 +1,3 @@
+"NSLocalNetworkUsageDescription" = "Wi-Fi 経由でスマートテレビを検出して操作するには、ローカルネットワークへのアクセスが必要です。";
+"NSMicrophoneUsageDescription" = "マイクはテレビ検索のために音声入力をタップしたときのみ使用されます。";
+"NSSpeechRecognitionUsageDescription" = "音声認識はテレビでの音声検索とテキスト入力に使用されます。";

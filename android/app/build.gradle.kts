@@ -69,6 +69,10 @@ android {
         buildConfigField("boolean", "IS_BRANDED_OEM", "false")
         buildConfigField("long", "PRIMARY_ACCENT_HEX", "0xFF38BDF8L")
         buildConfigField("long", "SECONDARY_ACCENT_HEX", "0xFF818CF8L")
+        val admobAppId = releaseConfigValue("ADMOB_APP_ID") ?: "ca-app-pub-3940256099942544~3347511713"
+        val admobBannerUnitId = releaseConfigValue("ADMOB_BANNER_UNIT_ID") ?: "ca-app-pub-3940256099942544/6300978111"
+        manifestPlaceholders["admobAppId"] = admobAppId
+        buildConfigField("String", "ADMOB_BANNER_UNIT_ID", "\"$admobBannerUnitId\"")
     }
 
     val releaseStorePath = releaseConfigValue("RELEASE_STORE_FILE")
@@ -140,6 +144,9 @@ dependencies {
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("com.android.billingclient:billing-ktx:7.1.1")
+    implementation("com.google.android.gms:play-services-ads:23.6.0")
+    implementation("androidx.media:media:1.7.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 

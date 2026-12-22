@@ -1,0 +1,3 @@
+"NSLocalNetworkUsageDescription" = "需要區域網路權限，才能透過 Wi-Fi 尋找並控制您的智慧電視。";
+"NSMicrophoneUsageDescription" = "僅在您點擊語音輸入以在電視上搜尋時使用麥克風。";
+"NSSpeechRecognitionUsageDescription" = "語音辨識用於在電視上進行語音搜尋與文字輸入。";

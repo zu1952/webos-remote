@@ -1,0 +1,3 @@
+"NSLocalNetworkUsageDescription" = "يلزم الوصول إلى الشبكة المحلية للعثور على تلفاز Smart TV والتحكم فيه عبر Wi-Fi.";
+"NSMicrophoneUsageDescription" = "يُستخدم الميكروفون فقط عند الضغط على الإدخال الصوتي للبحث على التلفاز.";
+"NSSpeechRecognitionUsageDescription" = "يُستخدم التعرّف على الصوت للبحث الصوتي وإدخال النص على التلفاز.";

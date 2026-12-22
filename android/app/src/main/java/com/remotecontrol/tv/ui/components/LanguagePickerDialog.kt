@@ -40,9 +40,13 @@ fun LanguagePickerDialog(
         )
     ) {
         "ru" -> stringResource(R.string.language_russian)
-        "kk" -> stringResource(R.string.language_kazakh)
-        "ky" -> stringResource(R.string.language_kyrgyz)
-        "uz" -> stringResource(R.string.language_uzbek)
+        "fr" -> stringResource(R.string.language_french)
+        "es" -> stringResource(R.string.language_spanish)
+        "de" -> stringResource(R.string.language_german)
+        "ar-AE" -> stringResource(R.string.language_arabic)
+        "zh-Hant" -> stringResource(R.string.language_chinese_traditional)
+        "ko" -> stringResource(R.string.language_korean)
+        "ja" -> stringResource(R.string.language_japanese)
         else -> stringResource(R.string.language_english)
     }
 
@@ -53,28 +57,48 @@ fun LanguagePickerDialog(
             stringResource(R.string.language_system_subtitle, systemResolvedLabel)
         ),
         Triple(
+            AppLanguage.EN,
+            stringResource(R.string.language_english),
+            null
+        ),
+        Triple(
             AppLanguage.RU,
             stringResource(R.string.language_russian),
             null
         ),
         Triple(
-            AppLanguage.KK,
-            stringResource(R.string.language_kazakh),
+            AppLanguage.FR,
+            stringResource(R.string.language_french),
             null
         ),
         Triple(
-            AppLanguage.KY,
-            stringResource(R.string.language_kyrgyz),
+            AppLanguage.ES,
+            stringResource(R.string.language_spanish),
             null
         ),
         Triple(
-            AppLanguage.UZ,
-            stringResource(R.string.language_uzbek),
+            AppLanguage.DE,
+            stringResource(R.string.language_german),
             null
         ),
         Triple(
-            AppLanguage.EN,
-            stringResource(R.string.language_english),
+            AppLanguage.AR,
+            stringResource(R.string.language_arabic),
+            null
+        ),
+        Triple(
+            AppLanguage.ZH_HANT,
+            stringResource(R.string.language_chinese_traditional),
+            null
+        ),
+        Triple(
+            AppLanguage.KO,
+            stringResource(R.string.language_korean),
+            null
+        ),
+        Triple(
+            AppLanguage.JA,
+            stringResource(R.string.language_japanese),
             null
         )
     )

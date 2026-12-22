@@ -24,6 +24,9 @@ interface TvController {
     suspend fun setVolume(volume: Int)
     suspend fun setMute(mute: Boolean)
     suspend fun setSoundOutput(output: String) {}
+    suspend fun setSoundOutputWithFallback(primary: String, fallback: String? = null) {
+        setSoundOutput(primary)
+    }
 
     suspend fun sendText(text: String, replace: Boolean = false)
     suspend fun deleteCharacters(count: Int = 1)

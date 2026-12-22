@@ -96,7 +96,17 @@ struct SmartHubModeView: View {
                     Spacer()
                     HStack(spacing: 6) {
                         FilterChipButton(
-                            title: AppLocaleManager.tr(ru: "Утилиты", en: "Tools", kk: "Утилиталар", ky: "Утилиталар", uz: "Utilitalar"),
+                            title: AppLocaleManager.tr(
+                                ru: "Утилиты",
+                                en: "Tools",
+                                fr: "Outils",
+                                es: "Herramientas",
+                                de: "Werkzeuge",
+                                ar: "الأدوات",
+                                zhHant: "工具",
+                                ko: "도구",
+                                ja: "ツール"
+                            ),
                             systemImage: "slider.horizontal.3",
                             isSelected: false
                         ) {

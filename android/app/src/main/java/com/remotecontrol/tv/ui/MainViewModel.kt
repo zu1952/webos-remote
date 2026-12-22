@@ -1,5 +1,6 @@
 package com.remotecontrol.tv.ui
 
+import android.app.Activity
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,6 +8,13 @@ import com.remotecontrol.tv.core.brand.BrandConfig
 import com.remotecontrol.tv.core.controller.TvController
 import com.remotecontrol.tv.core.i18n.AppLanguage
 import com.remotecontrol.tv.core.i18n.AppLocaleManager
+import com.remotecontrol.tv.core.monetization.BillingManager
+import com.remotecontrol.tv.core.monetization.BillingPlan
+import com.remotecontrol.tv.core.monetization.EntitlementState
+import com.remotecontrol.tv.core.model.AudioOutputPreset
+import com.remotecontrol.tv.core.model.AudioPresetIcon
+import com.remotecontrol.tv.core.model.AudioPresetLogic
+import com.remotecontrol.tv.core.model.AudioPresetTemplate
 import com.remotecontrol.tv.core.model.ConnectionStatus
 import com.remotecontrol.tv.core.model.ControlMode
 import com.remotecontrol.tv.core.model.MediaPlaybackState
@@ -32,6 +40,7 @@ import com.remotecontrol.tv.network.SsdpDiscovery
 import com.remotecontrol.tv.network.YouTubeLoungeClient
 import com.remotecontrol.tv.network.YouTubeSearchClient
 import com.remotecontrol.tv.network.YouTubeVideoItem
+import com.remotecontrol.tv.service.RemoteKeepAliveService
 import com.remotecontrol.tv.service.SleepTimerManager
 import com.remotecontrol.tv.service.SleepTimerMode
 import kotlinx.coroutines.CancellationException
@@ -94,6 +103,7 @@ data class MainUiState(
     val nowPlayingSubtitle: String? = null,
     val roomSoundOutput: String = PairingStore.DEFAULT_ROOM_SOUND_OUTPUT,
     val personalSoundOutput: String = PairingStore.DEFAULT_PERSONAL_SOUND_OUTPUT,
+    val audioPresets: List<AudioOutputPreset> = AudioPresetLogic.defaultPresets(),
     val soundOutputDialogVisible: Boolean = false,
     val searchInputMode: SearchInputMode = SearchInputMode.VOICE,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
@@ -110,7 +120,13 @@ data class MainUiState(
     val sleepTimerMode: SleepTimerMode? = null,
     val screenTestStatus: String? = null,
     val activeScreenTestPattern: ScreenTestPattern? = null,
-    val wolGuideDismissed: Boolean = false
+    val wolGuideDismissed: Boolean = false,
+    val entitlement: EntitlementState = EntitlementState(),
+    val paywallVisible: Boolean = false,
+    val paywallShowAllPlans: Boolean = false,
+    val lifetimeCancelReminderVisible: Boolean = false,
+    val keepScreenAwake: Boolean = false,
+    val backgroundKeepAlive: Boolean = false
 )
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -151,6 +167,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val localNowPlaying = MutableStateFlow<Pair<String?, String?>>(null to null)
     private val roomSoundOutput = MutableStateFlow(pairingStore.getRoomSoundOutput(initialDeviceId))
     private val personalSoundOutput = MutableStateFlow(pairingStore.getPersonalSoundOutput(initialDeviceId))
+    private val audioPresets = MutableStateFlow(pairingStore.getAudioPresets(initialDeviceId))
     private val soundOutputDialogVisible = MutableStateFlow(false)
     private val searchInputMode = MutableStateFlow(pairingStore.getSearchInputMode())
     private val appLanguage = MutableStateFlow(pairingStore.getAppLanguage())
@@ -164,6 +181,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val activeScreenTestPattern = MutableStateFlow<ScreenTestPattern?>(null)
     private var screenTestBrowserSeen: Boolean = false
     private val wolGuideDismissed = MutableStateFlow(pairingStore.isWolGuideDismissed())
+    private val billingManager = BillingManager(application, pairingStore)
+    private val paywallVisible = MutableStateFlow(!pairingStore.isPaywallOnboardingShown() && !billingManager.entitlement.value.hasProAccess)
+    private val paywallShowAllPlans = MutableStateFlow(false)
+    private val keepScreenAwake = MutableStateFlow(pairingStore.getKeepScreenAwake())
+    private val backgroundKeepAlive = MutableStateFlow(pairingStore.getBackgroundKeepAlive())
     private val screenTestServer = ScreenTestServer()
 
     private var sleepTimerTickJob: Job? = null
@@ -236,11 +258,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val prefsBundle = combine(
         roomSoundOutput,
         personalSoundOutput,
+        audioPresets,
         soundOutputDialogVisible,
-        searchInputMode,
-        appLanguage
-    ) { roomOut, personalOut, dialogVisible, inputMode, lang ->
-        AudioAndInputSlice(roomOut, personalOut, dialogVisible, inputMode, lang)
+        combine(searchInputMode, appLanguage) { inputMode, lang -> inputMode to lang }
+    ) { roomOut, personalOut, presets, dialogVisible, (inputMode, lang) ->
+        AudioAndInputSlice(roomOut, personalOut, presets, dialogVisible, inputMode, lang)
     }
 
     private val controlsBundle = combine(
@@ -268,11 +290,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         UtilitiesSlice(sheetOpen, timerSnapshot.remainingSec, timerSnapshot.mode, testMsg, activePattern, wolDismissed)
     }
 
+    private val monetizationBundle = combine(
+        billingManager.entitlement,
+        paywallVisible,
+        paywallShowAllPlans,
+        billingManager.lifetimeCancelReminder,
+        combine(keepScreenAwake, backgroundKeepAlive) { a, b -> a to b }
+    ) { ent, pwVisible, pwAll, ltReminder, flags ->
+        MonetizationSlice(ent, pwVisible, pwAll, ltReminder, flags.first, flags.second)
+    }
+
     private val sessionExtrasBundle = combine(
         supportBundle,
-        utilitiesBundle
-    ) { support, utilities ->
-        support to utilities
+        utilitiesBundle,
+        monetizationBundle
+    ) { support, utilities, monetization ->
+        Triple(support, utilities, monetization)
     }
 
     val uiState: StateFlow<MainUiState> = combine(
@@ -281,9 +314,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         modeBundle,
         controlsBundle,
         sessionExtrasBundle
-    ) { tv, disc, mode, controls, extrasPair ->
-        val support = extrasPair.first
-        val utilities = extrasPair.second
+    ) { tv, disc, mode, controls, extrasTriple ->
+        val support = extrasTriple.first
+        val utilities = extrasTriple.second
+        val mon = extrasTriple.third
         val resolvedBrand = BrandConfig.brandName.takeIf { it.isNotBlank() }
             ?: tv.device?.brand?.takeIf { it.isNotBlank() }
             ?: disc.active?.brand?.takeIf { it.isNotBlank() }
@@ -313,6 +347,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             nowPlayingSubtitle = tv.nowPlayingSubtitle ?: controls.subtitle,
             roomSoundOutput = controls.audioAndInput.roomSoundOutput,
             personalSoundOutput = controls.audioAndInput.personalSoundOutput,
+            audioPresets = controls.audioAndInput.audioPresets,
             soundOutputDialogVisible = controls.audioAndInput.soundOutputDialogVisible,
             searchInputMode = controls.audioAndInput.searchInputMode,
             appLanguage = controls.audioAndInput.appLanguage,
@@ -329,7 +364,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             sleepTimerMode = utilities.sleepTimerMode,
             screenTestStatus = utilities.screenTestStatus,
             activeScreenTestPattern = utilities.activeScreenTestPattern,
-            wolGuideDismissed = utilities.wolGuideDismissed
+            wolGuideDismissed = utilities.wolGuideDismissed,
+            entitlement = mon.entitlement,
+            paywallVisible = mon.paywallVisible,
+            paywallShowAllPlans = mon.paywallShowAllPlans,
+            lifetimeCancelReminderVisible = mon.lifetimeCancelReminderVisible,
+            keepScreenAwake = mon.keepScreenAwake,
+            backgroundKeepAlive = mon.backgroundKeepAlive
         )
     }.stateIn(
         scope = viewModelScope,
@@ -346,12 +387,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             detectedBrand = BrandConfig.brandName.takeIf { it.isNotBlank() } ?: initialSavedDevice?.brand,
             hasIrBlaster = hasIrBlasterAvailable,
             touchpadSensitivity = touchpadSensitivity.value,
-            wolGuideDismissed = wolGuideDismissed.value
+            wolGuideDismissed = wolGuideDismissed.value,
+            entitlement = billingManager.entitlement.value,
+            paywallVisible = paywallVisible.value,
+            keepScreenAwake = keepScreenAwake.value,
+            backgroundKeepAlive = backgroundKeepAlive.value
         )
     )
 
     init {
         AppLocaleManager.updateCurrent(appLanguage.value)
+        billingManager.startConnection()
+        RemoteKeepAliveService.onPlayPauseAction = { toggleMediaPlayPause() }
+        RemoteKeepAliveService.onNextAction = { nextVideo() }
+        viewModelScope.launch {
+            uiState.collect { st ->
+                syncKeepAliveService(st)
+            }
+        }
         SleepTimerManager.activeTurnOffProvider = { targetDeviceId ->
             val tv = activeTvState.value
             val currentId = tv.device?.id
@@ -572,6 +625,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun onAppResumed() {
+        billingManager.refreshEntitlement()
         val restored = SleepTimerManager.restoreFromStore(getApplication())
         if (restored.remainingSec != null && restored.endAtEpochMs != null) {
             startSleepTimerUiTicker(
@@ -652,9 +706,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         AppLocaleManager.tr(
                             ru = "Телевизоры на Wi-Fi не найдены. Проверьте сеть, отключите VPN или введите IP вручную.",
                             en = "No TVs found on Wi-Fi. Check your network, turn off VPN, or enter an IP manually.",
-                            kk = "Wi-Fi желісінде теледидар табылмады. Желіні тексеріңіз, VPN өшіріңіз немесе IP-ді қолмен енгізіңіз.",
-                            ky = "Wi-Fi тармагында сыналгы табылган жок. Тармакты текшериңиз, VPN өчүрүңүз же IP дарегин кол менен киргизиңиз.",
-                            uz = "Wi-Fi tarmoğida televizor topilmadi. Tarmoqni tekşiring, VPNni öçiring yoki IPni qölda kiriting."
+                            fr = "Aucune TV trouvée sur le Wi-Fi. Vérifiez votre réseau, désactivez le VPN ou saisissez une IP manuellement.",
+                            es = "No se encontraron TV en Wi-Fi. Revisa tu red, desactiva la VPN o ingresa una IP manualmente.",
+                            de = "Keine TVs im WLAN gefunden. Prüfe dein Netzwerk, schalte VPN aus oder gib eine IP manuell ein.",
+                            ar = "لم يتم العثور على تلفاز على شبكة Wi-Fi. تحقق من الشبكة أو أوقف VPN أو أدخل IP يدوياً.",
+                            zhHant = "在 Wi-Fi 上找不到電視。請檢查網路、關閉 VPN 或手動輸入 IP。",
+                            ko = "Wi-Fi에서 TV를 찾을 수 없습니다. 네트워크를 확인하거나 VPN을 끄거나 IP를 직접 입력하세요.",
+                            ja = "Wi-Fi 上にテレビが見つかりませんでした。ネットワークを確認し、VPN をオフにするか IP を手動入力してください。"
                         )
                     } else {
                         null
@@ -664,9 +722,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     scanMessage.value = AppLocaleManager.tr(
                         ru = "Ошибка поиска ТВ. Проверьте Wi-Fi и попробуйте снова.",
                         en = "TV scan failed. Check your Wi-Fi and try again.",
-                        kk = "ТД іздеу қатесі. Wi-Fi желісін тексеріп, қайта көріңіз.",
-                        ky = "ТВ издөө катасы. Wi-Fi тармагын текшерип, кайра аракет кылыңыз.",
-                        uz = "TV qidirişda xatolik. Wi-Fi tarmoğini tekşirib, qayta urinib köring."
+                        fr = "Échec de la recherche TV. Vérifiez votre Wi-Fi et réessayez.",
+                        es = "Error al buscar TV. Revisa tu Wi-Fi y vuelve a intentarlo.",
+                        de = "TV-Suche fehlgeschlagen. Prüfe dein WLAN und versuche es erneut.",
+                        ar = "فشل البحث عن التلفاز. تحقق من شبكة Wi-Fi وحاول مرة أخرى.",
+                        zhHant = "搜尋電視失敗。請檢查 Wi-Fi 後重試。",
+                        ko = "TV 검색에 실패했습니다. Wi-Fi를 확인하고 다시 시도하세요.",
+                        ja = "テレビの検索に失敗しました。Wi-Fi を確認して再試行してください。"
                     )
                 }
             }
@@ -677,6 +739,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun addAndConnectByIp(ip: String, name: String, mac: String?) {
         val cleanIp = ip.trim()
         if (cleanIp.isEmpty()) return
+        val existing = pairingStore.getSavedDevices()
+        val isNewDevice = existing.none { it.ip == cleanIp }
+        if (isNewDevice && existing.isNotEmpty() && !billingManager.entitlement.value.hasProAccess) {
+            openPaywall(showAllPlans = false)
+            return
+        }
         val deviceName = name.trim().ifBlank { "Smart TV" }
         val device = TvDevice(
             id = "lg_$cleanIp",
@@ -767,6 +835,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun connect(device: TvDevice) {
+        val existing = pairingStore.getSavedDevices()
+        val isNewDevice = existing.none { it.id == device.id || it.ip == device.ip }
+        if (isNewDevice && existing.isNotEmpty() && !billingManager.entitlement.value.hasProAccess) {
+            openPaywall(showAllPlans = false)
+            return
+        }
         connectionJob?.cancel()
         userDisconnected = false
         lastConnectedDevice = device
@@ -820,6 +894,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         screenTestBrowserSeen = false
         screenTestStatus.value = null
         screenTestServer.stop()
+        RemoteKeepAliveService.stop(getApplication())
         viewModelScope.launch {
             lgWebOsController.disconnect()
         }
@@ -837,6 +912,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         sleepTimerTickJob?.cancel()
         sleepTimerTickJob = null
         screenTestServer.stop()
+        RemoteKeepAliveService.onPlayPauseAction = null
+        RemoteKeepAliveService.onNextAction = null
+        RemoteKeepAliveService.stop(getApplication())
+        billingManager.endConnection()
         lgWebOsController.close()
     }
 
@@ -882,9 +961,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             AppLocaleManager.tr(
                 ru = "Поиск нового IP-адреса ТВ в сети...",
                 en = "Searching for TV's new IP on Wi-Fi...",
-                kk = "Желіде ТД-ның жаңа IP-мекенжайын іздеу...",
-                ky = "Тармакта ТВнын жаңы IP дарегин издөө...",
-                uz = "Tarmoqda TVning yangi IP manzilini qidiriş..."
+                fr = "Recherche de la nouvelle IP de la TV sur le Wi-Fi...",
+                es = "Buscando la nueva IP del TV en Wi-Fi...",
+                de = "Suche neue IP des TVs im WLAN...",
+                ar = "جارٍ البحث عن عنوان IP الجديد للتلفاز...",
+                zhHant = "正在 Wi-Fi 中搜尋電視的新 IP...",
+                ko = "Wi-Fi에서 TV의 새 IP 검색 중...",
+                ja = "Wi-Fi 上でテレビの新しい IP を検索中..."
             )
         )
 
@@ -1176,19 +1259,80 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun loadSoundOutputRoles(deviceId: String) {
         roomSoundOutput.value = pairingStore.getRoomSoundOutput(deviceId)
         personalSoundOutput.value = pairingStore.getPersonalSoundOutput(deviceId)
+        audioPresets.value = pairingStore.getAudioPresets(deviceId)
     }
 
     fun toggleSoundOutput() {
         val current = activeTvState.value.soundOutput
-        val personal = personalSoundOutput.value
-        val room = roomSoundOutput.value
-        val target = if (current == personal) room else personal
+        val presets = audioPresets.value
+        val targetPreset = AudioPresetLogic.cycleNextPreset(presets, current) ?: return
+        val fallback = AudioPresetLogic.fallbackOutputFor(presets, targetPreset)
         viewModelScope.launch {
-            activeController().setSoundOutput(target)
+            activeController().setSoundOutputWithFallback(targetPreset.outputId, fallback)
         }
     }
 
+    fun activateSoundOutput(outputId: String) {
+        viewModelScope.launch {
+            activeController().setSoundOutput(outputId)
+        }
+    }
+
+    fun addAudioPreset(template: AudioPresetTemplate): String {
+        val deviceId = currentDeviceKeyId()
+        val newPreset = AudioOutputPreset(
+            id = "preset_${System.currentTimeMillis()}_${(100..999).random()}",
+            name = template.defaultName(),
+            icon = template.icon,
+            outputId = template.defaultOutputId
+        )
+        val updated = audioPresets.value + newPreset
+        audioPresets.value = updated
+        pairingStore.saveAudioPresets(deviceId, updated)
+        return newPreset.id
+    }
+
+    fun updateAudioPreset(
+        id: String,
+        name: String? = null,
+        icon: AudioPresetIcon? = null,
+        outputId: String? = null
+    ) {
+        val deviceId = currentDeviceKeyId()
+        val updated = audioPresets.value.map { preset ->
+            if (preset.id == id) {
+                preset.copy(
+                    name = name ?: preset.name,
+                    icon = icon ?: preset.icon,
+                    outputId = outputId ?: preset.outputId
+                )
+            } else {
+                preset
+            }
+        }
+        audioPresets.value = updated
+        pairingStore.saveAudioPresets(deviceId, updated)
+        if (updated.size >= 2) {
+            roomSoundOutput.value = updated[0].outputId
+            personalSoundOutput.value = updated[1].outputId
+        }
+    }
+
+    fun deleteAudioPreset(id: String) {
+        val current = audioPresets.value
+        if (current.size <= AudioPresetLogic.MIN_PRESETS) return
+        val deviceId = currentDeviceKeyId()
+        val updated = current.filterNot { it.id == id }
+        if (updated.size < AudioPresetLogic.MIN_PRESETS) return
+        audioPresets.value = updated
+        pairingStore.saveAudioPresets(deviceId, updated)
+    }
+
     fun setSoundOutputDialogVisible(visible: Boolean) {
+        if (visible && !billingManager.entitlement.value.hasProAccess) {
+            openPaywall(showAllPlans = false)
+            return
+        }
         soundOutputDialogVisible.value = visible
     }
 
@@ -1293,9 +1437,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     pairingError = AppLocaleManager.tr(
                         ru = "Введите 12-значный код с экрана ТВ",
                         en = "Enter the 12-digit code shown on your TV",
-                        kk = "ТД экранындағы 12 таңбалы кодты енгізіңіз",
-                        ky = "ТВ экранындагы 12 орундуу кодду киргизиңиз",
-                        uz = "TV ekranidagi 12 xonali kodni kiriting"
+                        fr = "Saisissez le code à 12 chiffres affiché sur la TV",
+                        es = "Ingresa el código de 12 dígitos que aparece en el TV",
+                        de = "Gib den 12-stelligen Code vom TV-Bildschirm ein",
+                        ar = "أدخل الرمز المكون من 12 رقماً المعروض على التلفاز",
+                        zhHant = "請輸入電視螢幕上顯示的 12 位數字代碼",
+                        ko = "TV 화면에 표시된 12자리 코드를 입력하세요",
+                        ja = "テレビ画面に表示された 12 桁のコードを入力してください"
                     )
                 )
             }
@@ -1328,9 +1476,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         pairingError = AppLocaleManager.tr(
                             ru = "Код не подошёл или истёк. Откройте на ТВ: YouTube → Настройки → Подключить по коду ТВ.",
                             en = "Code invalid or expired. On TV open: YouTube → Settings → Link with TV code.",
-                            kk = "Код жарамсыз немесе мерзімі өткен. ТД-да ашыңыз: YouTube → Баптаулар → ТД коды арқылы қосу.",
-                            ky = "Код туура эмес же мөөнөтү бүткөн. ТВда ачыңыз: YouTube → Жөндөөлөр → ТВ коду менен туташуу.",
-                            uz = "Kod notöğri yoki muddati ötgan. TVda oçing: YouTube → Sozlamalar → TV kodi bilan ulaş."
+                            fr = "Code invalide ou expiré. Sur la TV ouvrez : YouTube → Paramètres → Associer avec un code TV.",
+                            es = "Código inválido o caducado. En el TV abre: YouTube → Ajustes → Vincular con código de TV.",
+                            de = "Code ungültig oder abgelaufen. Öffne am TV: YouTube → Einstellungen → Mit TV-Code verknüpfen.",
+                            ar = "الرمز غير صالح أو منتهي الصلاحية. افتح على التلفاز: YouTube ← الإعدادات ← الربط برمز التلفاز.",
+                            zhHant = "代碼無效或已過期。請在電視上開啟：YouTube → 設定 → 使用電視代碼連結。",
+                            ko = "코드가 잘못되었거나 만료되었습니다. TV에서 YouTube → 설정 → TV 코드로 연결을 여세요.",
+                            ja = "コードが無効または期限切れです。テレビで YouTube → 設定 → テレビコードでリンク を開いてください。"
                         )
                     )
                 }
@@ -1596,9 +1748,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         error = AppLocaleManager.tr(
                             ru = "Не удалось загрузить очередь воспроизведения. Проверьте интернет.",
                             en = "Could not load playback queue. Check your connection.",
-                            kk = "Ойнату кезегін жүктеу мүмкін болмады. Интернетті тексеріңіз.",
-                            ky = "Ойнотуу кезегин жүктөө мүмкүн болгон жок. Интернетти текшериңиз.",
-                            uz = "Ijro navbatini yuklab bölmadi. Internetni tekşiring."
+                            fr = "Impossible de charger la file de lecture. Vérifiez votre connexion.",
+                            es = "No se pudo cargar la cola de reproducción. Revisa tu conexión.",
+                            de = "Wiedergabeliste konnte nicht geladen werden. Prüfe deine Verbindung.",
+                            ar = "تعذر تحميل قائمة التشغيل. تحقق من اتصالك بالإنترنت.",
+                            zhHant = "無法載入播放佇列。請檢查網路連線。",
+                            ko = "재생 대기열을 불러오지 못했습니다. 연결을 확인하세요.",
+                            ja = "再生キューを読み込めませんでした。接続を確認してください。"
                         )
                     )
                 }
@@ -1678,9 +1834,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         actionError = AppLocaleManager.tr(
                             ru = "Не удалось обновить порядок очереди на ТВ",
                             en = "Could not update queue order on TV",
-                            kk = "ТД-дағы кезек тәртібін жаңарту мүмкін болмады",
-                            ky = "ТВдагы кезек тартибин жаңыртуу мүмкүн болгон жок",
-                            uz = "TVdagi navbat tartibini yangilab bölmadi"
+                            fr = "Impossible de mettre à jour l'ordre de la file sur la TV",
+                            es = "No se pudo actualizar el orden de la cola en el TV",
+                            de = "Reihenfolge der Warteschlange auf dem TV konnte nicht aktualisiert werden",
+                            ar = "تعذر تحديث ترتيب القائمة على التلفاز",
+                            zhHant = "無法更新電視上的佇列順序",
+                            ko = "TV에서 대기열 순서를 업데이트하지 못했습니다",
+                            ja = "テレビ上のキュー順序を更新できませんでした"
                         )
                     )
                 }
@@ -1773,9 +1933,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         actionError = AppLocaleManager.tr(
                             ru = "Не удалось удалить видео из очереди на ТВ",
                             en = "Could not remove video from TV queue",
-                            kk = "ТД кезегінен видеоны өшіру мүмкін болмады",
-                            ky = "ТВ кезегинен видеону өчүрүү мүмкүн болгон жок",
-                            uz = "TV navbatidan videoni öçirib bölmadi"
+                            fr = "Impossible de retirer la vidéo de la file sur la TV",
+                            es = "No se pudo quitar el video de la cola del TV",
+                            de = "Video konnte nicht aus der TV-Warteschlange entfernt werden",
+                            ar = "تعذرت إزالة الفيديو من قائمة التلفاز",
+                            zhHant = "無法從電視佇列移除影片",
+                            ko = "TV 대기열에서 동영상을 삭제하지 못했습니다",
+                            ja = "テレビのキューから動画を削除できませんでした"
                         )
                     )
                 }
@@ -1796,17 +1960,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     AppLocaleManager.tr(
                         ru = "Далее: ${video.title}",
                         en = "Playing next: ${video.title}",
-                        kk = "Келесі: ${video.title}",
-                        ky = "Кийинки: ${video.title}",
-                        uz = "Keyingi: ${video.title}"
+                        fr = "À suivre : ${video.title}",
+                        es = "Siguiente: ${video.title}",
+                        de = "Als Nächstes: ${video.title}",
+                        ar = "التالي: ${video.title}",
+                        zhHant = "下一部：${video.title}",
+                        ko = "다음 재생: ${video.title}",
+                        ja = "次に再生：${video.title}"
                     )
                 } else {
                     AppLocaleManager.tr(
                         ru = "Добавлено в очередь: ${video.title}",
                         en = "Added to queue: ${video.title}",
-                        kk = "Кезекке қосылды: ${video.title}",
-                        ky = "Кезекке кошулду: ${video.title}",
-                        uz = "Navbatga qöşildi: ${video.title}"
+                        fr = "Ajouté à la file : ${video.title}",
+                        es = "Agregado a la cola: ${video.title}",
+                        de = "Zur Warteschlange hinzugefügt: ${video.title}",
+                        ar = "تمت الإضافة إلى القائمة: ${video.title}",
+                        zhHant = "已加入佇列：${video.title}",
+                        ko = "대기열에 추가됨: ${video.title}",
+                        ja = "キューに追加：${video.title}"
                     )
                 }
                 activeController().showToast(toastText)
@@ -1842,9 +2014,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             error = AppLocaleManager.tr(
                                 ru = "Ошибка поиска YouTube. Проверьте интернет и попробуйте снова.",
                                 en = "YouTube search failed. Check your connection and try again.",
-                                kk = "YouTube-тан іздеу сәтсіз аяқталды. Интернетті тексеріп, қайта көріңіз.",
-                                ky = "YouTube аркылуу издөө ишке ашкан жок. Интернетти текшерип, кайра аракет кылыңыз.",
-                                uz = "YouTube qidiruvi amalga oşmadi. Internetni tekşirib, qayta urinib köring."
+                                fr = "Échec de la recherche YouTube. Vérifiez votre connexion et réessayez.",
+                                es = "Error en la búsqueda de YouTube. Revisa tu conexión e inténtalo de nuevo.",
+                                de = "YouTube-Suche fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
+                                ar = "فشل بحث YouTube. تحقق من اتصالك وحاول مرة أخرى.",
+                                zhHant = "YouTube 搜尋失敗。請檢查連線後重試。",
+                                ko = "YouTube 검색에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+                                ja = "YouTube 検索に失敗しました。接続を確認して再試行してください。"
                             )
                         )
                     }
@@ -1995,7 +2171,98 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setUtilitiesSheetVisible(visible: Boolean) {
+        if (visible && !billingManager.entitlement.value.hasProAccess) {
+            openPaywall(showAllPlans = false)
+            return
+        }
         utilitiesSheetVisible.value = visible
+    }
+
+    fun openPaywall(showAllPlans: Boolean = false) {
+        billingManager.clearError()
+        paywallShowAllPlans.value = showAllPlans
+        paywallVisible.value = true
+    }
+
+    fun dismissPaywall() {
+        paywallVisible.value = false
+    }
+
+    fun continueFreeTier() {
+        billingManager.continueFree()
+        paywallVisible.value = false
+    }
+
+    fun purchasePlan(activity: Activity?, plan: BillingPlan) {
+        billingManager.launchPurchase(activity, plan)
+        if (billingManager.entitlement.value.hasProAccess) {
+            paywallVisible.value = false
+        }
+    }
+
+    fun restorePurchases() {
+        billingManager.restorePurchases()
+    }
+
+    fun dismissLifetimeCancelReminder() {
+        billingManager.dismissLifetimeCancelReminder()
+    }
+
+    fun setKeepScreenAwake(enabled: Boolean) {
+        if (enabled && !billingManager.entitlement.value.hasProAccess) {
+            openPaywall(showAllPlans = false)
+            return
+        }
+        keepScreenAwake.value = enabled
+        pairingStore.saveKeepScreenAwake(enabled)
+    }
+
+    fun setBackgroundKeepAlive(enabled: Boolean) {
+        if (enabled && !billingManager.entitlement.value.hasProAccess) {
+            openPaywall(showAllPlans = false)
+            return
+        }
+        backgroundKeepAlive.value = enabled
+        pairingStore.saveBackgroundKeepAlive(enabled)
+    }
+
+    fun renameSavedDevice(deviceId: String, newName: String) {
+        if (!billingManager.entitlement.value.hasProAccess) {
+            openPaywall(showAllPlans = false)
+            return
+        }
+        val renamed = pairingStore.renameDevice(deviceId, newName) ?: return
+        savedDevices.value = pairingStore.getSavedDevices()
+        if (activeDevice.value?.id == deviceId) {
+            activeDevice.value = renamed
+        }
+        if (lastConnectedDevice?.id == deviceId) {
+            lastConnectedDevice = renamed
+        }
+    }
+
+    private fun syncKeepAliveService(state: MainUiState) {
+        val hasPro = state.entitlement.hasProAccess
+        val isConnected = state.tvState.status == ConnectionStatus.CONNECTED
+        val hasPlayingMedia = !state.nowPlayingTitle.isNullOrBlank() || state.isMediaPlaying || state.isMediaPaused
+        val shouldRun = hasPro && isConnected && (state.backgroundKeepAlive || hasPlayingMedia)
+        if (!shouldRun) {
+            RemoteKeepAliveService.stop(getApplication())
+            return
+        }
+        val tvName = state.tvState.device?.name ?: state.activeDevice?.name ?: "Smart TV"
+        val title = state.nowPlayingTitle?.takeIf { it.isNotBlank() } ?: tvName
+        val subtitle = state.nowPlayingSubtitle?.takeIf { it.isNotBlank() } ?: tvName
+        val artworkUrl = currentYoutubeVideoId?.takeIf { it.isNotBlank() }?.let {
+            "https://i.ytimg.com/vi/$it/hqdefault.jpg"
+        }
+        RemoteKeepAliveService.startOrUpdate(
+            context = getApplication(),
+            title = title,
+            subtitle = subtitle,
+            isPlaying = state.isMediaPlaying,
+            artworkUrl = artworkUrl
+        )
     }
 
     fun getSupportWhatsAppPhone(): String {
@@ -2029,6 +2296,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun startSleepTimer(minutes: Int) {
+        if (!billingManager.entitlement.value.hasProAccess) {
+            openPaywall(showAllPlans = false)
+            return
+        }
         val clampedMinutes = minutes.coerceAtLeast(1)
         val totalMs = clampedMinutes * 60_000L
         val endAtEpochMs = System.currentTimeMillis() + totalMs
@@ -2050,9 +2321,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     AppLocaleManager.tr(
                         ru = "Таймер сна ТВ: выключение через $clampedMinutes мин",
                         en = "TV sleep timer: turns off in ${clampedMinutes}m",
-                        kk = "ТД ұйқы таймері: $clampedMinutes мин кейін өшеді",
-                        ky = "ТВ уйку таймери: $clampedMinutes мүнөттөн кийин өчөт",
-                        uz = "TV uyqu taymeri: $clampedMinutes daqiqadan söng öçadi"
+                        fr = "Minuterie TV : extinction dans ${clampedMinutes} min",
+                        es = "Temporizador del TV: se apaga en ${clampedMinutes} min",
+                        de = "TV-Sleep-Timer: schaltet in ${clampedMinutes} Min. aus",
+                        ar = "مؤقت نوم التلفاز: الإغلاق خلال $clampedMinutes د",
+                        zhHant = "電視睡眠定時器：${clampedMinutes} 分鐘後關機",
+                        ko = "TV 취침 예약: ${clampedMinutes}분 후 꺼짐",
+                        ja = "テレビ スリープタイマー：${clampedMinutes} 分後にオフ"
                     )
                 )
             } else {
@@ -2063,9 +2338,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         AppLocaleManager.tr(
                             ru = "Таймер сна: выключение через $clampedMinutes мин",
                             en = "Sleep timer: TV will turn off in ${clampedMinutes}m",
-                            kk = "Ұйқы таймері: $clampedMinutes мин кейін өшеді",
-                            ky = "Уйку таймери: $clampedMinutes мүнөттөн кийин өчөт",
-                            uz = "Uyqu taymeri: $clampedMinutes daqiqadan söng öçadi"
+                            fr = "Minuterie de veille : extinction dans ${clampedMinutes} min",
+                            es = "Temporizador: el TV se apagará en ${clampedMinutes} min",
+                            de = "Sleep-Timer: TV schaltet in ${clampedMinutes} Min. aus",
+                            ar = "مؤقت النوم: سيُغلق التلفاز خلال $clampedMinutes د",
+                            zhHant = "睡眠定時器：電視將於 ${clampedMinutes} 分鐘後關機",
+                            ko = "취침 예약: ${clampedMinutes}분 후 TV 꺼짐",
+                            ja = "スリープタイマー：${clampedMinutes} 分後にテレビがオフになります"
                         )
                     )
                 }
@@ -2115,6 +2394,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun launchScreenTest(pattern: ScreenTestPattern) {
+        if (!billingManager.entitlement.value.hasProAccess) {
+            openPaywall(showAllPlans = false)
+            return
+        }
         screenTestStatus.value = null
         val fgAppId = activeTvState.value.foregroundAppId
         if (activeScreenTestPattern.value != null &&
@@ -2133,9 +2416,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 screenTestStatus.value = AppLocaleManager.tr(
                     ru = "Не удалось определить локальный IP Wi-Fi для запуска теста",
                     en = "Could not resolve local Wi-Fi IP for screen test",
-                    kk = "Тестті іске қосу үшін жергілікті Wi-Fi IP анықталмады",
-                    ky = "Тестти иштетүү үчүн жергиликтүү Wi-Fi IP аныкталган жок",
-                    uz = "Testni işga tuşiriş uçun mahalliy Wi-Fi IP aniqlanmadi"
+                    fr = "Impossible de déterminer l'IP Wi-Fi locale pour le test d'écran",
+                    es = "No se pudo obtener la IP Wi-Fi local para la prueba de pantalla",
+                    de = "Lokale WLAN-IP für Bildschirmtest konnte nicht ermittelt werden",
+                    ar = "تعذر تحديد عنوان IP المحلي لشبكة Wi-Fi لبدء اختبار الشاشة",
+                    zhHant = "無法取得本機 Wi-Fi IP 以啟動螢幕測試",
+                    ko = "화면 테스트를 위한 로컬 Wi-Fi IP를 확인할 수 없습니다",
+                    ja = "画面テスト用のローカル Wi-Fi IP を取得できませんでした"
                 )
                 return@launch
             }
@@ -2177,6 +2464,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private data class AudioAndInputSlice(
         val roomSoundOutput: String,
         val personalSoundOutput: String,
+        val audioPresets: List<AudioOutputPreset>,
         val soundOutputDialogVisible: Boolean,
         val searchInputMode: SearchInputMode,
         val appLanguage: AppLanguage
@@ -2223,6 +2511,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val screenTestStatus: String?,
         val activeScreenTestPattern: ScreenTestPattern?,
         val wolGuideDismissed: Boolean
+    )
+
+    private data class MonetizationSlice(
+        val entitlement: EntitlementState,
+        val paywallVisible: Boolean,
+        val paywallShowAllPlans: Boolean,
+        val lifetimeCancelReminderVisible: Boolean,
+        val keepScreenAwake: Boolean,
+        val backgroundKeepAlive: Boolean
     )
 
     companion object {

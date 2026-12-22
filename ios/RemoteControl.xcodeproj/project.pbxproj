@@ -61,6 +61,13 @@
 		F5100684FA22ED542287B2FA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4AC74A64DEC2683FC34A5E8B /* Assets.xcassets */; };
 		B10000000000000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* InfoPlist.strings */; };
 		C10000000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000001 /* PrivacyInfo.xcprivacy */; };
+		D10000000000000000000001 /* MonetizationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000001 /* MonetizationModels.swift */; };
+		D10000000000000000000002 /* StoreKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000002 /* StoreKitManager.swift */; };
+		D10000000000000000000003 /* LockScreenNowPlayingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000003 /* LockScreenNowPlayingManager.swift */; };
+		D10000000000000000000004 /* PaywallSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000004 /* PaywallSheet.swift */; };
+		D10000000000000000000005 /* AdBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000005 /* AdBannerView.swift */; };
+		D10000000000000000000006 /* MonetizationModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000006 /* MonetizationModelsTests.swift */; };
+		D10000000000000000000007 /* AudioPresetLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000007 /* AudioPresetLogicTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -75,6 +82,13 @@
 
 /* Begin PBXFileReference section */
 		C20000000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
+		D20000000000000000000001 /* MonetizationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MonetizationModels.swift"; sourceTree = "<group>"; };
+		D20000000000000000000002 /* StoreKitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StoreKitManager.swift"; sourceTree = "<group>"; };
+		D20000000000000000000003 /* LockScreenNowPlayingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LockScreenNowPlayingManager.swift"; sourceTree = "<group>"; };
+		D20000000000000000000004 /* PaywallSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaywallSheet.swift"; sourceTree = "<group>"; };
+		D20000000000000000000005 /* AdBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AdBannerView.swift"; sourceTree = "<group>"; };
+		D20000000000000000000006 /* MonetizationModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MonetizationModelsTests.swift"; sourceTree = "<group>"; };
+		D20000000000000000000007 /* AudioPresetLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AudioPresetLogicTests.swift"; sourceTree = "<group>"; };
 		16CA2075D9595D2C7A09E507 /* RemoteControlApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RemoteControlApp.swift"; sourceTree = "<group>"; };
 		D3DD604DD23FD99A1920514E /* BrandConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BrandConfig.swift"; sourceTree = "<group>"; };
 		D4A0A634664E7D835F81FCBE /* TvController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TvController.swift"; sourceTree = "<group>"; };
@@ -130,9 +144,13 @@
 		BE39E3F44305FC22765C508E /* YouTubeSearchClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "YouTubeSearchClientTests.swift"; sourceTree = "<group>"; };
 		B30000000000000000000001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = "en.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		B30000000000000000000002 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = "ru.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		B30000000000000000000003 /* kk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = kk; path = "kk.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		B30000000000000000000004 /* ky */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ky; path = "ky.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		B30000000000000000000005 /* uz */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uz; path = "uz.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		B30000000000000000000003 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = "fr.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		B30000000000000000000004 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = "es.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		B30000000000000000000005 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = "de.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		B30000000000000000000006 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = "ar.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		B30000000000000000000007 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		B30000000000000000000008 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = "ko.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		B30000000000000000000009 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = "ja.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		926FC0C2CD21D3D1B9C4C36A /* SmartTVRemote.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SmartTVRemote.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		ECE6391C9D143A7B1B2676CA /* RemoteControlTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RemoteControlTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -202,6 +220,7 @@
 				248585EBBF23FC6543361A9B /* Controller */,
 				C7CD96FA4669B39DB32DBF9C /* I18n */,
 				82704B7E88CEA3839D0D8402 /* Model */,
+				D30000000000000000000001 /* Monetization */,
 				56BDABF23B4A22C6A8323241 /* Profile */,
 				388F69C1E027B672749E7E79 /* Storage */,
 			);
@@ -240,6 +259,15 @@
 				23046C88A0F82F983CC40077 /* TvModels.swift */,
 			);
 			path = "Model";
+			sourceTree = "<group>";
+		};
+		D30000000000000000000001 /* Shared/Core/Monetization */ = {
+			isa = PBXGroup;
+			children = (
+				D20000000000000000000001 /* MonetizationModels.swift */,
+				D20000000000000000000002 /* StoreKitManager.swift */,
+			);
+			path = "Monetization";
 			sourceTree = "<group>";
 		};
 		56BDABF23B4A22C6A8323241 /* Shared/Core/Profile */ = {
@@ -281,6 +309,7 @@
 			isa = PBXGroup;
 			children = (
 				C53EAB095F9848381076303B /* LocalTlsClient.swift */,
+				D20000000000000000000003 /* LockScreenNowPlayingManager.swift */,
 				F85149583670D456DA8772D7 /* NetworkDiagnostics.swift */,
 				4C14344F5AECAB89D3F119E8 /* PassiveOtherTvDetector.swift */,
 				E019F4128D898909FD8CC976 /* ScreenTestServer.swift */,
@@ -309,9 +338,11 @@
 			isa = PBXGroup;
 			children = (
 				B80ADF90CB13AF4CADDB70AF /* AppContextModeView.swift */,
+				D20000000000000000000005 /* AdBannerView.swift */,
 				A6A7EEC20328EBDF11B15098 /* ClassicRemoteModeView.swift */,
 				6895167F0E1E31C15478B355 /* LanguagePickerSheet.swift */,
 				D67A0A3240A3E43B8D3C5FEA /* MyTvSupportSheet.swift */,
+				D20000000000000000000004 /* PaywallSheet.swift */,
 				3FD6DF59C1386CCF7770841A /* RepeatableControls.swift */,
 				270B59F7528D6B15F071EEDE /* SmartHubModeView.swift */,
 				012BF74D912199402B24FE4C /* TouchpadSurfaceView.swift */,
@@ -358,6 +389,8 @@
 				1EF0B3F24BEC48FA0B502E41 /* AppProfileRegistryTests.swift */,
 				63F958A654B888C62CA74E8E /* BrandConfigTests.swift */,
 				5A303F8E36002F6893B2FCF5 /* LocalTlsClientTests.swift */,
+				D20000000000000000000006 /* MonetizationModelsTests.swift */,
+				D20000000000000000000007 /* AudioPresetLogicTests.swift */,
 				01A379BF30B036C745A13BF6 /* ScreenTestServerTests.swift */,
 				890B00AE4B833D3093CEF6DF /* SessionModeResolverTests.swift */,
 				2A2B8A185136BA4D557BF9D1 /* SsdpDiscoveryTests.swift */,
@@ -430,9 +463,13 @@
 			knownRegions = (
 				en,
 				ru,
-				kk,
-				ky,
-				uz,
+				fr,
+				es,
+				de,
+				ar,
+				"zh-Hant",
+				ko,
+				ja,
 				Base,
 			);
 			mainGroup = 9C3925A1C58D23473F08CCC0;
@@ -510,6 +547,11 @@
 				4B271D6B4DCAAC192227F0BA /* ControlHostScreen.swift in Sources */,
 				F86BEBEF4F2778321E6FC970 /* DiscoveryScreen.swift in Sources */,
 				9C5B54E96A541904A88C540C /* RemoteTheme.swift in Sources */,
+				D10000000000000000000001 /* MonetizationModels.swift in Sources */,
+				D10000000000000000000002 /* StoreKitManager.swift in Sources */,
+				D10000000000000000000003 /* LockScreenNowPlayingManager.swift in Sources */,
+				D10000000000000000000004 /* PaywallSheet.swift in Sources */,
+				D10000000000000000000005 /* AdBannerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -521,6 +563,8 @@
 				C4A1352C42F7D184F0D6B37A /* AppProfileRegistryTests.swift in Sources */,
 				63924CC0988F54724A69A8FA /* BrandConfigTests.swift in Sources */,
 				10CDE8A578CBA0C9DD894D3A /* LocalTlsClientTests.swift in Sources */,
+				D10000000000000000000006 /* MonetizationModelsTests.swift in Sources */,
+				D10000000000000000000007 /* AudioPresetLogicTests.swift in Sources */,
 				D25B7F4EA9949E3D5CC04235 /* ScreenTestServerTests.swift in Sources */,
 				1B0BE6EF2E9D48AD2E5CAFE7 /* SessionModeResolverTests.swift in Sources */,
 				A520DEEC7D08E6BE6DBA139B /* SsdpDiscoveryTests.swift in Sources */,
@@ -540,9 +584,13 @@
 			children = (
 				B30000000000000000000001 /* en */,
 				B30000000000000000000002 /* ru */,
-				B30000000000000000000003 /* kk */,
-				B30000000000000000000004 /* ky */,
-				B30000000000000000000005 /* uz */,
+				B30000000000000000000003 /* fr */,
+				B30000000000000000000004 /* es */,
+				B30000000000000000000005 /* de */,
+				B30000000000000000000006 /* ar */,
+				B30000000000000000000007 /* zh-Hant */,
+				B30000000000000000000008 /* ko */,
+				B30000000000000000000009 /* ja */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";

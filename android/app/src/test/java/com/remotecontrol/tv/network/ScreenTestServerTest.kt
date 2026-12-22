@@ -30,16 +30,21 @@ class ScreenTestServerTest {
     }
 
     @Test
-    fun localizesHtmlPageForRussianAndUzbek() {
+    fun localizesHtmlPageForRussianArabicAndJapanese() {
         AppLocaleManager.updateCurrent(AppLanguage.RU)
         val ruHtml = ScreenTestServer.buildHtmlPage(ScreenTestPattern.DEAD_PIXELS_RED)
         assertTrue(ruHtml.contains("<html lang=\"ru\">"))
         assertTrue(ruHtml.contains("Тест битых пикселей: КРАСНЫЙ"))
 
-        AppLocaleManager.updateCurrent(AppLanguage.UZ)
-        val uzHtml = ScreenTestServer.buildHtmlPage(ScreenTestPattern.DEAD_PIXELS_RED)
-        assertTrue(uzHtml.contains("<html lang=\"uz\">"))
-        assertTrue(uzHtml.contains("Ölik piksellar testi: QIZIL"))
+        AppLocaleManager.updateCurrent(AppLanguage.AR)
+        val arHtml = ScreenTestServer.buildHtmlPage(ScreenTestPattern.DEAD_PIXELS_RED)
+        assertTrue(arHtml.contains("<html lang=\"ar-AE\" dir=\"rtl\">"))
+        assertTrue(arHtml.contains("اختبار البكسلات الميتة: أحمر"))
+
+        AppLocaleManager.updateCurrent(AppLanguage.JA)
+        val jaHtml = ScreenTestServer.buildHtmlPage(ScreenTestPattern.DEAD_PIXELS_RED)
+        assertTrue(jaHtml.contains("<html lang=\"ja\">"))
+        assertTrue(jaHtml.contains("ドット抜けテスト：赤"))
     }
 
     @Test

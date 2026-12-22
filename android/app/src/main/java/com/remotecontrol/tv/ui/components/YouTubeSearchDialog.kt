@@ -361,9 +361,13 @@ fun YouTubeSearchDialog(
                                                     AppLocaleManager.tr(
                                                         ru = "Воспроизвести следующим",
                                                         en = "Play next",
-                                                        kk = "Келесі ойнату",
-                                                        ky = "Кийинки ойнотуу",
-                                                        uz = "Keyingisida ijro etiş"
+                                                        fr = "Lire ensuite",
+                                                        es = "Reproducir a continuación",
+                                                        de = "Als Nächstes abspielen",
+                                                        ar = "التشغيل تالياً",
+                                                        zhHant = "下一部播放",
+                                                        ko = "다음 동영상으로 재생",
+                                                        ja = "次に再生"
                                                     )
                                                 )
                                             },
@@ -378,9 +382,13 @@ fun YouTubeSearchDialog(
                                                     AppLocaleManager.tr(
                                                         ru = "Добавить в очередь",
                                                         en = "Add to queue",
-                                                        kk = "Кезекке қосу",
-                                                        ky = "Кезекке кошуу",
-                                                        uz = "Navbatga qöşiş"
+                                                        fr = "Ajouter à la file",
+                                                        es = "Agregar a la cola",
+                                                        de = "Zur Warteschlange hinzufügen",
+                                                        ar = "إضافة إلى القائمة",
+                                                        zhHant = "加入佇列",
+                                                        ko = "대기열에 추가",
+                                                        ja = "キューに追加"
                                                     )
                                                 )
                                             },

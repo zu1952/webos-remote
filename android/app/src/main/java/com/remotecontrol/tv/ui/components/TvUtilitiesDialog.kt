@@ -59,6 +59,7 @@ fun TvUtilitiesDialog(
     sleepTimerMode: SleepTimerMode? = null,
     screenTestStatus: String?,
     activeScreenTestPattern: ScreenTestPattern? = null,
+    showProBadges: Boolean = false,
     onStartSleepTimer: (Int) -> Unit,
     onCancelSleepTimer: () -> Unit,
     onLaunchScreenTest: (ScreenTestPattern) -> Unit,
@@ -99,9 +100,13 @@ fun TvUtilitiesDialog(
                         text = AppLocaleManager.tr(
                             ru = "Утилиты ТВ",
                             en = "TV Utilities",
-                            kk = "ТД утилиталары",
-                            ky = "ТВ утилиталары",
-                            uz = "TV utilitalari"
+                            fr = "Utilitaires TV",
+                            es = "Utilidades del TV",
+                            de = "TV-Dienstprogramme",
+                            ar = "أدوات التلفاز",
+                            zhHant = "電視工具",
+                            ko = "TV 유틸리티",
+                            ja = "テレビ ツール"
                         ),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
@@ -109,6 +114,7 @@ fun TvUtilitiesDialog(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
+                    if (showProBadges) ProBadge()
                 }
 
                 Column(
@@ -142,9 +148,13 @@ fun TvUtilitiesDialog(
                                     text = AppLocaleManager.tr(
                                         ru = "Проверка экрана",
                                         en = "Screen Check",
-                                        kk = "Экранды тексеру",
-                                        ky = "Экранды текшерүү",
-                                        uz = "Ekranni tekşiriş"
+                                        fr = "Test d'écran",
+                                        es = "Prueba de pantalla",
+                                        de = "Bildschirmtest",
+                                        ar = "فحص الشاشة",
+                                        zhHant = "螢幕檢測",
+                                        ko = "화면 점검",
+                                        ja = "画面チェック"
                                     ),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold
@@ -154,9 +164,13 @@ fun TvUtilitiesDialog(
                                 text = AppLocaleManager.tr(
                                     ru = "Выберите нужный тест — он откроется во весь экран телевизора.",
                                     en = "Choose a test to open fullscreen on your TV.",
-                                    kk = "Қажетті тестті таңдаңыз — ол ТД экранында толық ашылады.",
-                                    ky = "Керектүү тестти тандаңыз — ал ТВ экранында толук ачылат.",
-                                    uz = "Kerakli testni tanlang — u TV ekranida töliq oçiladi."
+                                    fr = "Choisissez un test à ouvrir en plein écran sur la TV.",
+                                    es = "Elige una prueba para abrirla en pantalla completa en el TV.",
+                                    de = "Wähle einen Test für die Vollbildansicht auf dem TV.",
+                                    ar = "اختر اختباراً لفتحه بملء الشاشة على التلفاز.",
+                                    zhHant = "選擇要在電視上全螢幕開啟的測試項目。",
+                                    ko = "TV 전체 화면으로 열 테스트를 선택하세요.",
+                                    ja = "テレビで全画面表示するテストを選択してください。"
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -167,16 +181,24 @@ fun TvUtilitiesDialog(
                                 title = AppLocaleManager.tr(
                                     ru = "Таблица калибровки",
                                     en = "Calibration Chart",
-                                    kk = "Калибрлеу кестесі",
-                                    ky = "Калибрлөө таблицасы",
-                                    uz = "Kalibrlaş jadvali"
+                                    fr = "Mire de calibrage",
+                                    es = "Carta de calibración",
+                                    de = "Kalibrierungstafel",
+                                    ar = "مخطط المعايرة",
+                                    zhHant = "校準圖表",
+                                    ko = "보정 차트",
+                                    ja = "キャリブレーションチャート"
                                 ),
                                 subtitle = AppLocaleManager.tr(
                                     ru = "Градации чёрного, градиент, шахматка и пропорции 1:1",
                                     en = "Black levels, gradient, sharpness grid & 1:1 aspect",
-                                    kk = "Қара деңгейлері, градиент, анықтық торы және 1:1",
-                                    ky = "Кара деңгээлдери, градиент, тактык торчосу жана 1:1",
-                                    uz = "Qora darajalari, gradient, aniqlik töri va 1:1"
+                                    fr = "Niveaux de noir, dégradé, grille de netteté et format 1:1",
+                                    es = "Niveles de negro, degradado, cuadrícula de nitidez y aspecto 1:1",
+                                    de = "Schwarzwerte, Verlauf, Schärferaster & 1:1-Format",
+                                    ar = "درجات الأسود والتدرج وشبكة الحدة ونسبة 1:1",
+                                    zhHant = "黑階、漸層、銳利度格線與 1:1 比例",
+                                    ko = "블랙 레벨, 그라데이션, 선명도 격자 및 1:1 비율",
+                                    ja = "黒レベル・グラデーション・解像度グリッド・1:1比率"
                                 ),
                                 isSelected = activeScreenTestPattern == ScreenTestPattern.CONTRAST_CALIBRATION,
                                 onClick = { onLaunchScreenTest(ScreenTestPattern.CONTRAST_CALIBRATION) }
@@ -187,16 +209,24 @@ fun TvUtilitiesDialog(
                                 title = AppLocaleManager.tr(
                                     ru = "Проверка битых пикселей (заливки)",
                                     en = "Dead Pixel Check (Solid Fills)",
-                                    kk = "Өлі пиксельдерді тексеру (түстер)",
-                                    ky = "Өлгөн пикселдерди текшерүү (түстөр)",
-                                    uz = "Ölik piksellarni tekşiriş (ranglar)"
+                                    fr = "Pixels morts (aplats de couleur)",
+                                    es = "Píxeles muertos (colores sólidos)",
+                                    de = "Pixelfehlertest (Vollfarben)",
+                                    ar = "فحص البكسلات الميتة (ألوان كاملة)",
+                                    zhHant = "亮暗點檢查（純色畫面）",
+                                    ko = "불량 화소 확인 (단색 화면)",
+                                    ja = "ドット抜けチェック（単色表示）"
                                 ),
                                 subtitle = AppLocaleManager.tr(
                                     ru = "Красный, зелёный, синий, белый, чёрный и серый — переключайте прямо с телефона",
                                     en = "Red, green, blue, white, black & gray — switch directly from your phone",
-                                    kk = "Қызыл, жасыл, көк, ақ, қара және сұр — тікелей телефоннан ауыстырыңыз",
-                                    ky = "Кызыл, жашыл, көк, ак, кара жана боз — түз телефондон алмаштырыңыз",
-                                    uz = "Qizil, yaşil, kök, oq, qora va kulrang — töğridan-töğri telefondan almaştiring"
+                                    fr = "Rouge, vert, bleu, blanc, noir et gris — changez directement depuis le téléphone",
+                                    es = "Rojo, verde, azul, blanco, negro y gris — cambia desde el teléfono",
+                                    de = "Rot, Grün, Blau, Weiß, Schwarz & Grau — direkt vom Smartphone umschalten",
+                                    ar = "أحمر وأخضر وأزرق وأبيض وأسود ورمادي — بدّل مباشرة من هاتفك",
+                                    zhHant = "紅、綠、藍、白、黑、灰 — 直接用手機切換",
+                                    ko = "빨강, 초록, 파랑, 흰색, 검정, 회색 — 휴대폰에서 바로 전환",
+                                    ja = "赤・緑・青・白・黒・グレーをスマホから直接切り替え"
                                 ),
                                 isSelected = activeScreenTestPattern != null &&
                                     activeScreenTestPattern != ScreenTestPattern.CONTRAST_CALIBRATION,
@@ -251,9 +281,13 @@ fun TvUtilitiesDialog(
                                     text = AppLocaleManager.tr(
                                         ru = "Таймер сна (автовыключение ТВ)",
                                         en = "Sleep Timer (Auto Power Off)",
-                                        kk = "Ұйқы таймері (ТД автоматты өшіру)",
-                                        ky = "Уйку таймери (ТВны автоматтык өчүрүү)",
-                                        uz = "Uyqu taymeri (TVni avtomatik öçiriş)"
+                                        fr = "Minuterie de veille (arrêt auto)",
+                                        es = "Temporizador (apagado automático)",
+                                        de = "Sleep-Timer (Auto-Abschaltung)",
+                                        ar = "مؤقت النوم (إيقاف تشغيل تلقائي)",
+                                        zhHant = "睡眠定時器（自動關機）",
+                                        ko = "취침 예약 (자동 전원 끄기)",
+                                        ja = "スリープタイマー（自動電源オフ）"
                                     ),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold
@@ -268,17 +302,25 @@ fun TvUtilitiesDialog(
                                     AppLocaleManager.tr(
                                         ru = "Таймер ТВ",
                                         en = "TV timer",
-                                        kk = "ТД таймері",
-                                        ky = "ТВ таймери",
-                                        uz = "TV taymeri"
+                                        fr = "Minuterie TV",
+                                        es = "Temporizador TV",
+                                        de = "TV-Timer",
+                                        ar = "مؤقت التلفاز",
+                                        zhHant = "電視定時器",
+                                        ko = "TV 타이머",
+                                        ja = "テレビタイマー"
                                     )
                                 } else {
                                     AppLocaleManager.tr(
                                         ru = "Фоновый таймер",
                                         en = "Background timer",
-                                        kk = "Фондық таймер",
-                                        ky = "Фондук таймер",
-                                        uz = "Fon taymeri"
+                                        fr = "Minuterie arrière-plan",
+                                        es = "Temporizador en segundo plano",
+                                        de = "Hintergrund-Timer",
+                                        ar = "مؤقت بالخلفية",
+                                        zhHant = "背景定時器",
+                                        ko = "백그라운드 타이머",
+                                        ja = "バックグラウンドタイマー"
                                     )
                                 }
                                 Surface(
@@ -309,9 +351,13 @@ fun TvUtilitiesDialog(
                                                     text = AppLocaleManager.tr(
                                                         ru = "Выключение через $formatted",
                                                         en = "Power off in $formatted",
-                                                        kk = "Өшіруге қалды: $formatted",
-                                                        ky = "Өчүрүүгө калды: $formatted",
-                                                        uz = "Öçişga qoldi: $formatted"
+                                                        fr = "Extinction dans $formatted",
+                                                        es = "Apagado en $formatted",
+                                                        de = "Ausschalten in $formatted",
+                                                        ar = "الإغلاق خلال $formatted",
+                                                        zhHant = "$formatted 後關機",
+                                                        ko = "$formatted 후 종료",
+                                                        ja = "$formatted 後にオフ"
                                                     ),
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     fontWeight = FontWeight.SemiBold,
@@ -344,9 +390,13 @@ fun TvUtilitiesDialog(
                                                 AppLocaleManager.tr(
                                                     ru = "$minutes мин",
                                                     en = "${minutes}m",
-                                                    kk = "$minutes мин",
-                                                    ky = "$minutes мүн",
-                                                    uz = "$minutes daq"
+                                                    fr = "${minutes} min",
+                                                    es = "${minutes} min",
+                                                    de = "${minutes} Min.",
+                                                    ar = "$minutes د",
+                                                    zhHant = "${minutes} 分",
+                                                    ko = "${minutes}분",
+                                                    ja = "${minutes}分"
                                                 )
                                             )
                                         }
@@ -450,9 +500,13 @@ private fun ActiveScreenTestControls(
                             text = AppLocaleManager.tr(
                                 ru = "← Назад",
                                 en = "← Previous",
-                                kk = "← Алдыңғы",
-                                ky = "← Мурунку",
-                                uz = "← Oldingi"
+                                fr = "← Précédent",
+                                es = "← Anterior",
+                                de = "← Zurück",
+                                ar = "السابق →",
+                                zhHant = "← 上一個",
+                                ko = "← 이전",
+                                ja = "← 前へ"
                             ),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -467,9 +521,13 @@ private fun ActiveScreenTestControls(
                             text = AppLocaleManager.tr(
                                 ru = "Далее →",
                                 en = "Next →",
-                                kk = "Келесі →",
-                                ky = "Кийинки →",
-                                uz = "Keyingi →"
+                                fr = "Suivant →",
+                                es = "Siguiente →",
+                                de = "Weiter →",
+                                ar = "← التالي",
+                                zhHant = "下一個 →",
+                                ko = "다음 →",
+                                ja = "次へ →"
                             ),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -481,9 +539,13 @@ private fun ActiveScreenTestControls(
                     text = AppLocaleManager.tr(
                         ru = "На экране ТВ: Таблица калибровки",
                         en = "On TV screen: Calibration Chart",
-                        kk = "ТД экранында: Калибрлеу кестесі",
-                        ky = "ТВ экранында: Калибрлөө таблицасы",
-                        uz = "TV ekranida: Kalibrlaş jadvali"
+                        fr = "Sur l'écran TV : Mire de calibrage",
+                        es = "En pantalla del TV: Carta de calibración",
+                        de = "Auf TV-Bildschirm: Kalibrierungstafel",
+                        ar = "على شاشة التلفاز: مخطط المعايرة",
+                        zhHant = "電視螢幕顯示：校準圖表",
+                        ko = "TV 화면: 보정 차트",
+                        ja = "テレビ画面：キャリブレーションチャート"
                     ),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
@@ -509,9 +571,13 @@ private fun ActiveScreenTestControls(
                     text = AppLocaleManager.tr(
                         ru = "Закрыть тест на ТВ",
                         en = "Close Test on TV",
-                        kk = "ТД-да тестті жабу",
-                        ky = "ТВда тестти жабуу",
-                        uz = "TVda testni yopiş"
+                        fr = "Fermer le test sur la TV",
+                        es = "Cerrar prueba en el TV",
+                        de = "Test auf TV schließen",
+                        ar = "إغلاق الاختبار على التلفاز",
+                        zhHant = "關閉電視上的測試",
+                        ko = "TV에서 테스트 닫기",
+                        ja = "テレビでテストを閉じる"
                     ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -535,51 +601,79 @@ private fun localizedPatternName(pattern: ScreenTestPattern): String = when (pat
     ScreenTestPattern.DEAD_PIXELS_RED -> AppLocaleManager.tr(
         ru = "Красный",
         en = "Red",
-        kk = "Қызыл",
-        ky = "Кызыл",
-        uz = "Qizil"
+        fr = "Rouge",
+        es = "Rojo",
+        de = "Rot",
+        ar = "أحمر",
+        zhHant = "紅色",
+        ko = "빨강",
+        ja = "赤"
     )
     ScreenTestPattern.DEAD_PIXELS_GREEN -> AppLocaleManager.tr(
         ru = "Зелёный",
         en = "Green",
-        kk = "Жасыл",
-        ky = "Жашыл",
-        uz = "Yaşil"
+        fr = "Vert",
+        es = "Verde",
+        de = "Grün",
+        ar = "أخضر",
+        zhHant = "綠色",
+        ko = "초록",
+        ja = "緑"
     )
     ScreenTestPattern.DEAD_PIXELS_BLUE -> AppLocaleManager.tr(
         ru = "Синий",
         en = "Blue",
-        kk = "Көк",
-        ky = "Көк",
-        uz = "Kök"
+        fr = "Bleu",
+        es = "Azul",
+        de = "Blau",
+        ar = "أزرق",
+        zhHant = "藍色",
+        ko = "파랑",
+        ja = "青"
     )
     ScreenTestPattern.DEAD_PIXELS_WHITE -> AppLocaleManager.tr(
         ru = "Белый",
         en = "White",
-        kk = "Ақ",
-        ky = "Ак",
-        uz = "Oq"
+        fr = "Blanc",
+        es = "Blanco",
+        de = "Weiß",
+        ar = "أبيض",
+        zhHant = "白色",
+        ko = "흰색",
+        ja = "白"
     )
     ScreenTestPattern.DEAD_PIXELS_BLACK -> AppLocaleManager.tr(
         ru = "Чёрный",
         en = "Black",
-        kk = "Қара",
-        ky = "Кара",
-        uz = "Qora"
+        fr = "Noir",
+        es = "Negro",
+        de = "Schwarz",
+        ar = "أسود",
+        zhHant = "黑色",
+        ko = "검정",
+        ja = "黒"
     )
     ScreenTestPattern.UNIFORMITY_GRAY -> AppLocaleManager.tr(
         ru = "Серый (5% / 15% / 50%)",
         en = "Gray (5% / 15% / 50%)",
-        kk = "Сұр (5% / 15% / 50%)",
-        ky = "Боз (5% / 15% / 50%)",
-        uz = "Kulrang (5% / 15% / 50%)"
+        fr = "Gris (5% / 15% / 50%)",
+        es = "Gris (5% / 15% / 50%)",
+        de = "Grau (5% / 15% / 50%)",
+        ar = "رمادي (5% / 15% / 50%)",
+        zhHant = "灰色 (5% / 15% / 50%)",
+        ko = "회색 (5% / 15% / 50%)",
+        ja = "グレー (5% / 15% / 50%)"
     )
     ScreenTestPattern.CONTRAST_CALIBRATION -> AppLocaleManager.tr(
         ru = "Таблица калибровки",
         en = "Calibration Chart",
-        kk = "Калибрлеу кестесі",
-        ky = "Калибрлөө таблицасы",
-        uz = "Kalibrlaş jadvali"
+        fr = "Mire de calibrage",
+        es = "Carta de calibración",
+        de = "Kalibrierungstafel",
+        ar = "مخطط المعايرة",
+        zhHant = "校準圖表",
+        ko = "보정 차트",
+        ja = "キャリブレーションチャート"
     )
 }
 

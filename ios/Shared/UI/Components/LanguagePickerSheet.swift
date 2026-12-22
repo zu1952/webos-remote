@@ -11,9 +11,13 @@ struct LanguagePickerSheet: View {
             systemLanguageTag: AppLocaleManager.systemLanguageTag()
         ) {
         case "ru": return Strings.languageRussian
-        case "kk": return Strings.languageKazakh
-        case "ky": return Strings.languageKyrgyz
-        case "uz": return Strings.languageUzbek
+        case "fr": return Strings.languageFrench
+        case "es": return Strings.languageSpanish
+        case "de": return Strings.languageGerman
+        case "ar-AE": return Strings.languageArabic
+        case "zh-Hant": return Strings.languageChineseTraditional
+        case "ko": return Strings.languageKorean
+        case "ja": return Strings.languageJapanese
         default: return Strings.languageEnglish
         }
     }
@@ -21,11 +25,15 @@ struct LanguagePickerSheet: View {
     private var options: [(AppLanguage, String, String?)] {
         [
             (.system, Strings.languageSystem, Strings.languageSystemSubtitle(systemResolvedLabel)),
+            (.en, Strings.languageEnglish, nil),
             (.ru, Strings.languageRussian, nil),
-            (.kk, Strings.languageKazakh, nil),
-            (.ky, Strings.languageKyrgyz, nil),
-            (.uz, Strings.languageUzbek, nil),
-            (.en, Strings.languageEnglish, nil)
+            (.fr, Strings.languageFrench, nil),
+            (.es, Strings.languageSpanish, nil),
+            (.de, Strings.languageGerman, nil),
+            (.ar, Strings.languageArabic, nil),
+            (.zhHant, Strings.languageChineseTraditional, nil),
+            (.ko, Strings.languageKorean, nil),
+            (.ja, Strings.languageJapanese, nil)
         ]
     }
 

@@ -6,6 +6,8 @@ struct DiscoveryScreen: View {
 
     @State private var showAddDialog = false
     @State private var showLanguageDialog = false
+    @State private var renameTargetDevice: TvDevice? = nil
+    @State private var renameDraft = ""
 
     private var onlineKeys: Set<String> {
         Set(vm.discoveredDevices.map { "\($0.platform.rawValue)_\($0.ip)" })
@@ -27,6 +29,12 @@ struct DiscoveryScreen: View {
         NavigationStack {
             VStack(spacing: 0) {
                 headerBar
+
+                if vm.entitlement.tier == .trial {
+                    TrialTopBanner(daysRemaining: vm.entitlement.trialDaysRemaining) {
+                        vm.openPaywall(showAllPlans: true)
+                    }
+                }
 
                 ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
@@ -61,8 +69,17 @@ struct DiscoveryScreen: View {
                                 isOnline: onlineKeys.contains("\(device.platform.rawValue)_\(device.ip)"),
                                 isSaved: true,
                                 isPairing: vm.isPairingInProgress(for: device),
+                                showProBadges: vm.entitlement.showProBadges,
                                 onConnect: { vm.connect(device) },
                                 onWake: { vm.wakeDevice(device) },
+                                onRename: {
+                                    if vm.entitlement.hasProAccess {
+                                        renameDraft = device.name
+                                        renameTargetDevice = device
+                                    } else {
+                                        vm.openPaywall(showAllPlans: false)
+                                    }
+                                },
                                 onDelete: { vm.removeSavedDevice(deviceId: device.id) }
                             )
                         }
@@ -79,8 +96,10 @@ struct DiscoveryScreen: View {
                                 isOnline: true,
                                 isSaved: false,
                                 isPairing: vm.isPairingInProgress(for: device),
+                                showProBadges: false,
                                 onConnect: { vm.connect(device) },
                                 onWake: nil,
+                                onRename: nil,
                                 onDelete: nil
                             )
                         }
@@ -96,6 +115,10 @@ struct DiscoveryScreen: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
+                }
+
+                if vm.entitlement.showAds {
+                    AdBannerView(onUpgradeTap: { vm.openPaywall(showAllPlans: false) })
                 }
             }
             .background(RemoteTheme.background)
@@ -116,6 +139,60 @@ struct DiscoveryScreen: View {
                 onSelect: { vm.setAppLanguage($0) },
                 onDismiss: { showLanguageDialog = false }
             )
+        }
+        .alert(
+            AppLocaleManager.tr(
+                ru: "Переименовать ТВ",
+                en: "Rename TV",
+                fr: "Renommer la TV",
+                es: "Renombrar TV",
+                de: "TV umbenennen",
+                ar: "إعادة تسمية التلفاز",
+                zhHant: "重新命名電視",
+                ko: "TV 이름 변경",
+                ja: "テレビの名前を変更"
+            ),
+            isPresented: Binding(
+                get: { renameTargetDevice != nil },
+                set: { if !$0 { renameTargetDevice = nil } }
+            )
+        ) {
+            TextField(
+                AppLocaleManager.tr(
+                    ru: "Название",
+                    en: "Name",
+                    fr: "Nom",
+                    es: "Nombre",
+                    de: "Name",
+                    ar: "الاسم",
+                    zhHant: "名稱",
+                    ko: "이름",
+                    ja: "名前"
+                ),
+                text: $renameDraft
+            )
+            Button(Strings.actionCancel, role: .cancel) {
+                renameTargetDevice = nil
+            }
+            Button(
+                AppLocaleManager.tr(
+                    ru: "Сохранить",
+                    en: "Save",
+                    fr: "Enregistrer",
+                    es: "Guardar",
+                    de: "Speichern",
+                    ar: "حفظ",
+                    zhHant: "儲存",
+                    ko: "저장",
+                    ja: "保存"
+                )
+            ) {
+                let trimmed = renameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                if let target = renameTargetDevice, !trimmed.isEmpty {
+                    vm.renameSavedDevice(deviceId: target.id, newName: trimmed)
+                }
+                renameTargetDevice = nil
+            }
         }
     }
 
@@ -224,9 +301,13 @@ struct DiscoveryScreen: View {
                         AppLocaleManager.tr(
                             ru: "Доверять новому сертификату",
                             en: "Trust new certificate",
-                            kk: "Жаңа сертификатқа сену",
-                            ky: "Жаңы сертификатка ишенүү",
-                            uz: "Yangi sertifikatga işoniş"
+                            fr: "Faire confiance au nouveau certificat",
+                            es: "Confiar en el nuevo certificado",
+                            de: "Neuem Zertifikat vertrauen",
+                            ar: "الوثوق بالشهادة الجديدة",
+                            zhHant: "信任新憑證",
+                            ko: "새 인증서 신뢰",
+                            ja: "新しい証明書を信頼"
                         )
                     )
                     .font(.subheadline.weight(.semibold))
@@ -256,9 +337,13 @@ struct DiscoveryScreen: View {
                 ? AppLocaleManager.tr(
                     ru: "Подключение к \(BrandConfig.brandName) (\(BrandConfig.supportedSeries))",
                     en: "Connect to \(BrandConfig.brandName) (\(BrandConfig.supportedSeries))",
-                    kk: "\(BrandConfig.brandName) (\(BrandConfig.supportedSeries)) ТД-ға қосылу",
-                    ky: "\(BrandConfig.brandName) (\(BrandConfig.supportedSeries)) ТВ-га туташуу",
-                    uz: "\(BrandConfig.brandName) (\(BrandConfig.supportedSeries)) TV-ga ulaniş"
+                    fr: "Connexion à \(BrandConfig.brandName) (\(BrandConfig.supportedSeries))",
+                    es: "Conectar a \(BrandConfig.brandName) (\(BrandConfig.supportedSeries))",
+                    de: "Mit \(BrandConfig.brandName) (\(BrandConfig.supportedSeries)) verbinden",
+                    ar: "الاتصال بـ \(BrandConfig.brandName) (\(BrandConfig.supportedSeries))",
+                    zhHant: "連線至 \(BrandConfig.brandName) (\(BrandConfig.supportedSeries))",
+                    ko: "\(BrandConfig.brandName) (\(BrandConfig.supportedSeries)) 연결",
+                    ja: "\(BrandConfig.brandName) (\(BrandConfig.supportedSeries)) に接続"
                 )
                 : Strings.discoveryHintTitle
 
@@ -318,9 +403,13 @@ struct DiscoveryScreen: View {
                     AppLocaleManager.tr(
                         ru: "Обнаружен ТВ на Google TV (\(gtvList))",
                         en: "Google TV detected (\(gtvList))",
-                        kk: "Google TV теледидары табылды (\(gtvList))",
-                        ky: "Google TV сыналгысы табылды (\(gtvList))",
-                        uz: "Google TV aniqlandi (\(gtvList))"
+                        fr: "Google TV détecté (\(gtvList))",
+                        es: "Google TV detectado (\(gtvList))",
+                        de: "Google TV erkannt (\(gtvList))",
+                        ar: "تم اكتشاف Google TV (\(gtvList))",
+                        zhHant: "偵測到 Google TV (\(gtvList))",
+                        ko: "Google TV 감지됨 (\(gtvList))",
+                        ja: "Google TV を検出しました (\(gtvList))"
                     )
                 )
                 .font(.subheadline.weight(.semibold))
@@ -331,9 +420,13 @@ struct DiscoveryScreen: View {
                 AppLocaleManager.tr(
                     ru: "Это приложение предназначено для телевизоров \(brand) на базе webOS Hub (серии \(BrandConfig.supportedSeries)). Для моделей на Google TV используйте приложение Google TV.",
                     en: "This app is designed for \(brand) TVs running webOS Hub (\(BrandConfig.supportedSeries)). For Google TV models, please use the Google TV app.",
-                    kk: "Бұл қолданба webOS Hub негізіндегі \(brand) теледидарларына (\(BrandConfig.supportedSeries)) арналған. Google TV үлгілері үшін Google TV қолданбасын пайдаланыңыз.",
-                    ky: "Бул колдонмо webOS Hub негизиндеги \(brand) сыналгыларына (\(BrandConfig.supportedSeries)) арналган. Google TV үлгүлөрү үчүн Google TV колдонмосун колдонуңуз.",
-                    uz: "Uşbu ilova webOS Hub asosidagi \(brand) televizorlari (\(BrandConfig.supportedSeries)) uçun möljallangan. Google TV modellari uçun Google TV ilovasidan foydalaning."
+                    fr: "Cette application est conçue pour les TV \(brand) sous webOS Hub (\(BrandConfig.supportedSeries)). Pour Google TV, utilisez l'application Google TV.",
+                    es: "Esta aplicación es para TV \(brand) con webOS Hub (\(BrandConfig.supportedSeries)). Para modelos Google TV, usa la app Google TV.",
+                    de: "Diese App ist für \(brand)-TVs mit webOS Hub (\(BrandConfig.supportedSeries)). Nutze für Google TV die Google TV-App.",
+                    ar: "هذا التطبيق مخصص لأجهزة تلفاز \(brand) بنظام webOS Hub (\(BrandConfig.supportedSeries)). لطرازات Google TV، يرجى استخدام تطبيق Google TV.",
+                    zhHant: "此應用程式專為搭載 webOS Hub 的 \(brand) 電視（\(BrandConfig.supportedSeries)）設計。Google TV 機型請使用 Google TV 應用程式。",
+                    ko: "이 앱은 webOS Hub 기반 \(brand) TV(\(BrandConfig.supportedSeries))용입니다. Google TV 모델은 Google TV 앱을 사용하세요.",
+                    ja: "このアプリは webOS Hub 搭載の \(brand) テレビ（\(BrandConfig.supportedSeries)）向けです。Google TV モデルでは Google TV アプリをご利用ください。"
                 )
             )
             .font(.caption)
@@ -348,9 +441,13 @@ struct DiscoveryScreen: View {
                     AppLocaleManager.tr(
                         ru: "Открыть Google TV",
                         en: "Open Google TV",
-                        kk: "Google TV ашу",
-                        ky: "Google TV ачуу",
-                        uz: "Google TVni oçiş"
+                        fr: "Ouvrir Google TV",
+                        es: "Abrir Google TV",
+                        de: "Google TV öffnen",
+                        ar: "فتح Google TV",
+                        zhHant: "開啟 Google TV",
+                        ko: "Google TV 열기",
+                        ja: "Google TV を開く"
                     )
                 )
                 .font(.subheadline.weight(.semibold))
@@ -378,9 +475,13 @@ struct DiscoveryScreen: View {
                     AppLocaleManager.tr(
                         ru: "Включение ТВ с телефона (Wake-on-LAN)",
                         en: "Turn on TV from phone (Wake-on-LAN)",
-                        kk: "ТД-ны телефоннан қосу (Wake-on-LAN)",
-                        ky: "ТВны телефондон күйгүзүү (Wake-on-LAN)",
-                        uz: "TVni telefondan yoqiş (Wake-on-LAN)"
+                        fr: "Allumer la TV depuis le téléphone (Wake-on-LAN)",
+                        es: "Encender TV desde el teléfono (Wake-on-LAN)",
+                        de: "TV vom Smartphone einschalten (Wake-on-LAN)",
+                        ar: "تشغيل التلفاز من الهاتف (Wake-on-LAN)",
+                        zhHant: "從手機開啟電視 (Wake-on-LAN)",
+                        ko: "휴대폰으로 TV 켜기 (Wake-on-LAN)",
+                        ja: "スマホからテレビを起動 (Wake-on-LAN)"
                     )
                 )
                 .font(.subheadline.weight(.semibold))
@@ -391,9 +492,13 @@ struct DiscoveryScreen: View {
                 AppLocaleManager.tr(
                     ru: "Чтобы включать выключенный телевизор из приложения, один раз включите опцию на ТВ:",
                     en: "To power on your TV while it is off, enable this setting once on the TV:",
-                    kk: "Өшірулі теледидарды қосымшадан қосу үшін ТД-да осы баптауды бір рет қосыңыз:",
-                    ky: "Өчүп турган сыналгыны колдонмодон күйгүзүү үчүн ТВда бул жөндөөнү бир жолу күйгүзүңүз:",
-                    uz: "Öçirilgan televizorni ilovadan yoqiş uçun TVda uşbu sozlamani bir marta yoqing:"
+                    fr: "Pour allumer votre TV éteinte depuis l'application, activez ce réglage une fois sur la TV :",
+                    es: "Para encender el TV apagado desde la app, activa este ajuste una vez en el TV:",
+                    de: "Um den ausgeschalteten TV über die App einzuschalten, aktiviere diese Option einmalig am TV:",
+                    ar: "لتشغيل التلفاز وهو مغلق من التطبيق، فعّل هذا الإعداد مرة واحدة على التلفاز:",
+                    zhHant: "若要從應用程式開啟已關機的電視，請在電視上啟用此設定一次：",
+                    ko: "꺼져 있는 TV를 앱에서 켜려면 TV에서 이 설정을 한 번 켜세요:",
+                    ja: "電源オフのテレビをアプリから起動するには、テレビでこの設定を一度有効にしてください："
                 )
             )
             .font(.caption)
@@ -403,9 +508,13 @@ struct DiscoveryScreen: View {
                 AppLocaleManager.tr(
                     ru: "1. Настройки (⚙) → Все настройки → Общие → Внешние устройства\n2. Включение ТВ с мобильного → Включить через Wi-Fi (Wake on Wi-Fi / Mobile TV On)\nНа некоторых моделях: Настройки → Подключение → Управление мобильным подключением.",
                     en: "1. Settings (⚙) → All Settings → General → External Devices\n2. TV On With Mobile → Turn On via Wi-Fi (Wake on Wi-Fi / Mobile TV On)\nOn some models: Settings → Connection → Mobile Connection Management.",
-                    kk: "1. Баптаулар (⚙) → Барлық баптаулар → Жалпы → Сыртқы құрылғылар\n2. ТД-ны мобильді құрылғыдан қосу → Wi-Fi арқылы қосу (Wake on Wi-Fi / Mobile TV On)\nКейбір үлгілерде: Баптаулар → Қосылу → Мобильді қосылымды басқару.",
-                    ky: "1. Жөндөөлөр (⚙) → Бардык жөндөөлөр → Жалпы → Тышкы түзмөктөр\n2. Мобилдик түзмөктөн ТВ күйгүзүү → Wi-Fi аркылуу күйгүзүү (Wake on Wi-Fi / Mobile TV On)\nКээ бир моделдерде: Жөндөөлөр → Туташуу → Мобилдик туташууну башкаруу.",
-                    uz: "1. Sozlamalar (⚙) → Barça sozlamalar → Umumiy → Taşqi qurilmalar\n2. Mobil qurilmadan TVni yoqiş → Wi-Fi orqali yoqiş (Wake on Wi-Fi / Mobile TV On)\nAyrim modellarda: Sozlamalar → Ulaniş → Mobil ulanişni boşqariş."
+                    fr: "1. Paramètres (⚙) → Tous les paramètres → Général → Appareils externes\n2. Allumage TV via mobile → Activer via Wi-Fi (Wake on Wi-Fi / Mobile TV On)\nSur certains modèles : Paramètres → Connexion → Gestion de la connexion mobile.",
+                    es: "1. Ajustes (⚙) → Todos los ajustes → General → Dispositivos externos\n2. Encender TV con móvil → Activar mediante Wi-Fi (Wake on Wi-Fi / Mobile TV On)\nEn algunos modelos: Ajustes → Conexión → Gestión de conexión móvil.",
+                    de: "1. Einstellungen (⚙) → Alle Einstellungen → Allgemein → Externe Geräte\n2. TV über Mobilgerät einschalten → Über WLAN einschalten (Wake on Wi-Fi / Mobile TV On)\nBei manchen Modellen: Einstellungen → Verbindung → Verwaltung mobiler Verbindungen.",
+                    ar: "1. الإعدادات (⚙) ← جميع الإعدادات ← عام ← الأجهزة الخارجية\n2. تشغيل التلفاز عبر الهاتف ← التشغيل عبر Wi-Fi (Wake on Wi-Fi / Mobile TV On)\nفي بعض الطرازات: الإعدادات ← الاتصال ← إدارة اتصال الهاتف.",
+                    zhHant: "1. 設定 (⚙) → 所有設定 → 一般 → 外部裝置\n2. 以行動裝置開啟電視 → 透過 Wi-Fi 開啟 (Wake on Wi-Fi / Mobile TV On)\n部分機型：設定 → 連線 → 行動連線管理。",
+                    ko: "1. 설정 (⚙) → 전체 설정 → 일반 → 외부 기기\n2. 모바일로 TV 켜기 → Wi-Fi로 켜기 (Wake on Wi-Fi / Mobile TV On)\n일부 모델: 설정 → 연결 → 모바일 연결 관리.",
+                    ja: "1. 設定 (⚙) → すべての設定 → 一般 → 外部機器\n2. モバイルでTVを起動 → Wi-Fi経由でオン (Wake on Wi-Fi / Mobile TV On)\n一部モデル：設定 → 接続 → モバイル接続管理。"
                 )
             )
             .font(.caption.weight(.medium))
@@ -420,9 +529,13 @@ struct DiscoveryScreen: View {
                         AppLocaleManager.tr(
                             ru: "Понятно",
                             en: "Got it",
-                            kk: "Түсінікті",
-                            ky: "Түшүнүктүү",
-                            uz: "Tuşunarli"
+                            fr: "Compris",
+                            es: "Entendido",
+                            de: "Verstanden",
+                            ar: "حسناً",
+                            zhHant: "了解",
+                            ko: "확인",
+                            ja: "了解"
                         )
                     )
                     .font(.subheadline.weight(.semibold))
@@ -445,9 +558,13 @@ struct DiscoveryScreen: View {
                     AppLocaleManager.tr(
                         ru: "Диагностика сети",
                         en: "Network Diagnostics",
-                        kk: "Желі диагностикасы",
-                        ky: "Тармак диагностикасы",
-                        uz: "Tarmoq diagnostikasi"
+                        fr: "Diagnostic réseau",
+                        es: "Diagnóstico de red",
+                        de: "Netzwerkdiagnose",
+                        ar: "تشخيص الشبكة",
+                        zhHant: "網路診斷",
+                        ko: "네트워크 진단",
+                        ja: "ネットワーク診断"
                     )
                 )
                 .font(.subheadline.weight(.semibold))
@@ -472,9 +589,13 @@ struct DiscoveryScreen: View {
                     AppLocaleManager.tr(
                         ru: "Проверить",
                         en: "Check",
-                        kk: "Тексеру",
-                        ky: "Текшерүү",
-                        uz: "Tekşiriş"
+                        fr: "Vérifier",
+                        es: "Comprobar",
+                        de: "Prüfen",
+                        ar: "فحص",
+                        zhHant: "檢查",
+                        ko: "확인",
+                        ja: "確認"
                     )
                 )
             }
@@ -486,16 +607,24 @@ struct DiscoveryScreen: View {
                         ? AppLocaleManager.tr(
                             ru: "Wi-Fi подключён (\(report.localIpv4 ?? "LAN"))",
                             en: "Wi-Fi connected (\(report.localIpv4 ?? "LAN"))",
-                            kk: "Wi-Fi қосылған (\(report.localIpv4 ?? "LAN"))",
-                            ky: "Wi-Fi туташкан (\(report.localIpv4 ?? "LAN"))",
-                            uz: "Wi-Fi ulangan (\(report.localIpv4 ?? "LAN"))"
+                            fr: "Wi-Fi connecté (\(report.localIpv4 ?? "LAN"))",
+                            es: "Wi-Fi conectado (\(report.localIpv4 ?? "LAN"))",
+                            de: "WLAN verbunden (\(report.localIpv4 ?? "LAN"))",
+                            ar: "Wi-Fi متصل (\(report.localIpv4 ?? "LAN"))",
+                            zhHant: "Wi-Fi 已連線 (\(report.localIpv4 ?? "LAN"))",
+                            ko: "Wi-Fi 연결됨 (\(report.localIpv4 ?? "LAN"))",
+                            ja: "Wi-Fi 接続済み (\(report.localIpv4 ?? "LAN"))"
                         )
                         : AppLocaleManager.tr(
                             ru: "Wi-Fi не подключён",
                             en: "Wi-Fi is not connected",
-                            kk: "Wi-Fi қосылмаған",
-                            ky: "Wi-Fi туташкан эмес",
-                            uz: "Wi-Fi ulanmagan"
+                            fr: "Wi-Fi non connecté",
+                            es: "Wi-Fi no conectado",
+                            de: "WLAN nicht verbunden",
+                            ar: "Wi-Fi غير متصل",
+                            zhHant: "Wi-Fi 未連線",
+                            ko: "Wi-Fi 연결 안 됨",
+                            ja: "Wi-Fi 未接続"
                         )
                 )
 
@@ -505,16 +634,24 @@ struct DiscoveryScreen: View {
                         ? AppLocaleManager.tr(
                             ru: "Активен VPN — отключите его для поиска ТВ",
                             en: "Active VPN — turn it off to find TV",
-                            kk: "VPN қосулы — ТД табу үшін өшіріңіз",
-                            ky: "VPN күйүк — ТВ табуу үчүн өчүрүңүз",
-                            uz: "VPN faol — TV topiş uçun öçiring"
+                            fr: "VPN actif — désactivez-le pour trouver la TV",
+                            es: "VPN activa — desactívala para encontrar el TV",
+                            de: "VPN aktiv — zum Suchen ausschalten",
+                            ar: "VPN نشط — أوقفه للعثور على التلفاز",
+                            zhHant: "VPN 運作中 — 請關閉以尋找電視",
+                            ko: "VPN 활성 — TV를 찾으려면 끄세요",
+                            ja: "VPN 有効 — テレビ検出のためオフにしてください"
                         )
                         : AppLocaleManager.tr(
                             ru: "VPN отключён",
                             en: "VPN is off",
-                            kk: "VPN өшірулі",
-                            ky: "VPN өчүк",
-                            uz: "VPN öçiq"
+                            fr: "VPN désactivé",
+                            es: "VPN desactivada",
+                            de: "VPN ist aus",
+                            ar: "VPN متوقف",
+                            zhHant: "VPN 已關閉",
+                            ko: "VPN 꺼짐",
+                            ja: "VPN オフ"
                         )
                 )
 
@@ -523,9 +660,13 @@ struct DiscoveryScreen: View {
                     let msUnit = AppLocaleManager.tr(
                         ru: "мс",
                         en: "ms",
-                        kk: "мс",
-                        ky: "мс",
-                        uz: "ms"
+                        fr: "ms",
+                        es: "ms",
+                        de: "ms",
+                        ar: "مللي ثانية",
+                        zhHant: "毫秒",
+                        ko: "ms",
+                        ja: "ms"
                     )
                     let pingSuffix = report.latencyMs.map { " (\($0) \(msUnit))" } ?? ""
                     DiscoveryDiagLine(
@@ -534,16 +675,24 @@ struct DiscoveryScreen: View {
                             ? AppLocaleManager.tr(
                                 ru: "ТВ \(targetIp) доступен\(pingSuffix)",
                                 en: "TV \(targetIp) reachable\(pingSuffix)",
-                                kk: "ТД \(targetIp) қолжетімді\(pingSuffix)",
-                                ky: "ТВ \(targetIp) жеткиликтүү\(pingSuffix)",
-                                uz: "TV \(targetIp) mavjud\(pingSuffix)"
+                                fr: "TV \(targetIp) accessible\(pingSuffix)",
+                                es: "TV \(targetIp) accesible\(pingSuffix)",
+                                de: "TV \(targetIp) erreichbar\(pingSuffix)",
+                                ar: "التلفاز \(targetIp) متاح\(pingSuffix)",
+                                zhHant: "電視 \(targetIp) 可連線\(pingSuffix)",
+                                ko: "TV \(targetIp) 연결 가능\(pingSuffix)",
+                                ja: "テレビ \(targetIp) に到達可能\(pingSuffix)"
                             )
                             : AppLocaleManager.tr(
                                 ru: "ТВ \(targetIp) не отвечает (возможно выключен)",
                                 en: "TV \(targetIp) not responding (may be off)",
-                                kk: "ТД \(targetIp) жауап бермейді (өшірулі болуы мүмкін)",
-                                ky: "ТВ \(targetIp) жооп бербейт (өчүк болушу мүмкүн)",
-                                uz: "TV \(targetIp) javob bermayapti (öçirilgan bölişi mumkin)"
+                                fr: "TV \(targetIp) ne répond pas (peut-être éteinte)",
+                                es: "TV \(targetIp) no responde (puede estar apagado)",
+                                de: "TV \(targetIp) antwortet nicht (evtl. ausgeschaltet)",
+                                ar: "التلفاز \(targetIp) لا يستجيب (قد يكون مغلقاً)",
+                                zhHant: "電視 \(targetIp) 無回應（可能已關機）",
+                                ko: "TV \(targetIp) 응답 없음 (꺼져 있을 수 있음)",
+                                ja: "テレビ \(targetIp) が応答しません（電源オフの可能性）"
                             )
                     )
                 }
@@ -564,8 +713,10 @@ private struct DeviceCardView: View {
     let isOnline: Bool
     let isSaved: Bool
     let isPairing: Bool
+    var showProBadges: Bool = false
     let onConnect: () -> Void
     let onWake: (() -> Void)?
+    let onRename: (() -> Void)?
     let onDelete: (() -> Void)?
 
     var body: some View {
@@ -632,10 +783,32 @@ private struct DeviceCardView: View {
                 .buttonStyle(.plain)
             }
 
-            if isSaved && (onWake != nil || onDelete != nil) {
+            if isSaved && (onWake != nil || onRename != nil || onDelete != nil) {
                 Menu {
                     if let onWake {
                         Button(Strings.actionPowerOn, action: onWake)
+                    }
+                    if let onRename {
+                        Button(action: onRename) {
+                            HStack {
+                                Text(
+                                    AppLocaleManager.tr(
+                                        ru: "Переименовать",
+                                        en: "Rename",
+                                        fr: "Renommer",
+                                        es: "Renombrar",
+                                        de: "Umbenennen",
+                                        ar: "إعادة تسمية",
+                                        zhHant: "重新命名",
+                                        ko: "이름 변경",
+                                        ja: "名前を変更"
+                                    )
+                                )
+                                if showProBadges {
+                                    Image(systemName: "star.fill")
+                                }
+                            }
+                        }
                     }
                     if let onDelete {
                         Button(Strings.actionDelete, role: .destructive, action: onDelete)
@@ -703,9 +876,13 @@ private struct AddTvSheet: View {
                         AppLocaleManager.tr(
                             ru: "Введите корректный IPv4, например 192.168.1.50",
                             en: "Enter a valid IPv4 address, e.g. 192.168.1.50",
-                            kk: "Дұрыс IPv4 енгізіңіз, мысалы 192.168.1.50",
-                            ky: "Туура IPv4 киргизиңиз, мисалы 192.168.1.50",
-                            uz: "Töğri IPv4 kiriting, masalan 192.168.1.50"
+                            fr: "Saisissez une adresse IPv4 valide, ex. 192.168.1.50",
+                            es: "Ingresa una dirección IPv4 válida, ej. 192.168.1.50",
+                            de: "Gib eine gültige IPv4-Adresse ein, z. B. 192.168.1.50",
+                            ar: "أدخل عنوان IPv4 صالحاً، مثل 192.168.1.50",
+                            zhHant: "請輸入有效的 IPv4 位址，例如 192.168.1.50",
+                            ko: "올바른 IPv4 주소를 입력하세요 (예: 192.168.1.50)",
+                            ja: "有効な IPv4 アドレスを入力してください（例：192.168.1.50）"
                         )
                     )
                     .font(.caption)
@@ -723,9 +900,13 @@ private struct AddTvSheet: View {
                         AppLocaleManager.tr(
                             ru: "Формат MAC: AA:BB:CC:11:22:33",
                             en: "MAC format: AA:BB:CC:11:22:33",
-                            kk: "MAC пішімі: AA:BB:CC:11:22:33",
-                            ky: "MAC форматы: AA:BB:CC:11:22:33",
-                            uz: "MAC formati: AA:BB:CC:11:22:33"
+                            fr: "Format MAC : AA:BB:CC:11:22:33",
+                            es: "Formato MAC: AA:BB:CC:11:22:33",
+                            de: "MAC-Format: AA:BB:CC:11:22:33",
+                            ar: "تنسيق MAC: AA:BB:CC:11:22:33",
+                            zhHant: "MAC 格式：AA:BB:CC:11:22:33",
+                            ko: "MAC 형식: AA:BB:CC:11:22:33",
+                            ja: "MAC 形式：AA:BB:CC:11:22:33"
                         )
                     )
                     .font(.caption)

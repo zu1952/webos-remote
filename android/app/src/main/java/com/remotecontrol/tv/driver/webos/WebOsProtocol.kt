@@ -36,82 +36,23 @@ object WebOsAudioOutputs {
                 "tv_speaker",
                 AppLocaleManager.tr(
                     ru = "Динамики ТВ",
-                    en = "TV Speakers",
-                    kk = "ТД динамиктері",
-                    ky = "ТВ динамиктери",
-                    uz = "TV karnaylari"
+                    en = "TV Speaker",
+                    fr = "Haut-parleurs TV",
+                    es = "Altavoces TV",
+                    de = "TV-Lautsprecher",
+                    ar = "سماعات التلفاز",
+                    zhHant = "電視揚聲器",
+                    ko = "TV 스피커",
+                    ja = "テレビスピーカー"
                 )
             ),
-            AudioOutputOption(
-                "headphone",
-                AppLocaleManager.tr(
-                    ru = "Проводной выход (3.5 мм / колонки)",
-                    en = "Wired Out (3.5 mm / Headphones)",
-                    kk = "Сымды шығыс (3.5 мм / бағандар)",
-                    ky = "Зымдуу чыгыш (3.5 мм / кулакчын)",
-                    uz = "Simli çiqiş (3.5 mm / quloqçin)"
-                )
-            ),
-            AudioOutputOption(
-                "bt_soundbar",
-                AppLocaleManager.tr(
-                    ru = "Bluetooth-наушники / колонка",
-                    en = "Bluetooth Headphones / Speaker",
-                    kk = "Bluetooth-құлаққап / баған",
-                    ky = "Bluetooth-кулакчын / колонка",
-                    uz = "Bluetooth quloqçin / karnay"
-                )
-            ),
-            AudioOutputOption(
-                "external_arc",
-                AppLocaleManager.tr(
-                    ru = "HDMI ARC / Саундбар",
-                    en = "HDMI ARC / Soundbar",
-                    kk = "HDMI ARC / Саундбар",
-                    ky = "HDMI ARC / Саундбар",
-                    uz = "HDMI ARC / Saundbar"
-                )
-            ),
-            AudioOutputOption(
-                "external_optical",
-                AppLocaleManager.tr(
-                    ru = "Оптический выход (Optical)",
-                    en = "Optical Out",
-                    kk = "Оптикалық шығыс (Optical)",
-                    ky = "Оптикалык чыгыш (Optical)",
-                    uz = "Optik çiqiş (Optical)"
-                )
-            ),
-            AudioOutputOption(
-                "lineout",
-                AppLocaleManager.tr(
-                    ru = "Линейный выход (Line Out)",
-                    en = "Line Out",
-                    kk = "Желілік шығыс (Line Out)",
-                    ky = "Сызыктуу чыгыш (Line Out)",
-                    uz = "Çiziqli çiqiş (Line Out)"
-                )
-            ),
-            AudioOutputOption(
-                "tv_speaker_headphone",
-                AppLocaleManager.tr(
-                    ru = "Динамики ТВ + Проводной выход",
-                    en = "TV Speakers + Wired Out",
-                    kk = "ТД динамиктері + Сымды шығыс",
-                    ky = "ТВ динамиктери + Зымдуу чыгыш",
-                    uz = "TV karnaylari + Simli çiqiş"
-                )
-            ),
-            AudioOutputOption(
-                "tv_external_speaker",
-                AppLocaleManager.tr(
-                    ru = "Динамики ТВ + Оптика",
-                    en = "TV Speakers + Optical",
-                    kk = "ТД динамиктері + Оптика",
-                    ky = "ТВ динамиктери + Оптика",
-                    uz = "TV karnaylari + Optika"
-                )
-            )
+            AudioOutputOption("headphone", "AUX 3.5 mm"),
+            AudioOutputOption("bt_soundbar", "Bluetooth"),
+            AudioOutputOption("external_arc", "HDMI ARC"),
+            AudioOutputOption("external_optical", "Optical"),
+            AudioOutputOption("lineout", "Line Out"),
+            AudioOutputOption("tv_speaker_headphone", "TV Speaker + AUX 3.5 mm"),
+            AudioOutputOption("tv_external_speaker", "TV Speaker + Optical")
         )
 
     fun labelFor(id: String?): String {
@@ -119,9 +60,13 @@ object WebOsAudioOutputs {
             return AppLocaleManager.tr(
                 ru = "Не определено",
                 en = "Unknown",
-                kk = "Анықталмаған",
-                ky = "Аныкталган жок",
-                uz = "Aniqlanmadi"
+                fr = "Inconnu",
+                es = "Desconocido",
+                de = "Unbekannt",
+                ar = "غير معروف",
+                zhHant = "未知",
+                ko = "알 수 없음",
+                ja = "不明"
             )
         }
         return standardOptions.firstOrNull { it.id == id }?.label ?: id
@@ -137,9 +82,13 @@ object WebOsAudioOutputs {
             label = AppLocaleManager.tr(
                 ru = "Выход ТВ ($currentId)",
                 en = "TV Output ($currentId)",
-                kk = "ТД шығысы ($currentId)",
-                ky = "ТВ чыгышы ($currentId)",
-                uz = "TV çiqişi ($currentId)"
+                fr = "Sortie TV ($currentId)",
+                es = "Salida del TV ($currentId)",
+                de = "TV-Ausgang ($currentId)",
+                ar = "مخرج التلفاز ($currentId)",
+                zhHant = "電視輸出 ($currentId)",
+                ko = "TV 출력 ($currentId)",
+                ja = "テレビ出力 ($currentId)"
             )
         )
     }
@@ -345,9 +294,13 @@ object WebOsProtocol {
             val name = obj.optCleanString("channelName") ?: AppLocaleManager.tr(
                 ru = "Канал $number",
                 en = "Channel $number",
-                kk = "Арна $number",
-                ky = "Канал $number",
-                uz = "Kanal $number"
+                fr = "Chaîne $number",
+                es = "Canal $number",
+                de = "Kanal $number",
+                ar = "القناة $number",
+                zhHant = "頻道 $number",
+                ko = "채널 $number",
+                ja = "チャンネル $number"
             )
             result.add(TvChannel(id = id, number = number, name = name))
         }

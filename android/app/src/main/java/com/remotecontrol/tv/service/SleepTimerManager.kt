@@ -220,9 +220,13 @@ object SleepTimerManager {
         val message = AppLocaleManager.tr(
             ru = "ТВ выключится через 1 минуту",
             en = "TV will turn off in 1 minute",
-            kk = "ТД 1 минуттан кейін өшеді",
-            ky = "ТВ 1 мүнөттөн кийин өчөт",
-            uz = "TV 1 daqiqadan söng öçadi"
+            fr = "La TV s'éteindra dans 1 minute",
+            es = "El TV se apagará en 1 minuto",
+            de = "TV schaltet sich in 1 Minute aus",
+            ar = "سيُغلق التلفاز خلال دقيقة واحدة",
+            zhHant = "電視將於 1 分鐘後關機",
+            ko = "1분 후 TV가 꺼집니다",
+            ja = "1分後にテレビの電源が切れます"
         )
         val handledByActive = runCatching {
             activeToastProvider?.invoke(deviceId, message) == true
@@ -360,9 +364,13 @@ object SleepTimerManager {
         val channelName = AppLocaleManager.tr(
             ru = "Таймер сна ТВ",
             en = "TV Sleep Timer",
-            kk = "ТД ұйқы таймері",
-            ky = "ТВ уйку таймери",
-            uz = "TV uyqu taymeri"
+            fr = "Minuterie de veille TV",
+            es = "Temporizador del TV",
+            de = "TV-Sleep-Timer",
+            ar = "مؤقت نوم التلفاز",
+            zhHant = "電視睡眠定時器",
+            ko = "TV 취침 예약",
+            ja = "テレビ スリープタイマー"
         )
         if (existing == null) {
             val channel = NotificationChannel(
@@ -398,23 +406,35 @@ object SleepTimerManager {
         val title = AppLocaleManager.tr(
             ru = "Таймер сна ТВ",
             en = "TV Sleep Timer",
-            kk = "ТД ұйқы таймері",
-            ky = "ТВ уйку таймери",
-            uz = "TV uyqu taymeri"
+            fr = "Minuterie de veille TV",
+            es = "Temporizador del TV",
+            de = "TV-Sleep-Timer",
+            ar = "مؤقت نوم التلفاز",
+            zhHant = "電視睡眠定時器",
+            ko = "TV 취침 예약",
+            ja = "テレビ スリープタイマー"
         )
         val body = AppLocaleManager.tr(
             ru = "Выключение в $timeText",
             en = "TV turns off at $timeText",
-            kk = "Өшіру уақыты: $timeText",
-            ky = "Өчүрүү убактысы: $timeText",
-            uz = "Öçiş vaqti: $timeText"
+            fr = "Extinction à $timeText",
+            es = "El TV se apaga a las $timeText",
+            de = "TV schaltet um $timeText aus",
+            ar = "سيُغلق التلفاز في $timeText",
+            zhHant = "將於 $timeText 關機",
+            ko = "${timeText}에 TV 종료",
+            ja = "$timeText に電源オフ"
         )
         val cancelLabel = AppLocaleManager.tr(
             ru = "Отменить",
             en = "Cancel",
-            kk = "Бас тарту",
-            ky = "Жокко чыгаруу",
-            uz = "Bekor qiliş"
+            fr = "Annuler",
+            es = "Cancelar",
+            de = "Abbrechen",
+            ar = "إلغاء",
+            zhHant = "取消",
+            ko = "취소",
+            ja = "キャンセル"
         )
 
         return NotificationCompat.Builder(context, CHANNEL_ID)

@@ -390,16 +390,24 @@ enum NetworkDiagnostics {
                 ? AppLocaleManager.tr(
                     ru: "Wi-Fi: Подключён",
                     en: "Wi-Fi: Connected",
-                    kk: "Wi-Fi: Қосулы",
-                    ky: "Wi-Fi: Туташкан",
-                    uz: "Wi-Fi: Ulangan"
+                    fr: "Wi-Fi : Connecté",
+                    es: "Wi-Fi: Conectado",
+                    de: "WLAN: Verbunden",
+                    ar: "Wi-Fi: متصل",
+                    zhHant: "Wi-Fi：已連線",
+                    ko: "Wi-Fi: 연결됨",
+                    ja: "Wi-Fi：接続済み"
                 )
                 : AppLocaleManager.tr(
                     ru: "Wi-Fi: Нет",
                     en: "Wi-Fi: Off",
-                    kk: "Wi-Fi: Өшірулі",
-                    ky: "Wi-Fi: Өчүк",
-                    uz: "Wi-Fi: Öçiq"
+                    fr: "Wi-Fi : Désactivé",
+                    es: "Wi-Fi: Desactivado",
+                    de: "WLAN: Aus",
+                    ar: "Wi-Fi: متوقف",
+                    zhHant: "Wi-Fi：未連線",
+                    ko: "Wi-Fi: 꺼짐",
+                    ja: "Wi-Fi：オフ"
                 )
         )
         parts.append(
@@ -407,16 +415,24 @@ enum NetworkDiagnostics {
                 ? AppLocaleManager.tr(
                     ru: "VPN: Вкл",
                     en: "VPN: On",
-                    kk: "VPN: Қосулы",
-                    ky: "VPN: Күйүк",
-                    uz: "VPN: Yoqiq"
+                    fr: "VPN : Activé",
+                    es: "VPN: Activada",
+                    de: "VPN: An",
+                    ar: "VPN: مفعّل",
+                    zhHant: "VPN：開啟",
+                    ko: "VPN: 켜짐",
+                    ja: "VPN：オン"
                 )
                 : AppLocaleManager.tr(
                     ru: "VPN: Выкл",
                     en: "VPN: Off",
-                    kk: "VPN: Өшірулі",
-                    ky: "VPN: Өчүк",
-                    uz: "VPN: Öçiq"
+                    fr: "VPN : Désactivé",
+                    es: "VPN: Desactivada",
+                    de: "VPN: Aus",
+                    ar: "VPN: متوقف",
+                    zhHant: "VPN：關閉",
+                    ko: "VPN: 꺼짐",
+                    ja: "VPN：オフ"
                 )
         )
         if report.targetIp != nil || isTvConnected {
@@ -426,16 +442,24 @@ enum NetworkDiagnostics {
                     ? AppLocaleManager.tr(
                         ru: "Связь с ТВ: ОК",
                         en: "TV connection: OK",
-                        kk: "ТД байланысы: ОК",
-                        ky: "ТВ байланышы: ОК",
-                        uz: "TV aloqasi: OK"
+                        fr: "Connexion TV : OK",
+                        es: "Conexión TV: OK",
+                        de: "TV-Verbindung: OK",
+                        ar: "الاتصال بالتلفاز: ممتاز",
+                        zhHant: "電視連線：正常",
+                        ko: "TV 연결: 정상",
+                        ja: "テレビ接続：OK"
                     )
                     : AppLocaleManager.tr(
                         ru: "Связь с ТВ: Нет связи",
                         en: "TV connection: Unreachable",
-                        kk: "ТД байланысы: Жоқ",
-                        ky: "ТВ байланышы: Жок",
-                        uz: "TV aloqasi: Yöq"
+                        fr: "Connexion TV : Inaccessible",
+                        es: "Conexión TV: Sin respuesta",
+                        de: "TV-Verbindung: Nicht erreichbar",
+                        ar: "الاتصال بالتلفاز: غير متاح",
+                        zhHant: "電視連線：無法連線",
+                        ko: "TV 연결: 응답 없음",
+                        ja: "テレビ接続：応答なし"
                     )
             )
         }
@@ -448,9 +472,13 @@ enum NetworkDiagnostics {
                 connLabel = AppLocaleManager.tr(
                     ru: "Кабель",
                     en: "Ethernet",
-                    kk: "Кабель",
-                    ky: "Кабель",
-                    uz: "Kabel"
+                    fr: "Ethernet",
+                    es: "Cable",
+                    de: "LAN",
+                    ar: "كابل",
+                    zhHant: "有線網路",
+                    ko: "유선",
+                    ja: "有線"
                 )
             default:
                 connLabel = nil
@@ -461,17 +489,25 @@ enum NetworkDiagnostics {
                 internetLabel = AppLocaleManager.tr(
                     ru: "интернет ОК",
                     en: "Internet OK",
-                    kk: "интернет ОК",
-                    ky: "интернет ОК",
-                    uz: "internet OK"
+                    fr: "Internet OK",
+                    es: "Internet OK",
+                    de: "Internet OK",
+                    ar: "الإنترنت يعمل",
+                    zhHant: "網際網路正常",
+                    ko: "인터넷 정상",
+                    ja: "ネット接続OK"
                 )
             case .some(false):
                 internetLabel = AppLocaleManager.tr(
                     ru: "нет интернета",
                     en: "no Internet",
-                    kk: "интернет жоқ",
-                    ky: "интернет жок",
-                    uz: "internet yöq"
+                    fr: "pas d'Internet",
+                    es: "sin Internet",
+                    de: "kein Internet",
+                    ar: "لا يوجد إنترنت",
+                    zhHant: "無網際網路",
+                    ko: "인터넷 없음",
+                    ja: "ネット未接続"
                 )
             case .none:
                 internetLabel = nil
@@ -487,9 +523,13 @@ enum NetworkDiagnostics {
                     AppLocaleManager.tr(
                         ru: "ТВ: \(tvNetValue)",
                         en: "TV: \(tvNetValue)",
-                        kk: "ТД: \(tvNetValue)",
-                        ky: "ТВ: \(tvNetValue)",
-                        uz: "TV: \(tvNetValue)"
+                        fr: "TV : \(tvNetValue)",
+                        es: "TV: \(tvNetValue)",
+                        de: "TV: \(tvNetValue)",
+                        ar: "التلفاز: \(tvNetValue)",
+                        zhHant: "電視：\(tvNetValue)",
+                        ko: "TV: \(tvNetValue)",
+                        ja: "テレビ：\(tvNetValue)"
                     )
                 )
             }

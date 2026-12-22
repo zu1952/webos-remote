@@ -169,9 +169,13 @@ class LgWebOsController(
                 statusMessage = AppLocaleManager.tr(
                     ru = "Не удалось подключиться к ${device.name}. Проверьте, что ТВ включён и находится в той же Wi-Fi сети.",
                     en = "Failed to connect to ${device.name}. Make sure the TV is on and on the same Wi-Fi network.",
-                    kk = "${device.name} құрылғысына қосылу сәтсіз аяқталды. ТД қосулы екенін және бір Wi-Fi желісінде екенін тексеріңіз.",
-                    ky = "${device.name} түзмөгүнө туташуу мүмкүн болгон жок. ТВ күйүп турганын жана бир Wi-Fi тармагында экенин текшериңиз.",
-                    uz = "${device.name} ga ulanib bölmadi. TV yoqilganligini va bir xil Wi-Fi tarmoğida ekanligini tekşiring."
+                    fr = "Impossible de se connecter à ${device.name}. Vérifiez que la TV est allumée et sur le même réseau Wi-Fi.",
+                    es = "No se pudo conectar a ${device.name}. Asegúrate de que el TV esté encendido y en la misma red Wi-Fi.",
+                    de = "Verbindung zu ${device.name} fehlgeschlagen. Stelle sicher, dass der TV eingeschaltet und im selben WLAN ist.",
+                    ar = "تعذر الاتصال بـ ${device.name}. تأكد من تشغيل التلفاز واتصاله بنفس شبكة Wi-Fi.",
+                    zhHant = "無法連線至 ${device.name}。請確認電視已開機且與手機位於同一 Wi-Fi 網路。",
+                    ko = "${device.name}에 연결하지 못했습니다. TV가 켜져 있고 같은 Wi-Fi 네트워크에 연결되어 있는지 확인하세요.",
+                    ja = "${device.name} に接続できませんでした。テレビの電源が入っており、同じ Wi-Fi ネットワークに接続されているか確認してください。"
                 )
             )
         }
@@ -186,9 +190,13 @@ class LgWebOsController(
             statusMessage = AppLocaleManager.tr(
                 ru = "Подключение к ${device.name} (${device.ip})...",
                 en = "Connecting to ${device.name} (${device.ip})...",
-                kk = "${device.name} (${device.ip}) құрылғысына қосылуда...",
-                ky = "${device.name} (${device.ip}) түзмөгүнө туташууда...",
-                uz = "${device.name} (${device.ip}) ga ulanmoqda..."
+                fr = "Connexion à ${device.name} (${device.ip})...",
+                es = "Conectando a ${device.name} (${device.ip})...",
+                de = "Verbindung zu ${device.name} (${device.ip})...",
+                ar = "جارٍ الاتصال بـ ${device.name} (${device.ip})...",
+                zhHant = "正在連線至 ${device.name} (${device.ip})...",
+                ko = "${device.name} (${device.ip})에 연결 중...",
+                ja = "${device.name} (${device.ip}) に接続中..."
             )
         )
 
@@ -230,17 +238,25 @@ class LgWebOsController(
                         AppLocaleManager.tr(
                             ru = "Сертификат безопасности ТВ (${device.ip}) изменился. Нажмите «Доверять новому сертификату» для переподключения.",
                             en = "TV (${device.ip}) security certificate changed. Tap \"Trust new certificate\" to reconnect.",
-                            kk = "ТД (${device.ip}) қауіпсіздік сертификаты өзгерді. Қайта қосылу үшін «Жаңа сертификатқа сену» түймесін басыңыз.",
-                            ky = "ТВ (${device.ip}) коопсуздук сертификаты өзгөрдү. Кайра туташуу үчүн «Жаңы сертификатка ишенүү» баскычын басыңыз.",
-                            uz = "TV (${device.ip}) xavfsizlik sertifikati özgardi. Qayta ulaniş uçun «Yangi sertifikatga işoniş» tugmasini bosing."
+                            fr = "Le certificat de sécurité de la TV (${device.ip}) a changé. Appuyez sur « Faire confiance au nouveau certificat » pour vous reconnecter.",
+                            es = "El certificado de seguridad del TV (${device.ip}) cambió. Toca \"Confiar en el nuevo certificado\" para reconectar.",
+                            de = "Das Sicherheitszertifikat des TV (${device.ip}) hat sich geändert. Tippe auf \"Neuem Zertifikat vertrauen\", um neu zu verbinden.",
+                            ar = "تغيّرت شهادة أمان التلفاز (${device.ip}). اضغط على «الوثوق بالشهادة الجديدة» لإعادة الاتصال.",
+                            zhHant = "電視 (${device.ip}) 的安全性憑證已變更。點擊「信任新憑證」以重新連線。",
+                            ko = "TV (${device.ip}) 보안 인증서가 변경되었습니다. 다시 연결하려면 \"새 인증서 신뢰\"를 탭하세요.",
+                            ja = "テレビ (${device.ip}) のセキュリティ証明書が変更されました。再接続するには「新しい証明書を信頼」をタップしてください。"
                         )
                     } else {
                         AppLocaleManager.tr(
                             ru = "Не удалось подключиться к ${device.name}. Проверьте, что ТВ включён и находится в той же Wi-Fi сети.",
                             en = "Failed to connect to ${device.name}. Make sure the TV is on and on the same Wi-Fi network.",
-                            kk = "${device.name} құрылғысына қосылу сәтсіз аяқталды. ТД қосулы екенін және бір Wi-Fi желісінде екенін тексеріңіз.",
-                            ky = "${device.name} түзмөгүнө туташуу мүмкүн болгон жок. ТВ күйүп турганын жана бир Wi-Fi тармагында экенин текшериңиз.",
-                            uz = "${device.name} ga ulanib bölmadi. TV yoqilganligini va bir xil Wi-Fi tarmoğida ekanligini tekşiring."
+                            fr = "Impossible de se connecter à ${device.name}. Vérifiez que la TV est allumée et sur le même réseau Wi-Fi.",
+                            es = "No se pudo conectar a ${device.name}. Asegúrate de que el TV esté encendido y en la misma red Wi-Fi.",
+                            de = "Verbindung zu ${device.name} fehlgeschlagen. Stelle sicher, dass der TV eingeschaltet und im selben WLAN ist.",
+                            ar = "تعذر الاتصال بـ ${device.name}. تأكد من تشغيل التلفاز واتصاله بنفس شبكة Wi-Fi.",
+                            zhHant = "無法連線至 ${device.name}。請確認電視已開機且與手機位於同一 Wi-Fi 網路。",
+                            ko = "${device.name}에 연결하지 못했습니다. TV가 켜져 있고 같은 Wi-Fi 네트워크에 연결되어 있는지 확인하세요.",
+                            ja = "${device.name} に接続できませんでした。テレビの電源が入っており、同じ Wi-Fi ネットワークに接続されているか確認してください。"
                         )
                     }
                 )
@@ -275,9 +291,13 @@ class LgWebOsController(
                     statusMessage = AppLocaleManager.tr(
                         ru = "Подключено (${connectedUrl})",
                         en = "Connected (${connectedUrl})",
-                        kk = "Қосылды (${connectedUrl})",
-                        ky = "Туташты (${connectedUrl})",
-                        uz = "Ulandi (${connectedUrl})"
+                        fr = "Connecté (${connectedUrl})",
+                        es = "Conectado (${connectedUrl})",
+                        de = "Verbunden (${connectedUrl})",
+                        ar = "متصل (${connectedUrl})",
+                        zhHant = "已連線 (${connectedUrl})",
+                        ko = "연결됨 (${connectedUrl})",
+                        ja = "接続済み (${connectedUrl})"
                     )
                 )
             }
@@ -314,9 +334,13 @@ class LgWebOsController(
             return AppLocaleManager.tr(
                 ru = "Время ожидания подтверждения на ТВ истекло",
                 en = "TV pairing prompt timed out",
-                kk = "ТД-да растауды күту уақыты аяқталды",
-                ky = "ТВда ырастоону күтүү убактысы аяктады",
-                uz = "TVda tasdiqlaşni kutiş vaqti tugadi"
+                fr = "Délai d'attente de la confirmation TV dépassé",
+                es = "Se agotó el tiempo de confirmación en el TV",
+                de = "Zeitüberschreitung bei der TV-Bestätigung",
+                ar = "انتهت مهلة تأكيد الاقتران على التلفاز",
+                zhHant = "等待電視確認配對逾時",
+                ko = "TV 페어링 확인 시간이 초과되었습니다",
+                ja = "テレビでのペアリング確認がタイムアウトしました"
             )
         }
         val msg = t.message.orEmpty()
@@ -327,26 +351,38 @@ class LgWebOsController(
             return AppLocaleManager.tr(
                 ru = "Запрос на сопряжение отклонён на телевизоре",
                 en = "Pairing request was rejected on the TV",
-                kk = "Жұптау сұранысы теледидарда қабылданбады",
-                ky = "Жуптоо суранычы сыналгыда четке кагылды",
-                uz = "Ulaş sörovi televizorda rad etildi"
+                fr = "La demande d'association a été refusée sur la TV",
+                es = "La solicitud de vinculación fue rechazada en el TV",
+                de = "Kopplungsanfrage wurde auf dem TV abgelehnt",
+                ar = "تم رفض طلب الاقتران على التلفاز",
+                zhHant = "配對請求已在電視上被拒絕",
+                ko = "TV에서 페어링 요청이 거부되었습니다",
+                ja = "ペアリング要求がテレビで拒否されました"
             )
         }
         if (msg.contains("certificate pin mismatch", ignoreCase = true)) {
             return AppLocaleManager.tr(
                 ru = "Сертификат ТВ изменился. Удалите ТВ из списка и подключитесь заново.",
                 en = "TV certificate changed. Remove the TV from the list and connect again.",
-                kk = "ТД сертификаты өзгерді. ТД-ны тізімнен өшіріп, қайта қосылыңыз.",
-                ky = "ТВ сертификаты өзгөрдү. ТВны тизмеден өчүрүп, кайра туташыңыз.",
-                uz = "TV sertifikati özgardi. TVni röyxatdan öçirib, qayta ulaning."
+                fr = "Le certificat TV a changé. Supprimez la TV de la liste et reconnectez-vous.",
+                es = "El certificado del TV cambió. Elimina el TV de la lista y vuelve a conectarte.",
+                de = "Das TV-Zertifikat hat sich geändert. Entferne den TV aus der Liste und verbinde dich erneut.",
+                ar = "تغيّرت شهادة التلفاز. احذف التلفاز من القائمة وأعد الاتصال.",
+                zhHant = "電視憑證已變更。請從清單移除電視後重新連線。",
+                ko = "TV 인증서가 변경되었습니다. 목록에서 TV를 삭제하고 다시 연결하세요.",
+                ja = "テレビの証明書が変更されました。リストからテレビを削除して再接続してください。"
             )
         }
         return AppLocaleManager.tr(
             ru = "Ошибка сопряжения с телевизором",
             en = "TV pairing error",
-            kk = "Теледидармен жұптау қатесі",
-            ky = "Сыналгы менен жупташтыруу катасы",
-            uz = "Televizor bilan boğlaş xatosi"
+            fr = "Erreur d'association TV",
+            es = "Error de vinculación con el TV",
+            de = "TV-Kopplungsfehler",
+            ar = "خطأ في الاقتران بالتلفاز",
+            zhHant = "電視配對錯誤",
+            ko = "TV 페어링 오류",
+            ja = "テレビのペアリングエラー"
         )
     }
 
@@ -358,9 +394,13 @@ class LgWebOsController(
         val wifiWakeMsg = AppLocaleManager.tr(
             ru = "Включение по Wi-Fi (Wake-on-LAN)...",
             en = "Waking via Wi-Fi (Wake-on-LAN)...",
-            kk = "Wi-Fi арқылы қосу (Wake-on-LAN)...",
-            ky = "Wi-Fi аркылуу күйгүзүү (Wake-on-LAN)...",
-            uz = "Wi-Fi orqali yoqiş (Wake-on-LAN)..."
+            fr = "Allumage via Wi-Fi (Wake-on-LAN)...",
+            es = "Encendiendo por Wi-Fi (Wake-on-LAN)...",
+            de = "Einschalten über WLAN (Wake-on-LAN)...",
+            ar = "التشغيل عبر Wi-Fi (Wake-on-LAN)...",
+            zhHant = "正在透過 Wi-Fi 喚醒 (Wake-on-LAN)...",
+            ko = "Wi-Fi로 켜는 중 (Wake-on-LAN)...",
+            ja = "Wi-Fi で起動中 (Wake-on-LAN)..."
         )
 
         // Channel 1: Wi-Fi (Wake-on-LAN / direct WebSocket reconnect)
@@ -407,17 +447,25 @@ class LgWebOsController(
                 AppLocaleManager.tr(
                     ru = "Wi-Fi не ответил — пробуем ИК-порт (1/2)...",
                     en = "Wi-Fi did not respond — trying IR blaster (1/2)...",
-                    kk = "Wi-Fi жауап бермеді — ИК-портты тексереміз (1/2)...",
-                    ky = "Wi-Fi жооп берген жок — ИК-портту колдонобуз (1/2)...",
-                    uz = "Wi-Fi javob bermadi — IQ-portni sinaymiz (1/2)..."
+                    fr = "Le Wi-Fi n'a pas répondu — essai infrarouge (1/2)...",
+                    es = "Wi-Fi no respondió — probando infrarrojo (1/2)...",
+                    de = "WLAN antwortet nicht — versuche IR-Sender (1/2)...",
+                    ar = "لم تستجب شبكة Wi-Fi — جارٍ تجربة الأشعة تحت الحمراء (1/2)...",
+                    zhHant = "Wi-Fi 無回應 — 嘗試紅外線發射器 (1/2)...",
+                    ko = "Wi-Fi 응답 없음 — IR 송신기 시도 중 (1/2)...",
+                    ja = "Wi-Fi 応答なし — 赤外線を試行中 (1/2)..."
                 )
             } else {
                 AppLocaleManager.tr(
                     ru = "Отправка ИК-сигнала включения (1/2)...",
                     en = "Sending IR power-on signal (1/2)...",
-                    kk = "Қосу ИК-сигналын жіберу (1/2)...",
-                    ky = "Күйгүзүү ИК-сигналын жөнөтүү (1/2)...",
-                    uz = "Yoqiş IQ-signalini yuboriş (1/2)..."
+                    fr = "Envoi du signal IR d'allumage (1/2)...",
+                    es = "Enviando señal IR de encendido (1/2)...",
+                    de = "Sende IR-Einschaltsignal (1/2)...",
+                    ar = "جارٍ إرسال إشارة التشغيل بالأشعة تحت الحمراء (1/2)...",
+                    zhHant = "正在傳送紅外線開機訊號 (1/2)...",
+                    ko = "IR 전원 켜기 신호 전송 중 (1/2)...",
+                    ja = "赤外線電源オン信号を送信中 (1/2)..."
                 )
             }
             _state.value = TvState(
@@ -434,9 +482,13 @@ class LgWebOsController(
             val toggleMessage = AppLocaleManager.tr(
                 ru = "Отправка ИК-сигнала питания (2/2)...",
                 en = "Sending IR power signal (2/2)...",
-                kk = "Қуат ИК-сигналын жіберу (2/2)...",
-                ky = "Кубат ИК-сигналын жөнөтүү (2/2)...",
-                uz = "Quvvat IQ-signalini yuboriş (2/2)..."
+                fr = "Envoi du signal IR d'alimentation (2/2)...",
+                es = "Enviando señal IR de energía (2/2)...",
+                de = "Sende IR-Power-Signal (2/2)...",
+                ar = "جارٍ إرسال إشارة الطاقة بالأشعة تحت الحمراء (2/2)...",
+                zhHant = "正在傳送紅外線電源訊號 (2/2)...",
+                ko = "IR 전원 신호 전송 중 (2/2)...",
+                ja = "赤外線電源信号を送信中 (2/2)..."
             )
             _state.value = TvState(
                 device = device,
@@ -466,30 +518,46 @@ class LgWebOsController(
             mac != null && hasIr -> AppLocaleManager.tr(
                 ru = "ТВ не включился по Wi-Fi (WoL) и ИК-порту. Проверьте опцию «Включение по Wi-Fi» на ТВ или направьте ИК-порт телефона на телевизор.",
                 en = "TV did not wake via Wi-Fi (WoL) or IR blaster. Check \"Turn On via Wi-Fi\" on the TV or point your phone's IR blaster at the TV.",
-                kk = "ТД Wi-Fi (WoL) және ИК-порт арқылы қосылмады. ТД-дағы «Wi-Fi арқылы қосу» баптауын тексеріңіз немесе телефонның ИК-портын теледидарға бағыттаңыз.",
-                ky = "ТВ Wi-Fi (WoL) жана ИК-порт аркылуу күйгөн жок. ТВдан «Wi-Fi аркылуу күйгүзүү» опциясын текшериңиз же телефондун ИК-портун сыналгыга багыттаңыз.",
-                uz = "TV Wi-Fi (WoL) va IQ-port orqali yoqilmadi. TVda \"Wi-Fi orqali yoqiş\" bandini tekşiring yoki telefonning IQ-portini televizorga qarating."
+                fr = "La TV ne s'est pas allumée via Wi-Fi (WoL) ou IR. Vérifiez « Allumage via Wi-Fi » sur la TV ou pointez le port IR vers la TV.",
+                es = "El TV no se encendió por Wi-Fi (WoL) ni IR. Revisa \"Activar mediante Wi-Fi\" en el TV o apunta el infrarrojo hacia el TV.",
+                de = "TV wachte weder per WLAN (WoL) noch IR auf. Prüfe \"Über WLAN einschalten\" am TV oder richte den IR-Sender auf den TV.",
+                ar = "لم يعمل التلفاز عبر Wi-Fi (WoL) أو الأشعة تحت الحمراء. تحقق من خيار «التشغيل عبر Wi-Fi» أو وجّه الهاتف نحو التلفاز.",
+                zhHant = "電視未透過 Wi-Fi (WoL) 或紅外線喚醒。請檢查電視的「透過 Wi-Fi 開啟」設定，或將紅外線對準電視。",
+                ko = "Wi-Fi(WoL) 및 IR로 TV가 켜지지 않았습니다. TV의 \"Wi-Fi로 켜기\" 설정을 확인하거나 IR을 TV로 향하게 하세요.",
+                ja = "Wi-Fi (WoL) および赤外線でテレビを起動できませんでした。テレビの「Wi-Fi経由でオン」を確認するか、赤外線をテレビに向けてください。"
             )
             mac == null && hasIr -> AppLocaleManager.tr(
                 ru = "ИК-сигнал отправлен (MAC для Wi-Fi WoL не сохранён). Направьте ИК-порт телефона на ТВ или подключитесь один раз при включённом ТВ для сохранения MAC.",
                 en = "IR signal sent (MAC for Wi-Fi WoL is not saved). Point the IR blaster at the TV or connect once while the TV is on to save its MAC.",
-                kk = "ИК-сигнал жіберілді (Wi-Fi WoL үшін MAC сақталмаған). ИК-портты ТД-ға бағыттаңыз немесе MAC сақтау үшін ТД қосулы кезде бір рет қосылыңыз.",
-                ky = "ИК-сигнал жөнөтүлдү (Wi-Fi WoL үчүн MAC сакталган эмес). ИК-портту ТВга багыттаңыз же MAC сактоо үчүн ТВ күйүп турганда бир жолу туташыңыз.",
-                uz = "IQ-signal yuborildi (Wi-Fi WoL uçun MAC saqlanmagan). IQ-portni TVga qarating yoki MACni saqlaş uçun TV yoqiq paytda bir marta ulaning."
+                fr = "Signal IR envoyé (MAC Wi-Fi WoL non enregistré). Pointez le port IR vers la TV ou connectez-vous une fois TV allumée pour enregistrer la MAC.",
+                es = "Señal IR enviada (MAC para Wi-Fi WoL no guardada). Apunta el infrarrojo al TV o conéctate una vez encendido para guardar la MAC.",
+                de = "IR-Signal gesendet (MAC für WLAN-WoL nicht gespeichert). Richte den IR-Sender auf den TV oder verbinde dich einmal im eingeschalteten Zustand.",
+                ar = "تم إرسال إشارة IR (عنوان MAC لـ WoL غير محفوظ). وجّه الهاتف نحو التلفاز أو اتصل مرة واحدة أثناء تشغيله لحفظ MAC.",
+                zhHant = "已傳送紅外線訊號（尚未儲存 Wi-Fi WoL 的 MAC）。請將紅外線對準電視，或在電視開機時連線一次以儲存 MAC。",
+                ko = "IR 신호 전송됨(Wi-Fi WoL용 MAC 미저장). IR을 TV로 향하게 하거나 TV가 켜져 있을 때 한 번 연결해 MAC을 저장하세요.",
+                ja = "赤外線信号を送信しました（Wi-Fi WoL 用 MAC 未保存）。赤外線をテレビに向けるか、電源オン時に一度接続して MAC を保存してください。"
             )
             mac != null -> AppLocaleManager.tr(
                 ru = "Сигнал Wi-Fi (WoL) отправлен (ИК-порта на телефоне нет). Проверьте опцию «Включение по Wi-Fi / Mobile TV On» на ТВ.",
                 en = "Wi-Fi (WoL) signal sent (this phone has no IR blaster). Make sure \"Turn On via Wi-Fi / Mobile TV On\" is enabled on the TV.",
-                kk = "Wi-Fi (WoL) сигналы жіберілді (телефонда ИК-порт жоқ). ТД-да «Wi-Fi / Mobile TV On арқылы қосу» қосулы екенін тексеріңіз.",
-                ky = "Wi-Fi (WoL) сигналы жөнөтүлдү (телефондо ИК-порт жок). ТВда «Wi-Fi / Mobile TV On аркылуу күйгүзүү» күйүк экенин текшериңиз.",
-                uz = "Wi-Fi (WoL) signali yuborildi (telefonda IQ-port yöq). TVda \"Wi-Fi / Mobile TV On orqali yoqiş\" yoqilganligini tekşiring."
+                fr = "Signal Wi-Fi (WoL) envoyé (pas de port IR sur ce téléphone). Vérifiez que « Allumage via Wi-Fi / Mobile TV On » est activé sur la TV.",
+                es = "Señal Wi-Fi (WoL) enviada (este teléfono no tiene infrarrojo). Asegúrate de activar \"Activar mediante Wi-Fi / Mobile TV On\" en el TV.",
+                de = "WLAN-Signal (WoL) gesendet (kein IR-Sender). Stelle sicher, dass \"Über WLAN einschalten / Mobile TV On\" am TV aktiv ist.",
+                ar = "تم إرسال إشارة Wi-Fi (WoL) (الهاتف بدون IR). تأكد من تفعيل خيار «التشغيل عبر Wi-Fi / Mobile TV On» على التلفاز.",
+                zhHant = "已傳送 Wi-Fi (WoL) 訊號（此手機無紅外線）。請確認電視已開啟「透過 Wi-Fi 開啟 / Mobile TV On」。",
+                ko = "Wi-Fi(WoL) 신호 전송됨(이 휴대폰에는 IR 없음). TV에서 \"Wi-Fi로 켜기 / Mobile TV On\"이 켜져 있는지 확인하세요.",
+                ja = "Wi-Fi (WoL) 信号を送信しました（このスマホに赤外線はありません）。テレビの「Wi-Fi経由でオン / Mobile TV On」が有効か確認してください。"
             )
             else -> AppLocaleManager.tr(
                 ru = "MAC-адрес ТВ не сохранён, а ИК-порт на телефоне отсутствует. Включите ТВ один раз и подключитесь, либо укажите MAC в настройках устройства.",
                 en = "TV MAC address is not saved and this phone has no IR blaster. Turn the TV on and connect once, or enter its MAC address manually.",
-                kk = "ТД MAC мекенжайы сақталмаған және телефонда ИК-порт жоқ. ТД-ны бір рет қосып байланысыңыз немесе MAC мекенжайын құрылғы баптауына енгізіңіз.",
-                ky = "ТВнын MAC дареги сакталган эмес жана телефондо ИК-порт жок. ТВны бир жолу күйгүзүп туташыңыз же түзмөктүн жөндөөлөрүнө MAC киргизиңиз.",
-                uz = "TV MAC manzili saqlanmagan va telefonda IQ-port mavjud emas. TVni bir marta yoqib ulaning yoki qurilma sozlamalarida MAC manzilini kiriting."
+                fr = "Adresse MAC de la TV non enregistrée et pas de port IR. Allumez la TV et connectez-vous une fois, ou saisissez son adresse MAC.",
+                es = "La MAC del TV no está guardada y no hay infrarrojo. Enciende el TV y conéctate una vez, o ingresa la MAC manualmente.",
+                de = "TV-MAC nicht gespeichert und kein IR-Sender vorhanden. Schalte den TV ein und verbinde dich einmal oder gib die MAC manuell ein.",
+                ar = "عنوان MAC غير محفوظ والهاتف بدون IR. شغّل التلفاز واتصل مرة واحدة أو أدخل عنوان MAC يدوياً.",
+                zhHant = "尚未儲存電視 MAC 位址且此手機無紅外線。請開啟電視並連線一次，或手動輸入 MAC 位址。",
+                ko = "TV MAC 주소가 저장되지 않았고 IR 송신기도 없습니다. TV를 켜고 한 번 연결하거나 MAC 주소를 직접 입력하세요.",
+                ja = "テレビの MAC アドレスが未保存で、赤外線もありません。テレビをオンにして一度接続するか、MAC アドレスを手動で入力してください。"
             )
         }
 
@@ -591,9 +659,13 @@ class LgWebOsController(
                                 statusMessage = AppLocaleManager.tr(
                                     ru = "Соединение закрыто",
                                     en = "Connection closed",
-                                    kk = "Байланыс жабылды",
-                                    ky = "Байланыш жабылды",
-                                    uz = "Aloqa yopildi"
+                                    fr = "Connexion fermée",
+                                    es = "Conexión cerrada",
+                                    de = "Verbindung geschlossen",
+                                    ar = "تم إغلاق الاتصال",
+                                    zhHant = "連線已關閉",
+                                    ko = "연결이 종료되었습니다",
+                                    ja = "接続が閉じられました"
                                 ),
                                 pointerSupported = false
                             )
@@ -621,9 +693,13 @@ class LgWebOsController(
                                 statusMessage = AppLocaleManager.tr(
                                     ru = "Связь с телевизором прервана",
                                     en = "Connection to TV lost",
-                                    kk = "Теледидармен байланыс үзілді",
-                                    ky = "Сыналгы менен байланыш үзүлдү",
-                                    uz = "Televizor bilan aloqa uzildi"
+                                    fr = "Connexion à la TV perdue",
+                                    es = "Se perdió la conexión con el TV",
+                                    de = "Verbindung zum TV unterbrochen",
+                                    ar = "انقطع الاتصال بالتلفاز",
+                                    zhHant = "與電視的連線中斷",
+                                    ko = "TV와의 연결이 끊어졌습니다",
+                                    ja = "テレビとの接続が切れました"
                                 ),
                                 pointerSupported = false
                             )
@@ -668,9 +744,13 @@ class LgWebOsController(
                                 statusMessage = AppLocaleManager.tr(
                                     ru = "Подтвердите подключение на экране ТВ с помощью родного пульта («Да» / «Принять»)",
                                     en = "Confirm the connection on your TV screen using your TV remote (\"Yes\" / \"Allow\")",
-                                    kk = "Теледидар экранындағы қосылуды ТД-ның өз пультімен растаңыз («Иә» / «Қабылдау»)",
-                                    ky = "Сыналгы экранындагы туташууну ТВнын өз пульту менен ырастаңыз («Ооба» / «Кабыл алуу»)",
-                                    uz = "Televizor ekranidagi ulanişni TVning öz pulti bilan tasdiqlang («Ha» / «Ruxsat beriş»)"
+                                    fr = "Confirmez la connexion sur l'écran de la TV avec sa télécommande (« Oui » / « Autoriser »)",
+                                    es = "Confirma la conexión en la pantalla del TV con su control remoto (\"Sí\" / \"Permitir\")",
+                                    de = "Bestätige die Verbindung auf dem TV-Bildschirm mit der Original-Fernbedienung (\"Ja\" / \"Zulassen\")",
+                                    ar = "أكّد الاتصال على شاشة التلفاز باستخدام ريموت التلفاز («نعم» / «سماح»)",
+                                    zhHant = "請使用電視遙控器在電視螢幕上確認連線（「是」/「允許」）",
+                                    ko = "TV 리모컨을 사용하여 TV 화면에서 연결을 확인하세요(\"예\" / \"허용\")",
+                                    ja = "テレビのリモコンを使ってテレビ画面で接続を承認してください（「はい」/「許可」）"
                                 )
                             )
                         }
@@ -1140,6 +1220,39 @@ class LgWebOsController(
                         _state.update { it.copy(soundOutput = confirmed) }
                     }
                 }
+            }
+        }
+    }
+
+    override suspend fun setSoundOutputWithFallback(primary: String, fallback: String?) {
+        val cleanPrimary = primary.trim()
+        val cleanFallback = fallback?.trim()?.takeIf { it.isNotEmpty() && it != cleanPrimary }
+        if (cleanPrimary.isEmpty()) return
+        if (cleanFallback == null) {
+            setSoundOutput(cleanPrimary)
+            return
+        }
+        runCatching {
+            request("ssap://audio/changeSoundOutput", JSONObject().put("output", cleanPrimary))
+            delay(300L)
+            val confirmedPrimary = runCatching {
+                val actual = request("ssap://audio/getSoundOutput")
+                WebOsProtocol.parseSoundOutput(actual)
+            }.getOrNull()
+            if (confirmedPrimary != null) {
+                _state.update { it.copy(soundOutput = confirmedPrimary) }
+            }
+            if (confirmedPrimary == cleanPrimary) {
+                return
+            }
+            request("ssap://audio/changeSoundOutput", JSONObject().put("output", cleanFallback))
+            delay(300L)
+            val confirmedFallback = runCatching {
+                val actual = request("ssap://audio/getSoundOutput")
+                WebOsProtocol.parseSoundOutput(actual)
+            }.getOrNull()
+            if (confirmedFallback != null) {
+                _state.update { it.copy(soundOutput = confirmedFallback) }
             }
         }
     }

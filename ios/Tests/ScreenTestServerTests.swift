@@ -21,16 +21,21 @@ final class ScreenTestServerTests: XCTestCase {
         }
     }
 
-    func testLocalizesHtmlPageForRussianAndUzbek() {
+    func testLocalizesHtmlPageForRussianArabicAndJapanese() {
         AppLocaleManager.shared.updateCurrentSync(.ru)
         let ruHtml = ScreenTestServer.buildHtmlPage(pattern: .deadPixelsRed)
         XCTAssertTrue(ruHtml.contains("<html lang=\"ru\">"))
         XCTAssertTrue(ruHtml.contains("Тест битых пикселей: КРАСНЫЙ"))
 
-        AppLocaleManager.shared.updateCurrentSync(.uz)
-        let uzHtml = ScreenTestServer.buildHtmlPage(pattern: .deadPixelsRed)
-        XCTAssertTrue(uzHtml.contains("<html lang=\"uz\">"))
-        XCTAssertTrue(uzHtml.contains("Ölik piksellar testi: QIZIL"))
+        AppLocaleManager.shared.updateCurrentSync(.ar)
+        let arHtml = ScreenTestServer.buildHtmlPage(pattern: .deadPixelsRed)
+        XCTAssertTrue(arHtml.contains("<html lang=\"ar-AE\" dir=\"rtl\">"))
+        XCTAssertTrue(arHtml.contains("اختبار البكسلات الميتة: أحمر"))
+
+        AppLocaleManager.shared.updateCurrentSync(.ja)
+        let jaHtml = ScreenTestServer.buildHtmlPage(pattern: .deadPixelsRed)
+        XCTAssertTrue(jaHtml.contains("<html lang=\"ja\">"))
+        XCTAssertTrue(jaHtml.contains("ドット抜けテスト：赤"))
     }
 
     func testExtractsPatternFromHttpRequestLine() {

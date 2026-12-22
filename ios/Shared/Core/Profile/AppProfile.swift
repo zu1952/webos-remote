@@ -71,48 +71,52 @@ private struct AppProfileSpec {
 }
 
 private struct MultiLangTuple {
-    let kk: String
-    let ky: String
-    let uz: String
+    let fr: String
+    let es: String
+    let de: String
+    let ar: String
+    let zhHant: String
+    let ko: String
+    let ja: String
 }
 
 enum AppProfileRegistry {
     private static let appTextTranslations: [String: MultiLangTuple] = [
-        "ТВ-каналы": MultiLangTuple(kk: "ТД арналары", ky: "ТВ каналдар", uz: "TV kanallari"),
-        "Браузер": MultiLangTuple(kk: "Браузер", ky: "Браузер", uz: "Brauzer"),
-        "Фото и видео": MultiLangTuple(kk: "Фото және видео", ky: "Сүрөт жана видео", uz: "Foto va video"),
-        "Новинки кино": MultiLangTuple(kk: "Жаңа фильмдер", ky: "Жаңы тасмалар", uz: "Yangi filmlar"),
-        "Настройки": MultiLangTuple(kk: "Баптаулар", ky: "Жөндөөлөр", uz: "Sozlamalar"),
-        "Музыка": MultiLangTuple(kk: "Музыка", ky: "Музыка", uz: "Musiqa"),
-        "Главный экран телевизора": MultiLangTuple(kk: "Теледидардың басты экраны", ky: "Сыналгынын башкы экраны", uz: "Televizorning boş ekrani"),
-        "Главный экран приставки": MultiLangTuple(kk: "Приставканың басты экраны", ky: "Приставканын башкы экраны", uz: "Pristavkaning boş ekrani"),
-        "Эфирное и кабельное ТВ": MultiLangTuple(kk: "Эфирлік және кабельдік ТД", ky: "Эфирдик жана кабелдик ТВ", uz: "Efir va kabel TV"),
-        "Курсор и ввод URL": MultiLangTuple(kk: "Курсор және URL енгізу", ky: "Курсор жана URL киргизүү", uz: "Kursor va URL kiritiş"),
-        "Тачпад и адресная строка": MultiLangTuple(kk: "Тачпад және мекенжай жолы", ky: "Тачпад жана дарек сабы", uz: "Taçpad va manzil satri"),
-        "Внешний источник сигнала": MultiLangTuple(kk: "Сыртқы сигнал көзі", ky: "Сыртқы сигнал булагы", uz: "Taşqi signal manbasi"),
-        "Воспроизведение, поиск и качество": MultiLangTuple(kk: "Ойнату, іздеу және сапа", ky: "Ойнотуу, издөө жана сапат", uz: "Ijro, qidiriş va sifat"),
-        "Воспроизведение и поиск": MultiLangTuple(kk: "Ойнату және іздеу", ky: "Ойнотуу жана издөө", uz: "Ijro va qidiriş"),
-        "Плеер и перемотка": MultiLangTuple(kk: "Плеер және айналдыру", ky: "Плеер жана түрүү", uz: "Pleyer va ötkaziş"),
-        "Встроенный медиаплеер": MultiLangTuple(kk: "Кіріктірілген медиаплеер", ky: "Орнотулган медиаплеер", uz: "Örnatilgan mediapleyer"),
-        "Онлайн-кинотеатр": MultiLangTuple(kk: "Онлайн-кинотеатр", ky: "Онлайн-кинотеатр", uz: "Onlayn-kinoteatr"),
-        "Медиаплеер и плейлисты": MultiLangTuple(kk: "Медиаплеер және ойнату тізімдері", ky: "Медиаплеер жана ойнотмо тизмелер", uz: "Mediapleyer va pleylistlar"),
-        "Медиасервер": MultiLangTuple(kk: "Медиасервер", ky: "Медиасервер", uz: "Mediaserver"),
-        "ТВ-каналы и кино": MultiLangTuple(kk: "ТД арналары мен кино", ky: "ТВ каналдар жана кино", uz: "TV kanallari va kino"),
-        "ТВ-каналы и видео": MultiLangTuple(kk: "ТД арналары мен видео", ky: "ТВ каналдар жана видео", uz: "TV kanallari va video"),
-        "ТВ, кино и аудиокниги": MultiLangTuple(kk: "ТД, кино және аудиокітаптар", ky: "ТВ, кино жана аудиокитептер", uz: "TV, kino va audiokitoblar"),
-        "Видеосервис": MultiLangTuple(kk: "Видеосервис", ky: "Видеосервис", uz: "Videoxizmat"),
-        "Стримы и видео": MultiLangTuple(kk: "Стримдер мен видео", ky: "Стримдер жана видео", uz: "Strimlar va video"),
-        "Магазин приложений": MultiLangTuple(kk: "Қолданбалар дүкені", ky: "Колдонмолор дүкөнү", uz: "Ilovalar dökoni"),
-        "Системные настройки ТВ": MultiLangTuple(kk: "ТД жүйелік баптаулары", ky: "ТВ тутумдук жөндөөлөрү", uz: "TV tizimli sozlamalari"),
-        "Медиацентр": MultiLangTuple(kk: "Медиаорталық", ky: "Медиаборбор", uz: "Mediamarkaz"),
-        "Видеоплеер": MultiLangTuple(kk: "Видеоплеер", ky: "Видеоплеер", uz: "Videopleyer"),
-        "Видеоплеер и перемотка": MultiLangTuple(kk: "Видеоплеер және айналдыру", ky: "Видеоплеер жана түрүү", uz: "Videopleyer va ötkaziş"),
-        "Музыкальный плеер": MultiLangTuple(kk: "Музыка ойнатқышы", ky: "Музыка ойноткуч", uz: "Musiqa pleyeri"),
-        "Аудиоплеер ТВ": MultiLangTuple(kk: "ТД аудиоплеері", ky: "ТВ аудиоплеер", uz: "TV audiopleyeri"),
-        "Управление воспроизведением": MultiLangTuple(kk: "Ойнатуды басқару", ky: "Ойнотууну башкаруу", uz: "Ijroni boşqariş"),
-        "Панель управления домом": MultiLangTuple(kk: "Үйді басқару тақтасы", ky: "Үйдү башкаруу панели", uz: "Uyni boşqariş paneli"),
-        "Устройства и входы ТВ": MultiLangTuple(kk: "ТД құрылғылары мен кірістері", ky: "ТВ түзмөктөрү жана кириштери", uz: "TV qurilmalari va kirişlari"),
-        "Режим разработчика": MultiLangTuple(kk: "Әзірлеуші режимі", ky: "Иштеп чыгуучу режими", uz: "Dasturçi rejimi")
+        "ТВ-каналы": MultiLangTuple(fr: "TV en direct", es: "TV en vivo", de: "Live-TV", ar: "البث المباشر", zhHant: "直播電視", ko: "실시간 TV", ja: "ライブTV"),
+        "Браузер": MultiLangTuple(fr: "Navigateur web", es: "Navegador web", de: "Webbrowser", ar: "متصفح الويب", zhHant: "網頁瀏覽器", ko: "웹 브라우저", ja: "ウェブブラウザ"),
+        "Фото и видео": MultiLangTuple(fr: "Photo et vidéo", es: "Foto y video", de: "Foto & Video", ar: "الصور والفيديو", zhHant: "相片與影片", ko: "사진 및 동영상", ja: "写真・動画"),
+        "Новинки кино": MultiLangTuple(fr: "Sorties cinéma", es: "Estrenos de cine", de: "Filmneuheiten", ar: "أحدث الأفلام", zhHant: "電影新片", ko: "최신 영화", ja: "新作映画"),
+        "Настройки": MultiLangTuple(fr: "Paramètres", es: "Ajustes", de: "Einstellungen", ar: "الإعدادات", zhHant: "設定", ko: "설정", ja: "設定"),
+        "Музыка": MultiLangTuple(fr: "Musique", es: "Música", de: "Musik", ar: "الموسيقى", zhHant: "音樂", ko: "음악", ja: "音楽"),
+        "Главный экран телевизора": MultiLangTuple(fr: "Écran d'accueil TV", es: "Pantalla de inicio del TV", de: "TV-Startbildschirm", ar: "الشاشة الرئيسية للتلفاز", zhHant: "電視主畫面", ko: "TV 홈 화면", ja: "テレビのホーム画面"),
+        "Главный экран приставки": MultiLangTuple(fr: "Écran d'accueil du boîtier", es: "Pantalla de inicio del decodificador", de: "Box-Startbildschirm", ar: "الشاشة الرئيسية للجهاز", zhHant: "機上盒主畫面", ko: "셋톱박스 홈 화면", ja: "ボックスのホーム画面"),
+        "Эфирное и кабельное ТВ": MultiLangTuple(fr: "TV hertzienne et câble", es: "TV abierta y por cable", de: "Antennen- & Kabel-TV", ar: "التلفاز الهوائي والكابل", zhHant: "無線與有線電視", ko: "지상파 및 케이블 TV", ja: "地デジ・ケーブルTV"),
+        "Курсор и ввод URL": MultiLangTuple(fr: "Curseur Air Mouse et URL", es: "Puntero Air Mouse y URL", de: "Air-Mouse-Zeiger & URL", ar: "مؤشر الماوس وإدخال الرابط", zhHant: "空中滑鼠游標與網址列", ko: "에어 마우스 포인터 및 URL", ja: "エアマウスカーソルとURL"),
+        "Тачпад и адресная строка": MultiLangTuple(fr: "Pavé tactile et barre d'adresse", es: "Panel táctil y barra de direcciones", de: "Touchpad & Adressleiste", ar: "لوحة اللمس وشريط العنوان", zhHant: "觸控板與網址列", ko: "터치패드 및 주소창", ja: "タッチパッドとアドレスバー"),
+        "Внешний источник сигнала": MultiLangTuple(fr: "Entrée externe", es: "Entrada externa", de: "Externer Eingang", ar: "مدخل خارجي", zhHant: "外部輸入源", ko: "외부 입력", ja: "外部入力"),
+        "Воспроизведение, поиск и качество": MultiLangTuple(fr: "Lecture, recherche et file", es: "Reproducción, búsqueda y cola", de: "Wiedergabe, Suche & Liste", ar: "التشغيل والبحث والقائمة", zhHant: "播放、搜尋與佇列", ko: "재생, 검색 및 대기열", ja: "再生・検索・キュー"),
+        "Воспроизведение и поиск": MultiLangTuple(fr: "Lecture et recherche", es: "Reproducción y búsqueda", de: "Wiedergabe & Suche", ar: "التشغيل والبحث", zhHant: "播放與搜尋", ko: "재생 및 검색", ja: "再生・検索"),
+        "Плеер и перемотка": MultiLangTuple(fr: "Lecteur et recherche rapide", es: "Player y avance", de: "Player & Spulen", ar: "المشغّل والتقديم", zhHant: "播放器與快轉", ko: "플레이어 및 탐색", ja: "プレーヤーとシーク"),
+        "Встроенный медиаплеер": MultiLangTuple(fr: "Lecteur multimédia intégré", es: "Reproductor integrado", de: "Integrierter Mediaplayer", ar: "مشغل الوسائط المدمج", zhHant: "內建媒體播放器", ko: "내장 미디어 플레이어", ja: "内蔵メディアプレーヤー"),
+        "Онлайн-кинотеатр": MultiLangTuple(fr: "Cinéma en streaming", es: "Cine en streaming", de: "Streaming-Kino", ar: "سينما البث", zhHant: "線上電影院", ko: "스트리밍 영화관", ja: "オンラインシアター"),
+        "Медиаплеер и плейлисты": MultiLangTuple(fr: "Lecteur et listes de lecture", es: "Reproductor y listas", de: "Mediaplayer & Playlists", ar: "مشغل الوسائط والقوائم", zhHant: "媒體播放器與播放清單", ko: "미디어 플레이어 및 재생목록", ja: "メディアプレーヤーとプレイリスト"),
+        "Медиасервер": MultiLangTuple(fr: "Serveur multimédia", es: "Servidor multimedia", de: "Medienserver", ar: "خادم الوسائط", zhHant: "媒體伺服器", ko: "미디어 서버", ja: "メディアサーバー"),
+        "ТВ-каналы и кино": MultiLangTuple(fr: "Chaînes TV et films", es: "Canales de TV y películas", de: "TV-Sender & Filme", ar: "قنوات التلفاز والأفلام", zhHant: "電視頻道與電影", ko: "TV 채널 및 영화", ja: "TVチャンネルと映画"),
+        "ТВ-каналы и видео": MultiLangTuple(fr: "Chaînes TV et vidéo", es: "Canales de TV y video", de: "TV-Sender & Video", ar: "قنوات التلفاز والفيديو", zhHant: "電視頻道與影片", ko: "TV 채널 및 동영상", ja: "TVチャンネルと動画"),
+        "ТВ, кино и аудиокниги": MultiLangTuple(fr: "TV, cinéma et audio", es: "TV, cine y audio", de: "TV, Kino & Audio", ar: "تلفاز وسينما وصوتيات", zhHant: "電視、電影與有聲書", ko: "TV, 영화 및 오디오", ja: "TV・映画・オーディオ"),
+        "Видеосервис": MultiLangTuple(fr: "Service vidéo", es: "Servicio de video", de: "Videostreaming", ar: "خدمة فيديو", zhHant: "影音串流", ko: "비디오 스트리밍", ja: "動画配信"),
+        "Стримы и видео": MultiLangTuple(fr: "Streams et vidéo", es: "Streams y video", de: "Streams & Video", ar: "البث والفيديو", zhHant: "直播與影片", ko: "스트림 및 동영상", ja: "配信と動画"),
+        "Магазин приложений": MultiLangTuple(fr: "Boutique d'applications", es: "Tienda de aplicaciones", de: "App-Store", ar: "متجر التطبيقات", zhHant: "應用程式商店", ko: "앱 스토어", ja: "アプリストア"),
+        "Системные настройки ТВ": MultiLangTuple(fr: "Paramètres système TV", es: "Ajustes del sistema del TV", de: "TV-Systemeinstellungen", ar: "إعدادات نظام التلفاز", zhHant: "電視系統設定", ko: "TV 시스템 설정", ja: "テレビのシステム設定"),
+        "Медиацентр": MultiLangTuple(fr: "Centre multimédia", es: "Centro multimedia", de: "Mediacenter", ar: "مركز الوسائط", zhHant: "媒體中心", ko: "미디어 센터", ja: "メディアセンター"),
+        "Видеоплеер": MultiLangTuple(fr: "Lecteur vidéo", es: "Reproductor de video", de: "Videoplayer", ar: "مشغل فيديو", zhHant: "影片播放器", ko: "동영상 플레이어", ja: "動画プレーヤー"),
+        "Видеоплеер и перемотка": MultiLangTuple(fr: "Lecteur vidéo et avance", es: "Reproductor de video y avance", de: "Videoplayer & Spulen", ar: "مشغل الفيديو والتقديم", zhHant: "影片播放器與快轉", ko: "동영상 플레이어 및 탐색", ja: "動画プレーヤーとシーク"),
+        "Музыкальный плеер": MultiLangTuple(fr: "Lecteur de musique", es: "Reproductor de música", de: "Musikplayer", ar: "مشغل موسيقى", zhHant: "音樂播放器", ko: "음악 플레이어", ja: "音楽プレーヤー"),
+        "Аудиоплеер ТВ": MultiLangTuple(fr: "Lecteur audio TV", es: "Reproductor de audio TV", de: "TV-Audioplayer", ar: "مشغل صوت التلفاز", zhHant: "電視音訊播放器", ko: "TV 오디오 플레이어", ja: "テレビ用オーディオプレーヤー"),
+        "Управление воспроизведением": MultiLangTuple(fr: "Contrôles de lecture", es: "Controles de reproducción", de: "Wiedergabesteuerung", ar: "التحكم في التشغيل", zhHant: "播放控制", ko: "재생 제어", ja: "再生コントロール"),
+        "Панель управления домом": MultiLangTuple(fr: "Tableau de bord maison", es: "Panel del hogar", de: "Home-Dashboard", ar: "لوحة تحكم المنزل", zhHant: "家庭控制面板", ko: "홈 대시보드", ja: "ホームダッシュボード"),
+        "Устройства и входы ТВ": MultiLangTuple(fr: "Appareils et entrées TV", es: "Dispositivos y entradas del TV", de: "TV-Geräte & Eingänge", ar: "أجهزة ومداخل التلفاز", zhHant: "電視裝置與輸入源", ko: "TV 기기 및 입력", ja: "テレビの機器と入力"),
+        "Режим разработчика": MultiLangTuple(fr: "Outils développeur", es: "Herramientas de desarrollo", de: "Entwicklertools", ar: "أدوات المطور", zhHant: "開發者工具", ko: "개발자 도구", ja: "開発者ツール")
     ]
 
     fileprivate static func localizedText(_ ru: String, _ en: String) -> String {
@@ -120,9 +124,13 @@ enum AppProfileRegistry {
         return AppLocaleManager.tr(
             ru: ru,
             en: en,
-            kk: extra?.kk ?? ru,
-            ky: extra?.ky ?? ru,
-            uz: extra?.uz ?? en
+            fr: extra?.fr ?? en,
+            es: extra?.es ?? en,
+            de: extra?.de ?? en,
+            ar: extra?.ar ?? en,
+            zhHant: extra?.zhHant ?? en,
+            ko: extra?.ko ?? en,
+            ja: extra?.ja ?? en
         )
     }
 

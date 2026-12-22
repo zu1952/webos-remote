@@ -6,10 +6,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.view.KeyEvent
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -22,6 +24,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
@@ -33,10 +36,14 @@ import com.remotecontrol.tv.core.i18n.AppLanguage
 import com.remotecontrol.tv.core.i18n.AppLocaleManager
 import com.remotecontrol.tv.core.model.ConnectionStatus
 import com.remotecontrol.tv.core.model.RemoteKey
+import com.remotecontrol.tv.core.monetization.BillingPlan
+import com.remotecontrol.tv.core.monetization.MonetizationConfig
 import com.remotecontrol.tv.core.storage.PairingStore
 import com.remotecontrol.tv.ui.MainViewModel
 import com.remotecontrol.tv.ui.components.BrandSplashOverlay
+import com.remotecontrol.tv.ui.components.LifetimeCancelReminderDialog
 import com.remotecontrol.tv.ui.components.MyTvSupportDialog
+import com.remotecontrol.tv.ui.components.PaywallDialog
 import com.remotecontrol.tv.ui.components.TvUtilitiesDialog
 import com.remotecontrol.tv.ui.screens.ControlHostScreen
 import com.remotecontrol.tv.ui.screens.DiscoveryScreen
@@ -121,6 +128,14 @@ class MainActivity : ComponentActivity() {
                 }
 
                 val uiState by vm.uiState.collectAsStateWithLifecycle()
+                val shouldKeepAwake = uiState.keepScreenAwake && uiState.entitlement.hasProAccess
+                LaunchedEffect(shouldKeepAwake) {
+                    if (shouldKeepAwake) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    } else {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    }
+                }
                 val showRemote = uiState.activeDevice != null &&
                     uiState.tvState.status != ConnectionStatus.PAIRING_REQUIRED
 
@@ -150,6 +165,10 @@ class MainActivity : ComponentActivity() {
                             onOpenSoundOutputConfig = { vm.setSoundOutputDialogVisible(true) },
                             onCloseSoundOutputConfig = { vm.setSoundOutputDialogVisible(false) },
                             onUpdateSoundOutputRole = vm::updateSoundOutputRole,
+                            onActivateSoundOutput = vm::activateSoundOutput,
+                            onAddAudioPreset = vm::addAudioPreset,
+                            onUpdateAudioPreset = vm::updateAudioPreset,
+                            onDeleteAudioPreset = vm::deleteAudioPreset,
                             onSendText = vm::sendText,
                             onDeleteChar = vm::deleteCharacters,
                             onVoiceInput = ::startVoiceInput,
@@ -176,7 +195,8 @@ class MainActivity : ComponentActivity() {
                             onOpenUtilities = { vm.setUtilitiesSheetVisible(true) },
                             onOpenTvSettings = vm::openTvSettings,
                             onDismissWolGuide = vm::dismissWolGuide,
-                            onTrustNewCertificate = vm::trustNewCertificateAndReconnect
+                            onTrustNewCertificate = vm::trustNewCertificateAndReconnect,
+                            onOpenPaywall = vm::openPaywall
                         )
                     } else {
                         DiscoveryScreen(
@@ -186,11 +206,13 @@ class MainActivity : ComponentActivity() {
                             onAddManual = vm::addAndConnectByIp,
                             onWake = vm::wakeDevice,
                             onRemoveSaved = vm::removeSavedDevice,
+                            onRenameSaved = vm::renameSavedDevice,
                             onRunDiagnostics = vm::runNetworkDiagnostics,
                             onOpenSupport = { vm.setSupportSheetVisible(true) },
                             onSelectLanguage = ::changeAppLanguage,
                             onDismissWolGuide = vm::dismissWolGuide,
-                            onTrustNewCertificate = vm::trustNewCertificateAndReconnect
+                            onTrustNewCertificate = vm::trustNewCertificateAndReconnect,
+                            onOpenPaywall = vm::openPaywall
                         )
                     }
 
@@ -205,6 +227,14 @@ class MainActivity : ComponentActivity() {
                             currentLanguage = uiState.appLanguage,
                             initialWhatsAppPhone = vm.getSupportWhatsAppPhone(),
                             savedCity = vm.getSavedSupportCity(),
+                            entitlement = uiState.entitlement,
+                            keepScreenAwake = uiState.keepScreenAwake,
+                            backgroundKeepAlive = uiState.backgroundKeepAlive,
+                            onToggleKeepScreenAwake = vm::setKeepScreenAwake,
+                            onToggleBackgroundKeepAlive = vm::setBackgroundKeepAlive,
+                            onOpenPaywall = vm::openPaywall,
+                            onPurchasePlan = { plan -> vm.purchasePlan(this@MainActivity, plan) },
+                            onRestorePurchases = vm::restorePurchases,
                             onSelectLanguage = ::changeAppLanguage,
                             onSaveWhatsAppPhone = vm::saveSupportWhatsAppPhone,
                             onSaveCity = vm::saveSupportCity,
@@ -219,6 +249,7 @@ class MainActivity : ComponentActivity() {
                             sleepTimerMode = uiState.sleepTimerMode,
                             screenTestStatus = uiState.screenTestStatus,
                             activeScreenTestPattern = uiState.activeScreenTestPattern,
+                            showProBadges = uiState.entitlement.showProBadges,
                             onStartSleepTimer = ::startSleepTimerWithNotificationPermission,
                             onCancelSleepTimer = vm::cancelSleepTimer,
                             onLaunchScreenTest = vm::launchScreenTest,
@@ -226,6 +257,31 @@ class MainActivity : ComponentActivity() {
                             onStepScreenTest = vm::stepScreenTestPattern,
                             onCloseScreenTest = vm::closeScreenTest,
                             onDismiss = { vm.setUtilitiesSheetVisible(false) }
+                        )
+                    }
+
+                    if (uiState.paywallVisible && !uiState.showSplash) {
+                        PaywallDialog(
+                            entitlement = uiState.entitlement,
+                            initialShowAllPlans = uiState.paywallShowAllPlans,
+                            onStartTrialMonthly = { vm.purchasePlan(this@MainActivity, BillingPlan.MONTHLY) },
+                            onSelectPlan = { plan -> vm.purchasePlan(this@MainActivity, plan) },
+                            onContinueFree = vm::continueFreeTier,
+                            onRestorePurchases = vm::restorePurchases,
+                            onDismiss = vm::dismissPaywall
+                        )
+                    }
+
+                    if (uiState.lifetimeCancelReminderVisible) {
+                        LifetimeCancelReminderDialog(
+                            onOpenSubscriptions = {
+                                runCatching {
+                                    startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse(MonetizationConfig.PLAY_SUBSCRIPTIONS_URL))
+                                    )
+                                }
+                            },
+                            onDismiss = vm::dismissLifetimeCancelReminder
                         )
                     }
 

@@ -18,6 +18,7 @@ final class PairingStore: LocalCertPinStore, @unchecked Sendable {
     private static let keyTlsPinPrefix = "tls_pin_"
     private static let keyRoomAudioPrefix = "room_sound_output_"
     private static let keyPersonalAudioPrefix = "personal_sound_output_"
+    private static let keyAudioPresetsPrefix = "audio_presets_"
     private static let keyLastModePrefix = "last_control_mode_"
     private static let keyLastAppPrefix = "last_context_app_"
     private static let keyYouTubeScreenIdPrefix = "youtube_screen_id_"
@@ -31,6 +32,10 @@ final class PairingStore: LocalCertPinStore, @unchecked Sendable {
     private static let keySleepTimerEndAtMs = "sleep_timer_end_at_ms"
     private static let keySleepTimerDeviceId = "sleep_timer_device_id"
     private static let keySleepTimerMode = "sleep_timer_mode"
+    private static let keyKeepScreenAwake = "keep_screen_awake"
+    private static let keySubscriptionTier = "subscription_tier"
+    private static let keyTrialEndEpochMs = "trial_end_epoch_ms"
+    private static let keyPaywallOnboardingShown = "paywall_onboarding_shown"
 
     private let defaults: UserDefaults
     private let lock = NSLock()
@@ -102,6 +107,30 @@ final class PairingStore: LocalCertPinStore, @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         defaults.set(roomOutput, forKey: "\(Self.keyRoomAudioPrefix)\(deviceId)")
         defaults.set(personalOutput, forKey: "\(Self.keyPersonalAudioPrefix)\(deviceId)")
+    }
+
+    func getAudioPresets(deviceId: String) -> [AudioOutputPreset] {
+        lock.lock(); defer { lock.unlock() }
+        if let data = defaults.data(forKey: "\(Self.keyAudioPresetsPrefix)\(deviceId)"),
+           let decoded = try? JSONDecoder().decode([AudioOutputPreset].self, from: data),
+           decoded.count >= AudioPresetLogic.minPresets {
+            return decoded
+        }
+        let legacyRoom = defaults.string(forKey: "\(Self.keyRoomAudioPrefix)\(deviceId)")
+            .flatMap { $0.isEmpty ? nil : $0 } ?? Self.defaultRoomSoundOutput
+        let legacyPersonal = defaults.string(forKey: "\(Self.keyPersonalAudioPrefix)\(deviceId)")
+            .flatMap { $0.isEmpty ? nil : $0 } ?? Self.defaultPersonalSoundOutput
+        return AudioPresetLogic.defaultPresets(
+            tvOutputId: legacyRoom,
+            headphonesOutputId: legacyPersonal
+        )
+    }
+
+    func saveAudioPresets(deviceId: String, presets: [AudioOutputPreset]) {
+        lock.lock(); defer { lock.unlock() }
+        if let data = try? JSONEncoder().encode(presets) {
+            defaults.set(data, forKey: "\(Self.keyAudioPresetsPrefix)\(deviceId)")
+        }
     }
 
     func getSearchInputMode() -> SearchInputMode {
@@ -188,6 +217,49 @@ final class PairingStore: LocalCertPinStore, @unchecked Sendable {
     func setWolGuideDismissed(_ dismissed: Bool) {
         lock.lock(); defer { lock.unlock() }
         defaults.set(dismissed, forKey: Self.keyWolGuideDismissed)
+    }
+
+    func getKeepScreenAwake() -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return defaults.bool(forKey: Self.keyKeepScreenAwake)
+    }
+
+    func saveKeepScreenAwake(_ enabled: Bool) {
+        lock.lock(); defer { lock.unlock() }
+        defaults.set(enabled, forKey: Self.keyKeepScreenAwake)
+    }
+
+    func getSubscriptionTier() -> String? {
+        lock.lock(); defer { lock.unlock() }
+        guard let val = defaults.string(forKey: Self.keySubscriptionTier), !val.isEmpty else {
+            return nil
+        }
+        return val
+    }
+
+    func saveSubscriptionTier(_ tier: String) {
+        lock.lock(); defer { lock.unlock() }
+        defaults.set(tier, forKey: Self.keySubscriptionTier)
+    }
+
+    func getTrialEndEpochMs() -> Int64 {
+        lock.lock(); defer { lock.unlock() }
+        return Int64(defaults.double(forKey: Self.keyTrialEndEpochMs))
+    }
+
+    func saveTrialEndEpochMs(_ endMs: Int64) {
+        lock.lock(); defer { lock.unlock() }
+        defaults.set(Double(endMs), forKey: Self.keyTrialEndEpochMs)
+    }
+
+    func isPaywallOnboardingShown() -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return defaults.bool(forKey: Self.keyPaywallOnboardingShown)
+    }
+
+    func setPaywallOnboardingShown(_ shown: Bool) {
+        lock.lock(); defer { lock.unlock() }
+        defaults.set(shown, forKey: Self.keyPaywallOnboardingShown)
     }
 
     func getSleepTimer() -> PersistedSleepTimer? {
@@ -293,6 +365,20 @@ final class PairingStore: LocalCertPinStore, @unchecked Sendable {
         if let data = try? JSONEncoder().encode(current) {
             defaults.set(data, forKey: Self.keyDevices)
         }
+    }
+
+    @discardableResult
+    func renameDevice(deviceId: String, newName: String) -> TvDevice? {
+        let clean = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty else { return nil }
+        lock.lock(); defer { lock.unlock() }
+        var current = defaults.data(forKey: Self.keyDevices).map { Self.decodeSavedDevicesLossy(from: $0) } ?? []
+        guard let index = current.firstIndex(where: { $0.id == deviceId }) else { return nil }
+        current[index].name = clean
+        if let data = try? JSONEncoder().encode(current) {
+            defaults.set(data, forKey: Self.keyDevices)
+        }
+        return current[index]
     }
 
     func removeDevice(_ deviceId: String) {

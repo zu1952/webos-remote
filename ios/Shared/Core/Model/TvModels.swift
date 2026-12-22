@@ -115,6 +115,186 @@ enum SearchInputMode: String, Codable, Equatable {
     case keyboard = "KEYBOARD"
 }
 
+enum AudioPresetIcon: String, Codable, CaseIterable, Equatable {
+    case tv = "TV"
+    case headphones = "HEADPHONES"
+    case soundbar = "SOUNDBAR"
+    case homeTheater = "HOME_THEATER"
+    case speaker = "SPEAKER"
+    case custom = "CUSTOM"
+}
+
+struct AudioOutputPreset: Identifiable, Codable, Equatable {
+    let id: String
+    var name: String
+    var icon: AudioPresetIcon
+    var outputId: String
+}
+
+enum AudioPresetTemplate: String, CaseIterable, Identifiable {
+    case soundbar
+    case homeTheater
+    case speaker
+    case custom
+
+    var id: String { rawValue }
+
+    var icon: AudioPresetIcon {
+        switch self {
+        case .soundbar: return .soundbar
+        case .homeTheater: return .homeTheater
+        case .speaker: return .speaker
+        case .custom: return .custom
+        }
+    }
+
+    var defaultOutputId: String {
+        switch self {
+        case .soundbar: return "external_arc"
+        case .homeTheater: return "external_optical"
+        case .speaker: return "headphone"
+        case .custom: return "lineout"
+        }
+    }
+
+    var defaultName: String {
+        switch self {
+        case .soundbar:
+            return AppLocaleManager.tr(
+                ru: "Саундбар",
+                en: "Soundbar",
+                fr: "Barre de son",
+                es: "Barra de sonido",
+                de: "Soundbar",
+                ar: "ساوند بار",
+                zhHant: "聲霸",
+                ko: "사운드바",
+                ja: "サウンドバー"
+            )
+        case .homeTheater:
+            return AppLocaleManager.tr(
+                ru: "Домашний кинотеатр",
+                en: "Home Theater",
+                fr: "Home cinéma",
+                es: "Cine en casa",
+                de: "Heimkino",
+                ar: "مسرح منزلي",
+                zhHant: "家庭劇院",
+                ko: "홈시어터",
+                ja: "ホームシアター"
+            )
+        case .speaker:
+            return AppLocaleManager.tr(
+                ru: "Колонки",
+                en: "Speakers",
+                fr: "Enceintes",
+                es: "Altavoces",
+                de: "Lautsprecher",
+                ar: "مكبرات الصوت",
+                zhHant: "揚聲器",
+                ko: "스피커",
+                ja: "スピーカー"
+            )
+        case .custom:
+            return AppLocaleManager.tr(
+                ru: "Пользовательское",
+                en: "Custom",
+                fr: "Personnalisé",
+                es: "Personalizado",
+                de: "Benutzerdefiniert",
+                ar: "مخصص",
+                zhHant: "自訂",
+                ko: "사용자 지정",
+                ja: "カスタム"
+            )
+        }
+    }
+}
+
+enum AudioPresetLogic {
+    static let minPresets = 2
+    static let defaultTvId = "default_tv"
+    static let defaultHeadphonesId = "default_headphones"
+
+    static var defaultTvName: String {
+        AppLocaleManager.tr(
+            ru: "ТВ", en: "TV", fr: "TV", es: "TV", de: "TV",
+            ar: "تلفاز", zhHant: "電視", ko: "TV", ja: "テレビ"
+        )
+    }
+
+    static var defaultHeadphonesName: String {
+        AppLocaleManager.tr(
+            ru: "Наушники", en: "Headphones", fr: "Casque", es: "Auriculares",
+            de: "Kopfhörer", ar: "سماعات", zhHant: "耳機", ko: "헤드폰", ja: "ヘッドホン"
+        )
+    }
+
+    static func defaultPresets(
+        tvOutputId: String = "tv_speaker",
+        headphonesOutputId: String = "headphone"
+    ) -> [AudioOutputPreset] {
+        [
+            AudioOutputPreset(id: defaultTvId, name: defaultTvName, icon: .tv, outputId: tvOutputId),
+            AudioOutputPreset(id: defaultHeadphonesId, name: defaultHeadphonesName, icon: .headphones, outputId: headphonesOutputId)
+        ]
+    }
+
+    static func matchingPresetIndex(
+        presets: [AudioOutputPreset],
+        currentSoundOutput: String?
+    ) -> Int? {
+        guard !presets.isEmpty else { return nil }
+        if let exact = presets.firstIndex(where: { $0.outputId == currentSoundOutput }) {
+            return exact
+        }
+        if currentSoundOutput == "bt_soundbar" {
+            return presets.firstIndex(where: { $0.outputId == "headphone" })
+        }
+        return nil
+    }
+
+    static func fallbackOutputFor(
+        presets: [AudioOutputPreset],
+        targetPreset: AudioOutputPreset
+    ) -> String? {
+        guard targetPreset.outputId == "headphone" else { return nil }
+        let hasExplicitBluetooth = presets.contains { $0.outputId == "bt_soundbar" }
+        return hasExplicitBluetooth ? nil : "bt_soundbar"
+    }
+
+    static func shouldShowBluetoothBadge(
+        preset: AudioOutputPreset,
+        currentSoundOutput: String?,
+        isActivePreset: Bool
+    ) -> Bool {
+        guard preset.icon == .headphones else { return false }
+        return preset.outputId == "bt_soundbar" || (isActivePreset && currentSoundOutput == "bt_soundbar")
+    }
+
+    static func cycleNextPreset(
+        presets: [AudioOutputPreset],
+        currentSoundOutput: String?
+    ) -> AudioOutputPreset? {
+        guard !presets.isEmpty else { return nil }
+        if let idx = matchingPresetIndex(presets: presets, currentSoundOutput: currentSoundOutput) {
+            return presets[(idx + 1) % presets.count]
+        }
+        return presets[0]
+    }
+
+    static func activeAndNextPreset(
+        presets: [AudioOutputPreset],
+        currentSoundOutput: String?
+    ) -> (activeIndex: Int, active: AudioOutputPreset, next: AudioOutputPreset)? {
+        guard !presets.isEmpty else { return nil }
+        let idx = matchingPresetIndex(presets: presets, currentSoundOutput: currentSoundOutput)
+        let activeIdx = idx ?? 0
+        let nextIdx = (activeIdx + 1) % presets.count
+        return (activeIdx, presets[activeIdx], presets[nextIdx])
+    }
+}
+
 struct AudioOutputOption: Identifiable, Equatable {
     let id: String
     let label: String

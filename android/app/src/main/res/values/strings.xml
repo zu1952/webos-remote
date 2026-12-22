@@ -28,11 +28,15 @@
     <string name="language_button_cd">Language</string>
     <string name="language_system">System default</string>
     <string name="language_system_subtitle">Currently: %1$s</string>
-    <string name="language_russian">Русский</string>
-    <string name="language_kazakh">Қазақша</string>
-    <string name="language_kyrgyz">Кыргызча</string>
-    <string name="language_uzbek">Özbekça</string>
     <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_french">Français</string>
+    <string name="language_spanish">Español</string>
+    <string name="language_german">Deutsch</string>
+    <string name="language_arabic">العربية (الإمارات)</string>
+    <string name="language_chinese_traditional">繁體中文</string>
+    <string name="language_korean">한국어</string>
+    <string name="language_japanese">日本語</string>
 
     <string name="cd_add_by_ip">Add by IP</string>
     <string name="cd_search_tv">Scan TVs</string>

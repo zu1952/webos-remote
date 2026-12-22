@@ -295,94 +295,135 @@ final class ScreenTestServer {
     static func buildHtmlPage(pattern: ScreenTestPattern) -> String {
         let initialKey = pattern.key
         let lang = AppLocaleManager.effectiveTag()
+        let dirAttr = lang.hasPrefix("ar") ? " dir=\"rtl\"" : ""
         let pageTitle = escapeHtml(
             AppLocaleManager.tr(
                 ru: "Тест экрана и калибровка Smart TV",
                 en: "Smart TV Screen Test & Calibration",
-                kk: "Smart TV экранын тексеру және калибрлеу",
-                ky: "Smart TV экранын текшерүү жана калибрлөө",
-                uz: "Smart TV ekranini tekşiriş va kalibrlaş"
+                fr: "Test d'écran et calibrage Smart TV",
+                es: "Prueba de pantalla y calibración Smart TV",
+                de: "Smart-TV-Bildschirmtest & Kalibrierung",
+                ar: "اختبار الشاشة ومعايرة Smart TV",
+                zhHant: "智慧電視螢幕測試與校準",
+                ko: "스마트 TV 화면 테스트 및 보정",
+                ja: "スマートTV画面テストとキャリブレーション"
             )
         )
         let labelRed = escapeJsString(
             AppLocaleManager.tr(
                 ru: "Тест битых пикселей: КРАСНЫЙ",
                 en: "Dead Pixel Test: RED",
-                kk: "Өлі пиксельдер: ҚЫЗЫЛ",
-                ky: "Өлгөн пикселдер: КЫЗЫЛ",
-                uz: "Ölik piksellar testi: QIZIL"
+                fr: "Test de pixels morts : ROUGE",
+                es: "Prueba de píxeles muertos: ROJO",
+                de: "Pixelfehlertest: ROT",
+                ar: "اختبار البكسلات الميتة: أحمر",
+                zhHant: "亮暗點測試：紅色",
+                ko: "불량 화소 테스트: 빨강",
+                ja: "ドット抜けテスト：赤"
             )
         )
         let labelGreen = escapeJsString(
             AppLocaleManager.tr(
                 ru: "Тест битых пикселей: ЗЕЛЁНЫЙ",
                 en: "Dead Pixel Test: GREEN",
-                kk: "Өлі пиксельдер: ЖАСЫЛ",
-                ky: "Өлгөн пикселдер: ЖАШЫЛ",
-                uz: "Ölik piksellar testi: YAŞIL"
+                fr: "Test de pixels morts : VERT",
+                es: "Prueba de píxeles muertos: VERDE",
+                de: "Pixelfehlertest: GRÜN",
+                ar: "اختبار البكسلات الميتة: أخضر",
+                zhHant: "亮暗點測試：綠色",
+                ko: "불량 화소 테스트: 초록",
+                ja: "ドット抜けテスト：緑"
             )
         )
         let labelBlue = escapeJsString(
             AppLocaleManager.tr(
                 ru: "Тест битых пикселей: СИНИЙ",
                 en: "Dead Pixel Test: BLUE",
-                kk: "Өлі пиксельдер: КӨК",
-                ky: "Өлгөн пикселдер: КӨК",
-                uz: "Ölik piksellar testi: KÖK"
+                fr: "Test de pixels morts : BLEU",
+                es: "Prueba de píxeles muertos: AZUL",
+                de: "Pixelfehlertest: BLAU",
+                ar: "اختبار البكسلات الميتة: أزرق",
+                zhHant: "亮暗點測試：藍色",
+                ko: "불량 화소 테스트: 파랑",
+                ja: "ドット抜けテスト：青"
             )
         )
         let labelWhite = escapeJsString(
             AppLocaleManager.tr(
                 ru: "Тест битых пикселей: БЕЛЫЙ",
                 en: "Dead Pixel Test: WHITE",
-                kk: "Өлі пиксельдер: АҚ",
-                ky: "Өлгөн пикселдер: АК",
-                uz: "Ölik piksellar testi: OQ"
+                fr: "Test de pixels morts : BLANC",
+                es: "Prueba de píxeles muertos: BLANCO",
+                de: "Pixelfehlertest: WEISS",
+                ar: "اختبار البكسلات الميتة: أبيض",
+                zhHant: "亮暗點測試：白色",
+                ko: "불량 화소 테스트: 흰색",
+                ja: "ドット抜けテスト：白"
             )
         )
         let labelBlack = escapeJsString(
             AppLocaleManager.tr(
                 ru: "Тест засветов: ЧЁРНЫЙ",
                 en: "Backlight Bleed Test: BLACK",
-                kk: "Жарық түсуін тексеру: ҚАРА",
-                ky: "Жарык өтүшүн текшерүү: КАРА",
-                uz: "Yoruğlik sizişi testi: QORA"
+                fr: "Test de fuites de lumière : NOIR",
+                es: "Prueba de fugas de luz: NEGRO",
+                de: "Backlight-Bleed-Test: SCHWARZ",
+                ar: "اختبار تسرب الإضاءة: أسود",
+                zhHant: "漏光測試：黑色",
+                ko: "빛샘 테스트: 검정",
+                ja: "光漏れテスト：黒"
             )
         )
         let labelGray = escapeJsString(
             AppLocaleManager.tr(
                 ru: "Равномерность / DSE: 5% • 15% • 50% СЕРЫЙ",
                 en: "Uniformity / DSE Test: 5% • 15% • 50% GRAY",
-                kk: "Біркелкілік / DSE: 5% • 15% • 50% СҰР",
-                ky: "Бирдейлик / DSE: 5% • 15% • 50% БОЗ",
-                uz: "Bir xillik / DSE testi: 5% • 15% • 50% KULRANG"
+                fr: "Test d'uniformité / DSE : 5% • 15% • 50% GRIS",
+                es: "Prueba de uniformidad / DSE: 5% • 15% • 50% GRIS",
+                de: "Gleichmäßigkeit / DSE: 5% • 15% • 50% GRAU",
+                ar: "اختبار التجانس / DSE: 5% • 15% • 50% رمادي",
+                zhHant: "均勻度 / DSE 測試：5% • 15% • 50% 灰",
+                ko: "균일도 / DSE 테스트: 5% • 15% • 50% 회색",
+                ja: "均一性 / DSE テスト：5% • 15% • 50% グレー"
             )
         )
         let labelCalibration = escapeJsString(
             AppLocaleManager.tr(
                 ru: "Калибровка контраста и геометрии",
                 en: "Contrast & Geometry Calibration",
-                kk: "Контраст және геометрияны калибрлеу",
-                ky: "Контраст жана геометрияны калибрлөө",
-                uz: "Kontrast va geometriya kalibrlaş"
+                fr: "Calibrage du contraste et de la géométrie",
+                es: "Calibración de contraste y geometría",
+                de: "Kontrast- & Geometriekalibrierung",
+                ar: "معايرة التباين والأبعاد",
+                zhHant: "對比度與幾何校準",
+                ko: "명암비 및 기하학 보정",
+                ja: "コントラストと幾何学キャリブレーション"
             )
         )
         let hudExitHint = escapeJsString(
             AppLocaleManager.tr(
                 ru: "  |  ← Выход",
                 en: "  |  ← Exit",
-                kk: "  |  ← Шығу",
-                ky: "  |  ← Чыгуу",
-                uz: "  |  ← Çiqiş"
+                fr: "  |  ← Quitter",
+                es: "  |  ← Salir",
+                de: "  |  ← Beenden",
+                ar: "  |  ← خروج",
+                zhHant: "  |  ← 離開",
+                ko: "  |  ← 나가기",
+                ja: "  |  ← 終了"
             )
         )
         let hudNextHint = escapeJsString(
             AppLocaleManager.tr(
                 ru: "  |  OK → Далее",
                 en: "  |  OK → Next",
-                kk: "  |  OK → Келесі",
-                ky: "  |  OK → Кийинки",
-                uz: "  |  OK → Keyingi"
+                fr: "  |  OK → Suivant",
+                es: "  |  OK → Siguiente",
+                de: "  |  OK → Weiter",
+                ar: "  |  OK ← التالي",
+                zhHant: "  |  OK → 下一個",
+                ko: "  |  OK → 다음",
+                ja: "  |  OK → 次へ"
             )
         )
         let aspectLabel = escapeJsString(
@@ -390,15 +431,19 @@ final class ScreenTestServer {
                 AppLocaleManager.tr(
                     ru: "1:1 Пропорции",
                     en: "1:1 Aspect",
-                    kk: "1:1 Пропорция",
-                    ky: "1:1 Пропорция",
-                    uz: "1:1 Nisbat"
+                    fr: "Format 1:1",
+                    es: "Aspecto 1:1",
+                    de: "1:1 Format",
+                    ar: "نسبة 1:1",
+                    zhHant: "1:1 比例",
+                    ko: "1:1 비율",
+                    ja: "1:1 比率"
                 )
             )
         )
         return """
 <!DOCTYPE html>
-<html lang="\(lang)">
+<html lang="\(lang)"\(dirAttr)>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />

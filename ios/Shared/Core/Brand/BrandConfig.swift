@@ -33,9 +33,13 @@ enum BrandConfig {
         return AppLocaleManager.tr(
             ru: "Алматы",
             en: "Almaty",
-            kk: "Алматы",
-            ky: "Алматы",
-            uz: "Almati"
+            fr: "Almaty",
+            es: "Almaty",
+            de: "Almaty",
+            ar: "ألماتي",
+            zhHant: "阿拉木圖",
+            ko: "알마티",
+            ja: "アルマトイ"
         )
     }
 
@@ -60,9 +64,13 @@ enum BrandConfig {
             AppLocaleManager.tr(
                 ru: "Здравствуйте! Нужна поддержка по ТВ \(brand).",
                 en: "Hello! I need support for my \(brand) TV.",
-                kk: "Сәлеметсіз бе! \(brand) теледидары бойынша қолдау қажет.",
-                ky: "Саламатсызбы! \(brand) сыналгысы боюнча колдоо керек.",
-                uz: "Assalomu alaykum! \(brand) televizori böyiça yordam kerak."
+                fr: "Bonjour ! J'ai besoin d'assistance pour mon téléviseur \(brand).",
+                es: "¡Hola! Necesito soporte para mi televisor \(brand).",
+                de: "Hallo! Ich brauche Unterstützung für meinen \(brand)-Fernseher.",
+                ar: "مرحباً! أحتاج إلى دعم لتلفاز \(brand) الخاص بي.",
+                zhHant: "您好！我需要 \(brand) 電視的支援。",
+                ko: "안녕하세요! \(brand) TV 지원이 필요합니다.",
+                ja: "こんにちは！\(brand) テレビのサポートが必要です。"
             )
         ]
         if let cleanCity = city?.trimmingCharacters(in: .whitespacesAndNewlines), !cleanCity.isEmpty {
@@ -70,9 +78,13 @@ enum BrandConfig {
                 AppLocaleManager.tr(
                     ru: "Город: \(cleanCity)",
                     en: "City: \(cleanCity)",
-                    kk: "Қала: \(cleanCity)",
-                    ky: "Шаар: \(cleanCity)",
-                    uz: "Şahar: \(cleanCity)"
+                    fr: "Ville : \(cleanCity)",
+                    es: "Ciudad: \(cleanCity)",
+                    de: "Stadt: \(cleanCity)",
+                    ar: "المدينة: \(cleanCity)",
+                    zhHant: "城市：\(cleanCity)",
+                    ko: "도시: \(cleanCity)",
+                    ja: "都市：\(cleanCity)"
                 )
             )
         }
@@ -81,9 +93,13 @@ enum BrandConfig {
                 AppLocaleManager.tr(
                     ru: "Модель: \(model)",
                     en: "Model: \(model)",
-                    kk: "Модель: \(model)",
-                    ky: "Модели: \(model)",
-                    uz: "Model: \(model)"
+                    fr: "Modèle : \(model)",
+                    es: "Modelo: \(model)",
+                    de: "Modell: \(model)",
+                    ar: "الطراز: \(model)",
+                    zhHant: "型號：\(model)",
+                    ko: "모델: \(model)",
+                    ja: "モデル：\(model)"
                 )
             )
         }
@@ -92,9 +108,13 @@ enum BrandConfig {
                 AppLocaleManager.tr(
                     ru: "Серийный номер (S/N): \(serial)",
                     en: "Serial Number (S/N): \(serial)",
-                    kk: "Сериялық нөмір (S/N): \(serial)",
-                    ky: "Сериялык номери (S/N): \(serial)",
-                    uz: "Seriya raqami (S/N): \(serial)"
+                    fr: "Numéro de série (S/N) : \(serial)",
+                    es: "Número de serie (S/N): \(serial)",
+                    de: "Seriennummer (S/N): \(serial)",
+                    ar: "الرقم التسلسلي (S/N): \(serial)",
+                    zhHant: "序號 (S/N)：\(serial)",
+                    ko: "일련번호 (S/N): \(serial)",
+                    ja: "シリアル番号 (S/N)：\(serial)"
                 )
             )
         }
@@ -106,9 +126,13 @@ enum BrandConfig {
                 AppLocaleManager.tr(
                     ru: "Версия ПО: \(sw)",
                     en: "TV Software: \(sw)",
-                    kk: "БҚ нұсқасы: \(sw)",
-                    ky: "ПТ версиясы: \(sw)",
-                    uz: "Dastur versiyasi: \(sw)"
+                    fr: "Logiciel TV : \(sw)",
+                    es: "Software del TV: \(sw)",
+                    de: "TV-Software: \(sw)",
+                    ar: "برنامج التلفاز: \(sw)",
+                    zhHant: "電視軟體：\(sw)",
+                    ko: "TV 소프트웨어: \(sw)",
+                    ja: "TVソフトウェア：\(sw)"
                 )
             )
         }
@@ -117,9 +141,13 @@ enum BrandConfig {
                 AppLocaleManager.tr(
                     ru: "Сеть: \(diag)",
                     en: "Network: \(diag)",
-                    kk: "Желі: \(diag)",
-                    ky: "Тармак: \(diag)",
-                    uz: "Tarmoq: \(diag)"
+                    fr: "Réseau : \(diag)",
+                    es: "Red: \(diag)",
+                    de: "Netzwerk: \(diag)",
+                    ar: "الشبكة: \(diag)",
+                    zhHant: "網路：\(diag)",
+                    ko: "네트워크: \(diag)",
+                    ja: "ネットワーク：\(diag)"
                 )
             )
         }
@@ -128,9 +156,13 @@ enum BrandConfig {
                 AppLocaleManager.tr(
                     ru: "Сейчас на ТВ: \(activity)",
                     en: "On TV now: \(activity)",
-                    kk: "Қазір ТД-да: \(activity)",
-                    ky: "Азыр ТВда: \(activity)",
-                    uz: "Hozir TVda: \(activity)"
+                    fr: "Sur la TV actuellement : \(activity)",
+                    es: "Ahora en el TV: \(activity)",
+                    de: "Aktuell auf dem TV: \(activity)",
+                    ar: "على التلفاز الآن: \(activity)",
+                    zhHant: "電視目前內容：\(activity)",
+                    ko: "현재 TV 화면: \(activity)",
+                    ja: "現在のテレビ画面：\(activity)"
                 )
             )
         }
@@ -139,9 +171,13 @@ enum BrandConfig {
                 AppLocaleManager.tr(
                     ru: "Приложение: \(appSummary)",
                     en: "App: \(appSummary)",
-                    kk: "Қосымша: \(appSummary)",
-                    ky: "Тиркеме: \(appSummary)",
-                    uz: "Ilova: \(appSummary)"
+                    fr: "Application : \(appSummary)",
+                    es: "Aplicación: \(appSummary)",
+                    de: "App: \(appSummary)",
+                    ar: "التطبيق: \(appSummary)",
+                    zhHant: "應用程式：\(appSummary)",
+                    ko: "앱: \(appSummary)",
+                    ja: "アプリ：\(appSummary)"
                 )
             )
         }
@@ -150,18 +186,26 @@ enum BrandConfig {
                 AppLocaleManager.tr(
                     ru: "Тема: \(category)",
                     en: "Topic: \(category)",
-                    kk: "Тақырып: \(category)",
-                    ky: "Темасы: \(category)",
-                    uz: "Mavzu: \(category)"
+                    fr: "Sujet : \(category)",
+                    es: "Tema: \(category)",
+                    de: "Thema: \(category)",
+                    ar: "الموضوع: \(category)",
+                    zhHant: "主題：\(category)",
+                    ko: "주제: \(category)",
+                    ja: "トピック：\(category)"
                 )
             )
         }
         let problemLabel = AppLocaleManager.tr(
             ru: "Описание проблемы:",
             en: "Problem description:",
-            kk: "Мәселе сипаттамасы:",
-            ky: "Көйгөйдүн сүрөттөмөсү:",
-            uz: "Muammo tavsifi:"
+            fr: "Description du problème :",
+            es: "Descripción del problema:",
+            de: "Problembeschreibung:",
+            ar: "وصف المشكلة:",
+            zhHant: "問題描述：",
+            ko: "문제 설명:",
+            ja: "問題の説明："
         )
         lines.append("")
         let cleanProblem = problemDescription?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
