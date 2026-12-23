@@ -132,6 +132,12 @@ final class StoreKitManager: ObservableObject {
     }
 
     func purchase(plan: BillingPlan) async -> Bool {
+        if productsById[plan.productId] == nil {
+            entitlement.isBusy = true
+            entitlement.errorMessage = nil
+            await loadProducts()
+            entitlement.isBusy = false
+        }
         if let product = productsById[plan.productId] {
             entitlement.isBusy = true
             entitlement.errorMessage = nil

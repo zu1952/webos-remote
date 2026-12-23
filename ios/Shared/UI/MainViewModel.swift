@@ -1973,6 +1973,11 @@ final class MainViewModel: ObservableObject {
         storeKitManager.clearError()
         paywallShowAllPlans = showAllPlans
         paywallVisible = true
+        if !storeKitManager.entitlement.isStoreReady {
+            Task { [weak self] in
+                await self?.storeKitManager.loadProducts()
+            }
+        }
     }
 
     func dismissPaywall() {
