@@ -488,14 +488,20 @@ enum WebOsProtocol {
 
     static func parseWakeOnWifiEnabled(_ payload: [String: Any]) -> Bool? {
         if let ret = payload["returnValue"] as? Bool, !ret { return nil }
-        if let wifi = payload["wifi"] as? [String: Any],
-           let val = wifi["isWakeOnWifiEnabled"] as? Bool {
-            return val
-        }
         if let wired = payload["wired"] as? [String: Any],
            let state = wired["state"] as? String,
            state.caseInsensitiveCompare("connected") == .orderedSame,
            let val = wired["isWakeOnLanEnabled"] as? Bool {
+            return val
+        }
+        if let wifi = payload["wifi"] as? [String: Any],
+           let state = wifi["state"] as? String,
+           state.caseInsensitiveCompare("connected") == .orderedSame,
+           let val = wifi["isWakeOnWifiEnabled"] as? Bool {
+            return val
+        }
+        if let wifi = payload["wifi"] as? [String: Any],
+           let val = wifi["isWakeOnWifiEnabled"] as? Bool {
             return val
         }
         return nil

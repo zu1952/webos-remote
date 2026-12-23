@@ -162,35 +162,22 @@ struct ControlHostScreen: View {
                 }
 
                 if isConnected && !vm.wolGuideDismissed && effectiveTv.wakeOnWifiEnabled != true {
-                    let isExplicitlyDisabled = (effectiveTv.wakeOnWifiEnabled == false)
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 6) {
                             Image(systemName: "power.circle.fill")
-                                .foregroundColor(isExplicitlyDisabled ? RemoteTheme.warning : RemoteTheme.primary)
+                                .foregroundColor(RemoteTheme.primary)
                             Text(
-                                isExplicitlyDisabled
-                                    ? AppLocaleManager.tr(
-                                        ru: "На ТВ выключен Wake-on-LAN",
-                                        en: "Wake-on-LAN is off on your TV",
-                                        fr: "Wake-on-LAN est désactivé sur la TV",
-                                        es: "Wake-on-LAN está desactivado en tu TV",
-                                        de: "Wake-on-LAN ist auf dem TV deaktiviert",
-                                        ar: "ميزة Wake-on-LAN متوقفة على التلفاز",
-                                        zhHant: "電視上的 Wake-on-LAN 已關閉",
-                                        ko: "TV에서 Wake-on-LAN이 꺼져 있습니다",
-                                        ja: "テレビの Wake-on-LAN がオフになっています"
-                                    )
-                                    : AppLocaleManager.tr(
-                                        ru: "Включение ТВ по Wi-Fi (Wake-on-LAN)",
-                                        en: "Turn on TV via Wi-Fi (Wake-on-LAN)",
-                                        fr: "Allumer la TV via Wi-Fi (Wake-on-LAN)",
-                                        es: "Encender TV por Wi-Fi (Wake-on-LAN)",
-                                        de: "TV über WLAN einschalten (Wake-on-LAN)",
-                                        ar: "تشغيل التلفاز عبر Wi-Fi (Wake-on-LAN)",
-                                        zhHant: "透過 Wi-Fi 開啟電視 (Wake-on-LAN)",
-                                        ko: "Wi-Fi로 TV 켜기 (Wake-on-LAN)",
-                                        ja: "Wi-Fi でテレビを起動 (Wake-on-LAN)"
-                                    )
+                                AppLocaleManager.tr(
+                                    ru: "Включение ТВ с телефона (Wake-on-LAN)",
+                                    en: "Turn on TV from your phone (Wake-on-LAN)",
+                                    fr: "Allumer la TV depuis le téléphone (Wake-on-LAN)",
+                                    es: "Encender el TV desde el teléfono (Wake-on-LAN)",
+                                    de: "TV vom Smartphone einschalten (Wake-on-LAN)",
+                                    ar: "تشغيل التلفاز من هاتفك (Wake-on-LAN)",
+                                    zhHant: "從手機開啟電視 (Wake-on-LAN)",
+                                    ko: "휴대폰으로 TV 켜기 (Wake-on-LAN)",
+                                    ja: "スマホからテレビを起動 (Wake-on-LAN)"
+                                )
                             )
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(RemoteTheme.onSurface)

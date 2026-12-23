@@ -430,14 +430,9 @@ fun ControlHostScreen(
             }
 
             if (isConnected && !state.wolGuideDismissed && effectiveTv.wakeOnWifiEnabled != true) {
-                val isExplicitlyDisabled = effectiveTv.wakeOnWifiEnabled == false
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = if (isExplicitlyDisabled) {
-                        Color(0xFFF59E0B).copy(alpha = 0.15f)
-                    } else {
-                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
-                    },
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 4.dp)
@@ -453,20 +448,20 @@ fun ControlHostScreen(
                             Icon(
                                 imageVector = Icons.Default.PowerSettingsNew,
                                 contentDescription = null,
-                                tint = if (isExplicitlyDisabled) Color(0xFFF59E0B) else MaterialTheme.colorScheme.primary,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
                                 text = AppLocaleManager.tr(
-                                    ru = "Чтобы включать ТВ с телефона",
-                                    en = "To turn on the TV from your phone",
-                                    fr = "Pour allumer la TV depuis le téléphone",
-                                    es = "Para encender el TV desde el teléfono",
-                                    de = "TV vom Smartphone einschalten",
-                                    ar = "لتشغيل التلفاز من هاتفك",
-                                    zhHant = "若要從手機開啟電視",
-                                    ko = "휴대폰으로 TV를 켜려면",
-                                    ja = "スマホからテレビを起動するには"
+                                    ru = "Включение ТВ с телефона (Wake-on-LAN)",
+                                    en = "Turn on TV from your phone (Wake-on-LAN)",
+                                    fr = "Allumer la TV depuis le téléphone (Wake-on-LAN)",
+                                    es = "Encender el TV desde el teléfono (Wake-on-LAN)",
+                                    de = "TV vom Smartphone einschalten (Wake-on-LAN)",
+                                    ar = "تشغيل التلفاز من هاتفك (Wake-on-LAN)",
+                                    zhHant = "從手機開啟電視 (Wake-on-LAN)",
+                                    ko = "휴대폰으로 TV 켜기 (Wake-on-LAN)",
+                                    ja = "スマホからテレビを起動 (Wake-on-LAN)"
                                 ),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold

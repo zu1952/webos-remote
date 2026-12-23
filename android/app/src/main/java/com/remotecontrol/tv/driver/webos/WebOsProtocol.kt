@@ -462,10 +462,6 @@ object WebOsProtocol {
 
     fun parseWakeOnWifiEnabled(payload: JSONObject): Boolean? {
         if (payload.has("returnValue") && !payload.optBoolean("returnValue", true)) return null
-        val wifi = payload.optJSONObject("wifi")
-        if (wifi != null && wifi.has("isWakeOnWifiEnabled") && !wifi.isNull("isWakeOnWifiEnabled")) {
-            return wifi.optBoolean("isWakeOnWifiEnabled")
-        }
         val wired = payload.optJSONObject("wired")
         if (wired != null &&
             wired.optString("state").equals("connected", ignoreCase = true) &&
@@ -473,6 +469,17 @@ object WebOsProtocol {
             !wired.isNull("isWakeOnLanEnabled")
         ) {
             return wired.optBoolean("isWakeOnLanEnabled")
+        }
+        val wifi = payload.optJSONObject("wifi")
+        if (wifi != null &&
+            wifi.optString("state").equals("connected", ignoreCase = true) &&
+            wifi.has("isWakeOnWifiEnabled") &&
+            !wifi.isNull("isWakeOnWifiEnabled")
+        ) {
+            return wifi.optBoolean("isWakeOnWifiEnabled")
+        }
+        if (wifi != null && wifi.has("isWakeOnWifiEnabled") && !wifi.isNull("isWakeOnWifiEnabled")) {
+            return wifi.optBoolean("isWakeOnWifiEnabled")
         }
         return null
     }
