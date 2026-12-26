@@ -41,7 +41,7 @@
     <string name="cd_add_by_ip">Agregar por IP</string>
     <string name="cd_search_tv">Buscar televisores</string>
     <string name="discovery_hint_title">Conectar al Smart TV</string>
-    <string name="discovery_hint_body">1. Enciende tu TV y asegúrate de que el TV y el teléfono estén en la misma red Wi-Fi (VPN desactivada).\n2. Toca \"Buscar TV\" y selecciona tu televisor.\n3. Acepta la solicitud de vinculación en la pantalla del TV.\n\nPara encender el TV apagado desde tu teléfono más tarde: Ajustes → Todos los ajustes → General → Dispositivos externos → Encender TV con móvil → Activar mediante Wi-Fi.</string>
+    <string name="discovery_hint_body">1. Enciende tu TV y asegúrate de que el TV y el teléfono estén en la misma red Wi-Fi (VPN desactivada).\n2. Toca \"Buscar TV\" y selecciona tu televisor.\n3. Acepta la solicitud de vinculación en la pantalla del TV.</string>
     <string name="discovery_searching">Buscando...</string>
     <string name="discovery_find_tv">Buscar TV</string>
     <string name="discovery_enter_ip">Ingresar IP</string>

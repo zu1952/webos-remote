@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SettingsInputComponent
@@ -117,6 +118,7 @@ fun ControlHostScreen(
     onOpenSmartHub: () -> Unit,
     onReconnect: () -> Unit,
     onDisconnect: () -> Unit,
+    onOpenDevicePicker: () -> Unit = onDisconnect,
     onSendKey: (RemoteKey) -> Unit,
     onTogglePlayPause: () -> Unit,
     onAppContextOk: () -> Unit,
@@ -207,21 +209,10 @@ fun ControlHostScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    val canReconnectHeader = !isConnected &&
-                        effectiveTv.status != ConnectionStatus.CONNECTING &&
-                        !state.isReconnecting &&
-                        effectiveDevice != null
-                    val headerModifier = when {
-                        canReconnectHeader -> Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable(onClick = onReconnect)
-                            .padding(vertical = 2.dp, horizontal = 2.dp)
-                        hasActiveApp && effectiveMode != ControlMode.APP_CONTEXT -> Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable(onClick = onOpenActiveApp)
-                            .padding(vertical = 2.dp, horizontal = 2.dp)
-                        else -> Modifier
-                    }
+                    val headerModifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(onClick = onOpenDevicePicker)
+                        .padding(vertical = 2.dp, horizontal = 2.dp)
                     Column(modifier = headerModifier) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -237,7 +228,8 @@ fun ControlHostScreen(
                                             effectiveTv.status == ConnectionStatus.CONNECTING ||
                                                 state.isReconnecting ||
                                                 (isConnected && !effectiveTv.isPowerOn) -> Color(0xFFF59E0B)
-                                            else -> MaterialTheme.colorScheme.error
+                                            effectiveTv.status == ConnectionStatus.ERROR -> MaterialTheme.colorScheme.error
+                                            else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                                         }
                                     )
                             )
@@ -247,6 +239,12 @@ fun ControlHostScreen(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f, fill = false)
+                            )
+                            Icon(
+                                imageVector = Icons.Default.KeyboardArrowDown,
+                                contentDescription = stringResource(R.string.cd_devices_list),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
                             )
                         }
                         val hasErrorStatus = effectiveTv.status == ConnectionStatus.ERROR &&
@@ -270,7 +268,7 @@ fun ControlHostScreen(
                                 else -> stringResource(R.string.status_now_app, activeTitle)
                             },
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (hasErrorStatus || (!isConnected && sleepOrPowerHint != null)) {
+                            color = if (hasErrorStatus) {
                                 MaterialTheme.colorScheme.error
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
@@ -324,12 +322,6 @@ fun ControlHostScreen(
                         Icon(
                             Icons.Default.Info,
                             contentDescription = stringResource(R.string.cd_service_info)
-                        )
-                    }
-                    IconButton(onClick = onDisconnect) {
-                        Icon(
-                            Icons.Default.Close,
-                            contentDescription = stringResource(R.string.cd_devices_list)
                         )
                     }
                 }

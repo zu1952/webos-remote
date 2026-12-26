@@ -277,10 +277,70 @@ class PairingStore(context: Context) : LocalCertPinStore {
     }
 
     fun saveDevice(device: TvDevice) {
-        val updated = getSavedDevices()
-            .filterNot { it.ip == device.ip || it.id == device.id }
+        val current = getSavedDevices()
+        val targetMac = normalizeMac(device.macAddress)
+        val existingMatch = current.firstOrNull {
+            it.id == device.id ||
+                it.ip == device.ip ||
+                (targetMac != null &&
+                    it.platform == device.platform &&
+                    normalizeMac(it.macAddress) == targetMac)
+        }
+
+        val merged = if (existingMatch != null && existingMatch.id != device.id) {
+            val useExistingName = device.name.isBlank() || device.name.equals("Smart TV", ignoreCase = true)
+            val resolvedName = if (useExistingName && existingMatch.name.isNotBlank()) {
+                existingMatch.name
+            } else {
+                device.name
+            }
+            val mergedDevice = device.copy(
+                name = resolvedName,
+                brand = device.brand?.takeIf { it.isNotBlank() } ?: existingMatch.brand,
+                modelName = device.modelName.takeIf { it.isNotBlank() } ?: existingMatch.modelName,
+                serialNumber = device.serialNumber?.takeIf { it.isNotBlank() } ?: existingMatch.serialNumber,
+                receiverType = device.receiverType?.takeIf { it.isNotBlank() } ?: existingMatch.receiverType,
+                macAddress = device.macAddress?.takeIf { it.isNotBlank() } ?: existingMatch.macAddress,
+                swVersion = device.swVersion?.takeIf { it.isNotBlank() } ?: existingMatch.swVersion
+            )
+
+            val editor = prefs.edit()
+            val perDevicePrefixes = listOf(
+                KEY_CLIENT_PREFIX,
+                KEY_ROOM_AUDIO_PREFIX,
+                KEY_PERSONAL_AUDIO_PREFIX,
+                KEY_AUDIO_PRESETS_PREFIX,
+                KEY_LAST_MODE_PREFIX,
+                KEY_LAST_APP_PREFIX,
+                KEY_YOUTUBE_SCREEN_ID_PREFIX
+            )
+            for (prefix in perDevicePrefixes) {
+                val oldVal = prefs.getString("$prefix${existingMatch.id}", null)?.takeIf { it.isNotBlank() }
+                val newVal = prefs.getString("$prefix${device.id}", null)?.takeIf { it.isNotBlank() }
+                if (newVal == null && oldVal != null) {
+                    editor.putString("$prefix${device.id}", oldVal)
+                }
+                editor.remove("$prefix${existingMatch.id}")
+            }
+            if (existingMatch.ip != device.ip && existingMatch.ip.isNotBlank()) {
+                editor.remove("$KEY_TLS_PIN_PREFIX${existingMatch.ip}")
+            }
+            editor.apply()
+            mergedDevice
+        } else {
+            device
+        }
+
+        val updated = current
+            .filterNot {
+                it.ip == merged.ip ||
+                    it.id == merged.id ||
+                    (targetMac != null &&
+                        it.platform == merged.platform &&
+                        normalizeMac(it.macAddress) == targetMac)
+            }
             .toMutableList()
-        updated.add(0, device)
+        updated.add(0, merged)
         persistDevices(updated)
     }
 
@@ -354,6 +414,7 @@ class PairingStore(context: Context) : LocalCertPinStore {
         val perDevicePrefixes = listOf(
             KEY_ROOM_AUDIO_PREFIX,
             KEY_PERSONAL_AUDIO_PREFIX,
+            KEY_AUDIO_PRESETS_PREFIX,
             KEY_LAST_MODE_PREFIX,
             KEY_LAST_APP_PREFIX,
             KEY_YOUTUBE_SCREEN_ID_PREFIX
@@ -375,12 +436,16 @@ class PairingStore(context: Context) : LocalCertPinStore {
         editor.remove("$KEY_TLS_PIN_PREFIX${oldDevice.ip}")
         editor.apply()
 
+        val migratedMac = normalizeMac(migrated.macAddress)
         val updated = getSavedDevices()
             .filterNot {
                 it.id == oldDevice.id ||
                     it.ip == oldDevice.ip ||
                     it.id == newId ||
-                    it.ip == cleanIp
+                    it.ip == cleanIp ||
+                    (migratedMac != null &&
+                        it.platform == migrated.platform &&
+                        normalizeMac(it.macAddress) == migratedMac)
             }
             .toMutableList()
         updated.add(0, migrated)
@@ -443,6 +508,9 @@ class PairingStore(context: Context) : LocalCertPinStore {
         const val DEFAULT_TOUCHPAD_SENSITIVITY = 1.4f
         const val MIN_TOUCHPAD_SENSITIVITY = 0.7f
         const val MAX_TOUCHPAD_SENSITIVITY = 2.5f
+
+        fun normalizeMac(mac: String?): String? =
+            mac?.trim()?.takeIf { it.isNotEmpty() }?.uppercase()?.replace('-', ':')
 
         fun findRelocatedMatch(
             target: TvDevice,

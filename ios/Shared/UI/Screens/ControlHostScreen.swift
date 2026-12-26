@@ -67,7 +67,10 @@ struct ControlHostScreen: View {
         if effectiveTv.status == .connecting || vm.isReconnecting || (isConnected && !effectiveTv.isPowerOn) {
             return RemoteTheme.warning
         }
-        return RemoteTheme.error
+        if effectiveTv.status == .error {
+            return RemoteTheme.error
+        }
+        return RemoteTheme.onSurfaceVariant.opacity(0.6)
     }
 
     private var sleepOrPowerHint: String? {
@@ -394,13 +397,7 @@ struct ControlHostScreen: View {
     private var headerBar: some View {
         HStack(alignment: .center, spacing: 10) {
             Button {
-                if !isConnected && effectiveTv.status != .connecting && !vm.isReconnecting {
-                    if let dev = effectiveDevice {
-                        vm.connect(dev)
-                    }
-                } else if hasActiveApp && effectiveMode != .appContext {
-                    vm.openActiveAppControls()
-                }
+                vm.openDevicePicker()
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
@@ -411,17 +408,22 @@ struct ControlHostScreen: View {
                             .font(.headline.weight(.semibold))
                             .foregroundColor(RemoteTheme.onBackground)
                             .lineLimit(1)
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundColor(RemoteTheme.onSurfaceVariant)
                     }
                     Text(subtitleText)
                         .font(.caption)
-                        .foregroundColor((hasErrorStatus || (!isConnected && sleepOrPowerHint != nil)) ? RemoteTheme.error : RemoteTheme.onSurfaceVariant)
+                        .foregroundColor(hasErrorStatus ? RemoteTheme.error : RemoteTheme.onSurfaceVariant)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(Strings.cdDevicesList)
 
             HStack(spacing: 8) {
                 if let remaining = vm.sleepTimerRemainingSec {
@@ -466,18 +468,6 @@ struct ControlHostScreen: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Strings.cdServiceInfo)
-
-                Button {
-                    vm.disconnect()
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(RemoteTheme.onSurface)
-                        .frame(width: 36, height: 36)
-                        .background(Circle().fill(RemoteTheme.surfaceVariant))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Strings.cdDevicesList)
             }
         }
         .padding(.horizontal, 16)

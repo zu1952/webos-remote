@@ -7,9 +7,9 @@ import org.junit.Test
 class SessionModeResolverTest {
 
     @Test
-    fun restoresSavedModeOrDefaultsToSmartHub() {
+    fun defaultsToClassicRemoteBeforeConnect() {
         assertEquals(
-            ControlMode.APP_CONTEXT,
+            ControlMode.CLASSIC_REMOTE,
             SessionModeResolver.initialModeBeforeConnect(
                 savedMode = ControlMode.APP_CONTEXT
             )
@@ -21,7 +21,13 @@ class SessionModeResolverTest {
             )
         )
         assertEquals(
-            ControlMode.SMART_HUB,
+            ControlMode.CLASSIC_REMOTE,
+            SessionModeResolver.initialModeBeforeConnect(
+                savedMode = ControlMode.SMART_HUB
+            )
+        )
+        assertEquals(
+            ControlMode.CLASSIC_REMOTE,
             SessionModeResolver.initialModeBeforeConnect(
                 savedMode = null
             )
@@ -71,17 +77,21 @@ class SessionModeResolverTest {
             )
         )
         assertEquals(
+            ControlMode.CLASSIC_REMOTE,
+            SessionModeResolver.resolveForLiveForegroundApp("com.webos.app.hdmi1")
+        )
+        assertEquals(
             ControlMode.APP_CONTEXT,
             SessionModeResolver.resolveForLiveForegroundApp("youtube.leanback.v4")
         )
         assertEquals(
-            ControlMode.SMART_HUB,
+            ControlMode.CLASSIC_REMOTE,
             SessionModeResolver.resolveForLiveForegroundApp(null)
         )
     }
 
     @Test
-    fun fallsBackToSavedModeOrSmartHubWhenLiveForegroundAppUnknown() {
+    fun fallsBackToClassicRemoteWhenLiveForegroundAppUnknown() {
         assertEquals(
             ControlMode.CLASSIC_REMOTE,
             SessionModeResolver.resolveOnForegroundApp(
@@ -91,7 +101,7 @@ class SessionModeResolverTest {
             )
         )
         assertEquals(
-            ControlMode.SMART_HUB,
+            ControlMode.CLASSIC_REMOTE,
             SessionModeResolver.resolveOnForegroundApp(
                 savedMode = ControlMode.SMART_HUB,
                 savedContextAppId = null,
@@ -99,7 +109,7 @@ class SessionModeResolverTest {
             )
         )
         assertEquals(
-            ControlMode.SMART_HUB,
+            ControlMode.CLASSIC_REMOTE,
             SessionModeResolver.resolveOnForegroundApp(
                 savedMode = null,
                 savedContextAppId = null,

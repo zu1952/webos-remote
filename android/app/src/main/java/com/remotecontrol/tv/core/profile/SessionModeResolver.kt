@@ -7,17 +7,20 @@ object SessionModeResolver {
     fun initialModeBeforeConnect(
         savedMode: ControlMode?
     ): ControlMode {
-        return savedMode ?: ControlMode.SMART_HUB
+        return ControlMode.CLASSIC_REMOTE
     }
 
     fun resolveForLiveForegroundApp(liveForegroundAppId: String?): ControlMode {
         val liveId = liveForegroundAppId?.trim()?.takeIf { it.isNotEmpty() }
-            ?: return ControlMode.SMART_HUB
+            ?: return ControlMode.CLASSIC_REMOTE
         val profile = AppProfileRegistry.resolve(liveId)
         return when (profile.category) {
             AppProfileCategory.HOME_LAUNCHER -> ControlMode.SMART_HUB
-            AppProfileCategory.LIVE_TV -> ControlMode.CLASSIC_REMOTE
-            else -> ControlMode.APP_CONTEXT
+            AppProfileCategory.VIDEO_STREAMING,
+            AppProfileCategory.BROWSER,
+            AppProfileCategory.MUSIC -> ControlMode.APP_CONTEXT
+            AppProfileCategory.LIVE_TV,
+            AppProfileCategory.GENERIC_APP -> ControlMode.CLASSIC_REMOTE
         }
     }
 
@@ -30,6 +33,6 @@ object SessionModeResolver {
         if (liveId != null) {
             return resolveForLiveForegroundApp(liveId)
         }
-        return savedMode ?: ControlMode.SMART_HUB
+        return ControlMode.CLASSIC_REMOTE
     }
 }

@@ -4,22 +4,22 @@ enum SessionModeResolver {
     static func initialModeBeforeConnect(
         savedMode: ControlMode?
     ) -> ControlMode {
-        return savedMode ?? .smartHub
+        return .classicRemote
     }
 
     static func resolveForLiveForegroundApp(_ liveForegroundAppId: String?) -> ControlMode {
         guard let liveId = liveForegroundAppId?.trimmingCharacters(in: .whitespacesAndNewlines),
               !liveId.isEmpty else {
-            return .smartHub
+            return .classicRemote
         }
         let profile = AppProfileRegistry.resolve(liveId)
         switch profile.category {
         case .homeLauncher:
             return .smartHub
-        case .liveTV:
-            return .classicRemote
-        default:
+        case .videoStreaming, .browser, .music:
             return .appContext
+        case .liveTV, .genericApp:
+            return .classicRemote
         }
     }
 
@@ -32,6 +32,6 @@ enum SessionModeResolver {
            !liveId.isEmpty {
             return resolveForLiveForegroundApp(liveId)
         }
-        return savedMode ?? .smartHub
+        return .classicRemote
     }
 }

@@ -41,7 +41,7 @@
     <string name="cd_add_by_ip">Добавить по IP</string>
     <string name="cd_search_tv">Поиск ТВ</string>
     <string name="discovery_hint_title">Подключение к Smart TV</string>
-    <string name="discovery_hint_body">1. Включите телевизор и убедитесь, что ТВ и телефон в одной Wi-Fi сети (VPN выключен).\n2. Нажмите «Найти ТВ» и выберите ваш телевизор.\n3. Подтвердите подключение на экране ТВ.\n\nЧтобы позже включать выключенный ТВ с телефона: Настройки → Все настройки → Общие → Внешние устройства → Включение ТВ с мобильного → Включить через Wi-Fi.</string>
+    <string name="discovery_hint_body">1. Включите телевизор и убедитесь, что ТВ и телефон в одной Wi-Fi сети (VPN выключен).\n2. Нажмите «Найти ТВ» и выберите ваш телевизор.\n3. Подтвердите подключение на экране ТВ.</string>
     <string name="discovery_searching">Поиск...</string>
     <string name="discovery_find_tv">Найти ТВ</string>
     <string name="discovery_enter_ip">Ввести IP</string>

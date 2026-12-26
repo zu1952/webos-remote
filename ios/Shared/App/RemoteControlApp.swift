@@ -7,6 +7,7 @@ struct RemoteControlApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     private var showRemote: Bool {
+        if vm.showDevicePicker { return false }
         guard let device = vm.activeDevice else { return false }
         if vm.tvState.status == .pairingRequired { return false }
         if vm.tvState.status == .connected { return true }

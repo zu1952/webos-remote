@@ -41,7 +41,7 @@
     <string name="cd_add_by_ip">Per IP hinzufügen</string>
     <string name="cd_search_tv">TVs suchen</string>
     <string name="discovery_hint_title">Mit Smart TV verbinden</string>
-    <string name="discovery_hint_body">1. Schalte deinen TV ein und stelle sicher, dass TV und Smartphone im selben WLAN sind (VPN aus).\n2. Tippe auf \"TV suchen\" und wähle deinen Fernseher aus.\n3. Bestätige die Kopplung auf dem TV-Bildschirm.\n\nUm einen ausgeschalteten TV später per Smartphone einzuschalten: Einstellungen → Alle Einstellungen → Allgemein → Externe Geräte → TV über Mobilgerät einschalten → Über WLAN einschalten.</string>
+    <string name="discovery_hint_body">1. Schalte deinen TV ein und stelle sicher, dass TV und Smartphone im selben WLAN sind (VPN aus).\n2. Tippe auf \"TV suchen\" und wähle deinen Fernseher aus.\n3. Bestätige die Kopplung auf dem TV-Bildschirm.</string>
     <string name="discovery_searching">Suche...</string>
     <string name="discovery_find_tv">TV suchen</string>
     <string name="discovery_enter_ip">IP eingeben</string>

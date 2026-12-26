@@ -41,7 +41,7 @@
     <string name="cd_add_by_ip">إضافة عبر IP</string>
     <string name="cd_search_tv">البحث عن التلفاز</string>
     <string name="discovery_hint_title">الاتصال بتلفاز Smart TV</string>
-    <string name="discovery_hint_body">1. شغّل التلفاز وتأكد من اتصال التلفاز والهاتف بنفس شبكة Wi-Fi (مع إيقاف VPN).\n2. اضغط على «البحث عن التلفاز» واختر تلفازك.\n3. وافق على طلب الاقتران على شاشة التلفاز.\n\nلتشغيل التلفاز لاحقاً من هاتفك وهو مغلق: الإعدادات ← جميع الإعدادات ← عام ← الأجهزة الخارجية ← تشغيل التلفاز عبر الهاتف ← التشغيل عبر Wi-Fi.</string>
+    <string name="discovery_hint_body">1. شغّل التلفاز وتأكد من اتصال التلفاز والهاتف بنفس شبكة Wi-Fi (مع إيقاف VPN).\n2. اضغط على «البحث عن التلفاز» واختر تلفازك.\n3. وافق على طلب الاقتران على شاشة التلفاز.</string>
     <string name="discovery_searching">جارٍ البحث...</string>
     <string name="discovery_find_tv">البحث عن التلفاز</string>
     <string name="discovery_enter_ip">إدخال IP</string>

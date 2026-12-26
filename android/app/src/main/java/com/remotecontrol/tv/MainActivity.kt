@@ -14,6 +14,7 @@ import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -136,8 +137,14 @@ class MainActivity : ComponentActivity() {
                         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     }
                 }
-                val showRemote = uiState.activeDevice != null &&
-                    uiState.tvState.status != ConnectionStatus.PAIRING_REQUIRED
+                val active = uiState.activeDevice
+                val showRemote = !uiState.showDevicePicker &&
+                    active != null &&
+                    uiState.tvState.status != ConnectionStatus.PAIRING_REQUIRED &&
+                    (uiState.tvState.status == ConnectionStatus.CONNECTED || vm.hasSavedPairingKey(active))
+                BackHandler(enabled = uiState.showDevicePicker && uiState.activeDevice != null) {
+                    vm.closeDevicePicker()
+                }
 
                 Box(modifier = Modifier.fillMaxSize()) {
                     if (showRemote) {
@@ -153,6 +160,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             onDisconnect = vm::disconnect,
+                            onOpenDevicePicker = vm::openDevicePicker,
                             onSendKey = vm::sendKey,
                             onTogglePlayPause = vm::toggleMediaPlayPause,
                             onAppContextOk = vm::onAppContextOk,
@@ -201,6 +209,8 @@ class MainActivity : ComponentActivity() {
                     } else {
                         DiscoveryScreen(
                             state = uiState,
+                            canReturnToRemote = uiState.showDevicePicker && uiState.activeDevice != null,
+                            onReturnToRemote = vm::closeDevicePicker,
                             onScan = vm::scanDevices,
                             onConnect = vm::connect,
                             onAddManual = vm::addAndConnectByIp,

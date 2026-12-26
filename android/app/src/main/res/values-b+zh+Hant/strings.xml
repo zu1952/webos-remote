@@ -41,7 +41,7 @@
     <string name="cd_add_by_ip">透過 IP 新增</string>
     <string name="cd_search_tv">搜尋電視</string>
     <string name="discovery_hint_title">連線至智慧電視</string>
-    <string name="discovery_hint_body">1. 開啟電視，並確認電視與手機連接至同一個 Wi-Fi 網路（請關閉 VPN）。\n2. 點擊「尋找電視」並選擇您的電視。\n3. 在電視螢幕上確認配對請求。\n\n若之後想從手機喚醒已關機的電視：設定 → 所有設定 → 一般 → 外部裝置 → 以行動裝置開啟電視 → 透過 Wi-Fi 開啟。</string>
+    <string name="discovery_hint_body">1. 開啟電視，並確認電視與手機連接至同一個 Wi-Fi 網路（請關閉 VPN）。\n2. 點擊「尋找電視」並選擇您的電視。\n3. 在電視螢幕上確認配對請求。</string>
     <string name="discovery_searching">搜尋中...</string>
     <string name="discovery_find_tv">尋找電視</string>
     <string name="discovery_enter_ip">輸入 IP</string>

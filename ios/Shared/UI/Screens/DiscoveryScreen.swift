@@ -8,6 +8,7 @@ struct DiscoveryScreen: View {
     @State private var showLanguageDialog = false
     @State private var renameTargetDevice: TvDevice? = nil
     @State private var renameDraft = ""
+    @State private var searchTriggeredForNewTv = false
 
     private var onlineKeys: Set<String> {
         Set(vm.discoveredDevices.map { "\($0.platform.rawValue)_\($0.ip)" })
@@ -82,6 +83,71 @@ struct DiscoveryScreen: View {
                                 },
                                 onDelete: { vm.removeSavedDevice(deviceId: device.id) }
                             )
+                        }
+
+                        Button {
+                            searchTriggeredForNewTv = true
+                            vm.scanDevices()
+                        } label: {
+                            HStack(spacing: 12) {
+                                if vm.isScanning {
+                                    ProgressView()
+                                        .controlSize(.small)
+                                } else {
+                                    Image(systemName: "magnifyingglass")
+                                        .font(.system(size: 18, weight: .semibold))
+                                        .foregroundColor(RemoteTheme.primary)
+                                }
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(
+                                        vm.isScanning
+                                            ? Strings.discoverySearching
+                                            : AppLocaleManager.tr(
+                                                ru: "Поиск нового ТВ",
+                                                en: "Search for a new TV",
+                                                fr: "Rechercher une nouvelle TV",
+                                                es: "Buscar nuevo TV",
+                                                de: "Neuen TV suchen",
+                                                ar: "البحث عن تلفاز جديد",
+                                                zhHant: "搜尋新電視",
+                                                ko: "새 TV 검색",
+                                                ja: "新しいテレビを検索"
+                                            )
+                                    )
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundColor(RemoteTheme.onSurface)
+
+                                    Text(
+                                        AppLocaleManager.tr(
+                                            ru: "Найти ещё один телевизор в сети Wi-Fi",
+                                            en: "Find another TV on your Wi-Fi network",
+                                            fr: "Trouver une autre TV sur votre réseau Wi-Fi",
+                                            es: "Encuentra otro TV en tu red Wi-Fi",
+                                            de: "Einen weiteren TV im WLAN finden",
+                                            ar: "اعثر على تلفاز آخر على شبكة Wi-Fi",
+                                            zhHant: "在 Wi-Fi 網路上尋找另一台電視",
+                                            ko: "Wi-Fi 네트워크에서 다른 TV 찾기",
+                                            ja: "Wi-Fi 上で別のテレビを探す"
+                                        )
+                                    )
+                                    .font(.caption)
+                                    .foregroundColor(RemoteTheme.onSurfaceVariant)
+                                }
+                                Spacer()
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 14)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .fill(RemoteTheme.surfaceVariant)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(vm.isScanning)
+
+                        if searchTriggeredForNewTv && !vm.isScanning && newDiscovered.isEmpty {
+                            emptyHintCard
                         }
                     }
 
@@ -198,23 +264,37 @@ struct DiscoveryScreen: View {
 
     private var headerBar: some View {
         HStack(spacing: 8) {
-            BrandHeaderTitle(detectedBrand: vm.detectedBrand)
-
-            Spacer(minLength: 8)
-
-            HStack(spacing: 6) {
+            if vm.showDevicePicker && vm.activeDevice != nil {
                 Button {
-                    showAddDialog = true
+                    vm.closeDevicePicker()
                 } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 16, weight: .medium))
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(RemoteTheme.onSurface)
                         .frame(width: 36, height: 36)
                         .background(Circle().fill(RemoteTheme.surfaceVariant))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Strings.discoveryEnterIp)
+                .accessibilityLabel(
+                    AppLocaleManager.tr(
+                        ru: "Назад к пульту",
+                        en: "Back to remote",
+                        fr: "Retour à la télécommande",
+                        es: "Volver al mando",
+                        de: "Zurück zur Fernbedienung",
+                        ar: "العودة إلى الريموت",
+                        zhHant: "返回遙控器",
+                        ko: "리모컨으로 돌아가기",
+                        ja: "リモコンに戻る"
+                    )
+                )
+            }
 
+            BrandHeaderTitle(detectedBrand: vm.detectedBrand)
+
+            Spacer(minLength: 8)
+
+            HStack(spacing: 6) {
                 Button {
                     vm.setSupportSheetVisible(true)
                 } label: {
@@ -669,8 +749,10 @@ struct DiscoveryScreen: View {
                         ja: "ms"
                     )
                     let pingSuffix = report.latencyMs.map { " (\($0) \(msUnit))" } ?? ""
+                    let isStandby = !reachable && report.wifiConnected && !report.vpnActive
                     DiscoveryDiagLine(
                         ok: reachable,
+                        isNeutral: isStandby,
                         text: reachable
                             ? AppLocaleManager.tr(
                                 ru: "ТВ \(targetIp) доступен\(pingSuffix)",
@@ -683,17 +765,29 @@ struct DiscoveryScreen: View {
                                 ko: "TV \(targetIp) 연결 가능\(pingSuffix)",
                                 ja: "テレビ \(targetIp) に到達可能\(pingSuffix)"
                             )
-                            : AppLocaleManager.tr(
-                                ru: "ТВ \(targetIp) не отвечает (возможно выключен)",
-                                en: "TV \(targetIp) not responding (may be off)",
-                                fr: "TV \(targetIp) ne répond pas (peut-être éteinte)",
-                                es: "TV \(targetIp) no responde (puede estar apagado)",
-                                de: "TV \(targetIp) antwortet nicht (evtl. ausgeschaltet)",
-                                ar: "التلفاز \(targetIp) لا يستجيب (قد يكون مغلقاً)",
-                                zhHant: "電視 \(targetIp) 無回應（可能已關機）",
-                                ko: "TV \(targetIp) 응답 없음 (꺼져 있을 수 있음)",
-                                ja: "テレビ \(targetIp) が応答しません（電源オフの可能性）"
-                            )
+                            : (isStandby
+                                ? AppLocaleManager.tr(
+                                    ru: "ТВ \(targetIp) в режиме ожидания (выключен)",
+                                    en: "TV \(targetIp) is in standby (off)",
+                                    fr: "TV \(targetIp) en veille (éteinte)",
+                                    es: "TV \(targetIp) en espera (apagado)",
+                                    de: "TV \(targetIp) im Standby (aus)",
+                                    ar: "التلفاز \(targetIp) في وضع الاستعداد (مغلق)",
+                                    zhHant: "電視 \(targetIp) 待機中（已關機）",
+                                    ko: "TV \(targetIp) 대기 모드 (꺼짐)",
+                                    ja: "テレビ \(targetIp) はスタンバイ中（オフ）"
+                                )
+                                : AppLocaleManager.tr(
+                                    ru: "ТВ \(targetIp) не отвечает (возможно выключен)",
+                                    en: "TV \(targetIp) not responding (may be off)",
+                                    fr: "TV \(targetIp) ne répond pas (peut-être éteinte)",
+                                    es: "TV \(targetIp) no responde (puede estar apagado)",
+                                    de: "TV \(targetIp) antwortet nicht (evtl. ausgeschaltet)",
+                                    ar: "التلفاز \(targetIp) لا يستجيب (قد يكون مغلقاً)",
+                                    zhHant: "電視 \(targetIp) 無回應（可能已關機）",
+                                    ko: "TV \(targetIp) 응답 없음 (꺼져 있을 수 있음)",
+                                    ja: "テレビ \(targetIp) が応答しません（電源オフの可能性）"
+                                ))
                     )
                 }
             }
@@ -952,16 +1046,20 @@ private struct AddTvSheet: View {
 
 private struct DiscoveryDiagLine: View {
     let ok: Bool
+    var isNeutral: Bool = false
     let text: String
 
     var body: some View {
+        let iconName = ok ? "checkmark.circle.fill" : (isNeutral ? "power" : "exclamationmark.triangle.fill")
+        let tint = ok ? RemoteTheme.success : (isNeutral ? RemoteTheme.onSurfaceVariant : RemoteTheme.error)
+        let textColor = ok ? RemoteTheme.onSurface : (isNeutral ? RemoteTheme.onSurfaceVariant : RemoteTheme.error)
         HStack(spacing: 8) {
-            Image(systemName: ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+            Image(systemName: iconName)
                 .font(.system(size: 14))
-                .foregroundColor(ok ? RemoteTheme.success : RemoteTheme.error)
+                .foregroundColor(tint)
             Text(text)
                 .font(.caption)
-                .foregroundColor(ok ? RemoteTheme.onSurface : RemoteTheme.error)
+                .foregroundColor(textColor)
         }
     }
 }

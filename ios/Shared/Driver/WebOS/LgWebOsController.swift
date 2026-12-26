@@ -165,6 +165,38 @@ final class LgWebOsController: NSObject, TvController, URLSessionWebSocketDelega
         }
     }
 
+    func setStandbyStatus(device: TvDevice) {
+        updateState {
+            $0.device = device
+            $0.status = .disconnected
+            $0.isPowerOrStandbyHint = true
+            $0.isHostUnreachable = false
+            $0.tlsPinMismatchHost = nil
+            $0.statusMessage = AppLocaleManager.tr(
+                ru: "ТВ выключен · Нажмите ⏻, чтобы включить",
+                en: "TV is off · Tap ⏻ to turn on",
+                fr: "TV éteinte · Appuyez sur ⏻ pour allumer",
+                es: "TV apagado · Pulsa ⏻ para encender",
+                de: "TV ist aus · Tippe auf ⏻ zum Einschalten",
+                ar: "التلفاز مغلق · اضغط ⏻ للتشغيل",
+                zhHant: "電視已關機 · 點擊 ⏻ 開機",
+                ko: "TV 꺼짐 · ⏻ 버튼을 눌러 켜세요",
+                ja: "テレビはオフです · ⏻ を押してオンにする"
+            )
+        }
+    }
+
+    func setWakeErrorStatus(device: TvDevice, message: String) {
+        updateState {
+            $0.device = device
+            $0.status = .error
+            $0.statusMessage = message
+            $0.isPowerOrStandbyHint = true
+            $0.isHostUnreachable = false
+            $0.tlsPinMismatchHost = nil
+        }
+    }
+
     func setHostUnreachableError(device: TvDevice) {
         updateState {
             $0.device = device
@@ -464,6 +496,7 @@ final class LgWebOsController: NSObject, TvController, URLSessionWebSocketDelega
             $0.status = .error
             $0.statusMessage = finalMessage
             $0.isPowerOrStandbyHint = true
+            $0.isHostUnreachable = (validMac != nil)
         }
     }
 

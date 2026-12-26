@@ -41,7 +41,7 @@
     <string name="cd_add_by_ip">IPで追加</string>
     <string name="cd_search_tv">テレビを検索</string>
     <string name="discovery_hint_title">スマートTVへの接続</string>
-    <string name="discovery_hint_body">1. テレビの電源を入れ、テレビとスマートフォンが同じWi-Fiネットワークに接続されていることを確認してください（VPNオフ）。\n2. 「テレビを探す」をタップし、お使いのテレビを選択してください。\n3. テレビ画面でペアリングを承認してください。\n\n電源オフのテレビをスマホから起動するには：設定 → すべての設定 → 一般 → 外部機器 → モバイルでTVを起動 → Wi-Fi経由でオン。</string>
+    <string name="discovery_hint_body">1. テレビの電源を入れ、テレビとスマートフォンが同じWi-Fiネットワークに接続されていることを確認してください（VPNオフ）。\n2. 「テレビを探す」をタップし、お使いのテレビを選択してください。\n3. テレビ画面でペアリングを承認してください。</string>
     <string name="discovery_searching">検索中...</string>
     <string name="discovery_find_tv">テレビを探す</string>
     <string name="discovery_enter_ip">IPを入力</string>

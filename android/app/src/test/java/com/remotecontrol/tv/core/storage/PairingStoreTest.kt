@@ -25,4 +25,13 @@ class PairingStoreTest {
         assertEquals("lg_2", devices[1].id)
         assertEquals("AA:BB:CC:11:22:33", devices[1].macAddress)
     }
+
+    @Test
+    fun normalizeMacNormalizesCaseDashesAndWhitespace() {
+        assertEquals("DC:EC:4F:FD:58:FF", PairingStore.normalizeMac("  dc-ec-4f-fd-58-ff  "))
+        assertEquals("AA:BB:CC:11:22:33", PairingStore.normalizeMac("aa:bb:cc:11:22:33"))
+        assertNull(PairingStore.normalizeMac(null))
+        assertNull(PairingStore.normalizeMac(""))
+        assertNull(PairingStore.normalizeMac("   "))
+    }
 }

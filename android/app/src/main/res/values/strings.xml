@@ -41,7 +41,7 @@
     <string name="cd_add_by_ip">Add by IP</string>
     <string name="cd_search_tv">Scan TVs</string>
     <string name="discovery_hint_title">Connecting to Smart TV</string>
-    <string name="discovery_hint_body">1. Turn on your TV and make sure your TV and phone are on the same Wi-Fi network (VPN off).\n2. Tap \"Find TV\" and select your TV.\n3. Accept the pairing prompt on your TV screen.\n\nTo wake a powered-off TV later from your phone: Settings → All Settings → General → External Devices → TV On With Mobile → Turn on via Wi-Fi.</string>
+    <string name="discovery_hint_body">1. Turn on your TV and make sure your TV and phone are on the same Wi-Fi network (VPN off).\n2. Tap \"Find TV\" and select your TV.\n3. Accept the pairing prompt on your TV screen.</string>
     <string name="discovery_searching">Searching...</string>
     <string name="discovery_find_tv">Find TV</string>
     <string name="discovery_enter_ip">Enter IP</string>

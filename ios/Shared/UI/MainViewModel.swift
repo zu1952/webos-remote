@@ -91,6 +91,7 @@ final class MainViewModel: ObservableObject {
     @Published private(set) var screenTestStatus: String? = nil
     @Published private(set) var activeScreenTestPattern: ScreenTestPattern? = nil
     @Published private(set) var wolGuideDismissed: Bool = false
+    @Published private(set) var showDevicePicker: Bool = false
     @Published var paywallVisible: Bool = false
     @Published var paywallShowAllPlans: Bool = false
     @Published private(set) var keepScreenAwake: Bool = false
@@ -391,7 +392,7 @@ final class MainViewModel: ObservableObject {
                     lastAutoSwitchedAppId = appId
                     let profile = AppProfileRegistry.resolve(appId)
                     switch profile.category {
-                    case .liveTV:
+                    case .liveTV, .genericApp:
                         setControlMode(.classicRemote, persist: true, contextAppId: nil)
                     case .homeLauncher:
                         if controlMode != .classicRemote {
@@ -485,6 +486,14 @@ final class MainViewModel: ObservableObject {
             }
             self.detectedBrand = self.resolvedDetectedBrand()
 
+            if !self.userDisconnected && self.activeDevice == nil {
+                if self.savedDevices.isEmpty, unique.count == 1, let single = unique.first {
+                    self.connect(single)
+                } else if self.savedDevices.count == 1, !self.showDevicePicker, let saved = self.savedDevices.first {
+                    self.connect(saved)
+                }
+            }
+
             if unique.isEmpty && self.savedDevices.isEmpty {
                 self.scanMessage = AppLocaleManager.tr(
                     ru: "Телевизоры на Wi-Fi не найдены. Проверьте сеть, отключите VPN или введите IP вручную.",
@@ -508,30 +517,109 @@ final class MainViewModel: ObservableObject {
         let cleanIp = ip.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanIp.isEmpty else { return }
         let existing = pairingStore.getSavedDevices()
-        let isNewDevice = !existing.contains(where: { $0.ip == cleanIp })
+        let rawMac = mac?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanMac = (rawMac?.isEmpty == false) ? rawMac : nil
+        let normMac = PairingStore.normalizeMac(cleanMac)
+        let existingDevice = existing.first { $0.ip == cleanIp }
+        let isNewDevice = !existing.contains {
+            $0.ip == cleanIp ||
+                (normMac != nil &&
+                    $0.platform == .lgWebOS &&
+                    PairingStore.normalizeMac($0.macAddress) == normMac)
+        }
         if isNewDevice && !existing.isEmpty && !entitlement.hasProAccess {
             openPaywall(showAllPlans: false)
             return
         }
+        showDevicePicker = false
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let deviceName = trimmedName.isEmpty ? "Smart TV" : trimmedName
-        let cleanMac = mac?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let device = TvDevice(
-            id: "lg_\(cleanIp)",
-            name: deviceName,
-            ip: cleanIp,
-            macAddress: (cleanMac?.isEmpty == false) ? cleanMac : nil,
-            platform: .lgWebOS,
-            formFactor: .smartTV
-        )
-        pairingStore.saveDevice(device)
-        savedDevices = pairingStore.getSavedDevices()
-        detectedBrand = resolvedDetectedBrand()
-        connect(device)
+        let device: TvDevice
+        if var updated = existingDevice {
+            if !trimmedName.isEmpty {
+                updated.name = trimmedName
+            }
+            if let cleanMac {
+                updated.macAddress = cleanMac
+            }
+            pairingStore.saveDevice(updated)
+            savedDevices = pairingStore.getSavedDevices()
+            detectedBrand = resolvedDetectedBrand()
+            device = updated
+        } else {
+            device = TvDevice(
+                id: "lg_\(cleanIp)",
+                name: trimmedName.isEmpty ? "Smart TV" : trimmedName,
+                ip: cleanIp,
+                macAddress: cleanMac,
+                platform: .lgWebOS,
+                formFactor: .smartTV
+            )
+        }
+        if cleanMac != nil {
+            connectOrWakeManual(device, tryWakeOnFailure: true)
+        } else if existingDevice == nil {
+            connectOrWakeManual(device, tryWakeOnFailure: false)
+        } else {
+            connect(device)
+        }
         Task { [weak self] in
             guard let self else { return }
             if let info = await YouTubeLoungeClient.shared.fetchDialDeviceInfo(tvIp: cleanIp) {
                 self.applyBrandForIp(cleanIp, rawBrand: info.brand, modelName: info.model)
+            }
+        }
+    }
+
+    private func connectOrWakeManual(_ device: TvDevice, tryWakeOnFailure: Bool = true) {
+        showDevicePicker = false
+        connectionTask?.cancel()
+        userDisconnected = false
+        lastConnectedDevice = device
+        activeDevice = device
+        detectedBrand = resolvedDetectedBrand()
+        loadSoundOutputRoles(deviceId: device.id)
+        lastAutoSwitchedAppId = nil
+        lastPlaybackAppId = nil
+        mediaPlaybackState = .idle
+        nowPlayingTitle = nil
+        nowPlayingSubtitle = nil
+        updateDerivedMediaFlags()
+        youtubeLoungeTask?.cancel()
+        youtubeLoungeTask = nil
+        youtubeLoungeKey = nil
+        resetYouTubeQueueState()
+        activeScreenTestPattern = nil
+        screenTestBrowserSeen = false
+        screenTestStatus = nil
+        pendingSessionRestore = true
+        controlMode = SessionModeResolver.initialModeBeforeConnect(
+            savedMode: pairingStore.getLastControlMode(deviceId: device.id)
+        )
+        connectionTask = Task { [weak self] in
+            guard let self else { return }
+            await self.lgWebOsController.connect(device: device)
+            if !Task.isCancelled && !self.userDisconnected {
+                let st = self.lgWebOsController.currentState
+                if st.status == .error && st.isHostUnreachable {
+                    if tryWakeOnFailure {
+                        await self.lgWebOsController.wake(device: device)
+                    } else {
+                        self.lgWebOsController.setWakeErrorStatus(
+                            device: device,
+                            message: AppLocaleManager.tr(
+                                ru: "ТВ по адресу \(device.ip) не найден и не добавлен. Проверьте IP-адрес, включите ТВ и убедитесь, что телефон в той же сети Wi-Fi. Чтобы включить выключенный ТВ, укажите его MAC-адрес.",
+                                en: "No TV found at \(device.ip) (not added). Check the IP address, turn the TV on, and make sure your phone is on the same Wi-Fi network. To wake a powered-off TV, enter its MAC address.",
+                                fr: "Aucune TV trouvée à l'adresse \(device.ip) (non ajoutée). Vérifiez l'IP, allumez la TV et vérifiez que vous êtes sur le même Wi-Fi. Pour allumer une TV éteinte, saisissez son adresse MAC.",
+                                es: "No se encontró ningún TV en \(device.ip) (no agregado). Revisa la IP, enciende el TV y asegúrate de estar en la misma red Wi-Fi. Para encender un TV apagado, ingresa su dirección MAC.",
+                                de: "Kein TV unter \(device.ip) gefunden (nicht hinzugefügt). Prüfe die IP, schalte den TV ein und stelle sicher, dass du im selben WLAN bist. Zum Einschalten per WoL gib die MAC-Adresse ein.",
+                                ar: "لم يتم العثور على تلفاز على العنوان \(device.ip) (لم تتم الإضافة). تحقق من IP وشغّل التلفاز وتأكد من الاتصال بنفس شبكة Wi-Fi. لتشغيل تلفاز مغلق، أدخل عنوان MAC.",
+                                zhHant: "找不到位於 \(device.ip) 的電視（未新增）。請檢查 IP 位址、開啟電視並確認位於相同 Wi-Fi 網路。若要喚醒已關機的電視，請輸入其 MAC 位址。",
+                                ko: "\(device.ip)에서 TV를 찾을 수 없어 추가되지 않았습니다. IP 주소를 확인하고 TV를 켠 뒤 같은 Wi-Fi 네트워크인지 확인하세요. 꺼진 TV를 켜려면 MAC 주소를 입력하세요.",
+                                ja: "\(device.ip) にテレビが見つからなかったため追加されませんでした。IP アドレスとテレビの電源、同じ Wi-Fi ネットワークか確認してください。電源オフのテレビを起動するには MAC アドレスを入力してください。"
+                            )
+                        )
+                    }
+                }
             }
         }
     }
@@ -609,16 +697,33 @@ final class MainViewModel: ObservableObject {
         return false
     }
 
+    func openDevicePicker() {
+        showDevicePicker = true
+        scanDevices()
+    }
+
+    func closeDevicePicker() {
+        showDevicePicker = false
+    }
+
     func connect(_ device: TvDevice) {
         if isPairingInProgress(for: device) {
             return
         }
         let existing = pairingStore.getSavedDevices()
-        let isNewDevice = !existing.contains(where: { $0.id == device.id || $0.ip == device.ip })
+        let normMac = PairingStore.normalizeMac(device.macAddress)
+        let isNewDevice = !existing.contains {
+            $0.id == device.id ||
+                $0.ip == device.ip ||
+                (normMac != nil &&
+                    $0.platform == device.platform &&
+                    PairingStore.normalizeMac($0.macAddress) == normMac)
+        }
         if isNewDevice && !existing.isEmpty && !entitlement.hasProAccess {
             openPaywall(showAllPlans: false)
             return
         }
+        showDevicePicker = false
         connectionTask?.cancel()
         userDisconnected = false
         lastConnectedDevice = device
@@ -652,6 +757,7 @@ final class MainViewModel: ObservableObject {
     }
 
     func disconnect() {
+        showDevicePicker = false
         connectionTask?.cancel()
         connectionTask = nil
         userDisconnected = true
@@ -690,6 +796,7 @@ final class MainViewModel: ObservableObject {
     }
 
     func wakeDevice(_ device: TvDevice) {
+        showDevicePicker = false
         connectionTask?.cancel()
         userDisconnected = false
         lastConnectedDevice = device
@@ -716,13 +823,18 @@ final class MainViewModel: ObservableObject {
             guard let self else { return }
             await self.lgWebOsController.wake(device: device)
             if !Task.isCancelled && !self.userDisconnected {
-                await self.tryRelocateAndReconnect(device)
+                let wakeError = self.lgWebOsController.currentState.statusMessage
+                await self.tryRelocateAndReconnect(device, fallbackWakeError: wakeError)
             }
         }
     }
 
-    private func tryRelocateAndReconnect(_ device: TvDevice) async {
+    private func tryRelocateAndReconnect(_ device: TvDevice, fallbackWakeError: String? = nil) async {
         guard device.platform == .lgWebOS else { return }
+        let isSavedDevice = pairingStore.getSavedDevices().contains {
+            $0.id == device.id || $0.ip == device.ip
+        }
+        guard isSavedDevice else { return }
         let currentState = lgWebOsController.currentState
         guard currentState.status == .error && currentState.isHostUnreachable else { return }
 
@@ -774,7 +886,17 @@ final class MainViewModel: ObservableObject {
             loadSoundOutputRoles(deviceId: migrated.id)
             await lgWebOsController.connect(device: migrated)
         } else {
-            lgWebOsController.setHostUnreachableError(device: device)
+            let wifiOk = diagnosticsReport?.wifiConnected ?? true
+            let vpnOff = !(diagnosticsReport?.vpnActive ?? false)
+            let hasMac = !(device.macAddress?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+            let hasSavedIdentity = hasMac || hasSavedPairingKey(for: device)
+            if let fallbackWakeError {
+                lgWebOsController.setWakeErrorStatus(device: device, message: fallbackWakeError)
+            } else if wifiOk && vpnOff && hasSavedIdentity {
+                lgWebOsController.setStandbyStatus(device: device)
+            } else {
+                lgWebOsController.setHostUnreachableError(device: device)
+            }
         }
     }
 

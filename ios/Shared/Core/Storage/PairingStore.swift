@@ -357,11 +357,91 @@ final class PairingStore: LocalCertPinStore, @unchecked Sendable {
         return Self.decodeSavedDevicesLossy(from: data)
     }
 
+    static func normalizeMac(_ mac: String?) -> String? {
+        guard let clean = mac?.trimmingCharacters(in: .whitespacesAndNewlines), !clean.isEmpty else {
+            return nil
+        }
+        return clean.uppercased().replacingOccurrences(of: "-", with: ":")
+    }
+
     func saveDevice(_ device: TvDevice) {
         lock.lock(); defer { lock.unlock() }
         var current = defaults.data(forKey: Self.keyDevices).map { Self.decodeSavedDevicesLossy(from: $0) } ?? []
-        current.removeAll { $0.ip == device.ip || $0.id == device.id }
-        current.insert(device, at: 0)
+        let targetMac = Self.normalizeMac(device.macAddress)
+        let existingMatch = current.first {
+            $0.id == device.id ||
+                $0.ip == device.ip ||
+                (targetMac != nil &&
+                    $0.platform == device.platform &&
+                    Self.normalizeMac($0.macAddress) == targetMac)
+        }
+
+        var merged = device
+        if let existing = existingMatch, existing.id != device.id {
+            let deviceNameTrimmed = device.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            if (deviceNameTrimmed.isEmpty || deviceNameTrimmed.caseInsensitiveCompare("Smart TV") == .orderedSame),
+               !existing.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                merged.name = existing.name
+            }
+            if merged.brand?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true {
+                merged.brand = existing.brand
+            }
+            if merged.modelName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                merged.modelName = existing.modelName
+            }
+            if merged.serialNumber?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true {
+                merged.serialNumber = existing.serialNumber
+            }
+            if merged.receiverType?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true {
+                merged.receiverType = existing.receiverType
+            }
+            if merged.macAddress?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true {
+                merged.macAddress = existing.macAddress
+            }
+            if merged.swVersion?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true {
+                merged.swVersion = existing.swVersion
+            }
+
+            let perDevicePrefixes = [
+                Self.keyClientPrefix,
+                Self.keyRoomAudioPrefix,
+                Self.keyPersonalAudioPrefix,
+                Self.keyAudioPresetsPrefix,
+                Self.keyLastModePrefix,
+                Self.keyLastAppPrefix,
+                Self.keyYouTubeScreenIdPrefix
+            ]
+            for prefix in perDevicePrefixes {
+                let oldObj = defaults.object(forKey: "\(prefix)\(existing.id)")
+                let newObj = defaults.object(forKey: "\(prefix)\(device.id)")
+                let oldHasValue: Bool = {
+                    if let str = oldObj as? String { return !str.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+                    if let data = oldObj as? Data { return !data.isEmpty }
+                    return false
+                }()
+                let newHasValue: Bool = {
+                    if let str = newObj as? String { return !str.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+                    if let data = newObj as? Data { return !data.isEmpty }
+                    return false
+                }()
+                if !newHasValue && oldHasValue, let oldObj {
+                    defaults.set(oldObj, forKey: "\(prefix)\(device.id)")
+                }
+                defaults.removeObject(forKey: "\(prefix)\(existing.id)")
+            }
+            if existing.ip != device.ip && !existing.ip.isEmpty {
+                defaults.removeObject(forKey: "\(Self.keyTlsPinPrefix)\(existing.ip)")
+            }
+        }
+
+        current.removeAll {
+            $0.ip == merged.ip ||
+                $0.id == merged.id ||
+                (targetMac != nil &&
+                    $0.platform == merged.platform &&
+                    Self.normalizeMac($0.macAddress) == targetMac)
+        }
+        current.insert(merged, at: 0)
         if let data = try? JSONEncoder().encode(current) {
             defaults.set(data, forKey: Self.keyDevices)
         }
@@ -451,18 +531,27 @@ final class PairingStore: LocalCertPinStore, @unchecked Sendable {
         let perDevicePrefixes = [
             Self.keyRoomAudioPrefix,
             Self.keyPersonalAudioPrefix,
+            Self.keyAudioPresetsPrefix,
             Self.keyLastModePrefix,
             Self.keyLastAppPrefix,
             Self.keyYouTubeScreenIdPrefix
         ]
         if oldDevice.id != newId {
             for prefix in perDevicePrefixes {
-                let oldVal = defaults.string(forKey: "\(prefix)\(oldDevice.id)")?
-                    .trimmingCharacters(in: .whitespacesAndNewlines)
-                let newVal = defaults.string(forKey: "\(prefix)\(newId)")?
-                    .trimmingCharacters(in: .whitespacesAndNewlines)
-                if (newVal?.isEmpty ?? true), let oldVal, !oldVal.isEmpty {
-                    defaults.set(oldVal, forKey: "\(prefix)\(newId)")
+                let oldObj = defaults.object(forKey: "\(prefix)\(oldDevice.id)")
+                let newObj = defaults.object(forKey: "\(prefix)\(newId)")
+                let oldHasValue: Bool = {
+                    if let str = oldObj as? String { return !str.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+                    if let data = oldObj as? Data { return !data.isEmpty }
+                    return false
+                }()
+                let newHasValue: Bool = {
+                    if let str = newObj as? String { return !str.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+                    if let data = newObj as? Data { return !data.isEmpty }
+                    return false
+                }()
+                if !newHasValue && oldHasValue, let oldObj {
+                    defaults.set(oldObj, forKey: "\(prefix)\(newId)")
                 }
                 defaults.removeObject(forKey: "\(prefix)\(oldDevice.id)")
             }
@@ -473,12 +562,16 @@ final class PairingStore: LocalCertPinStore, @unchecked Sendable {
         }
         defaults.removeObject(forKey: "\(Self.keyTlsPinPrefix)\(oldDevice.ip)")
 
+        let migratedMac = Self.normalizeMac(migrated.macAddress)
         var current = defaults.data(forKey: Self.keyDevices).map { Self.decodeSavedDevicesLossy(from: $0) } ?? []
         current.removeAll {
             $0.id == oldDevice.id ||
                 $0.ip == oldDevice.ip ||
                 $0.id == newId ||
-                $0.ip == cleanIp
+                $0.ip == cleanIp ||
+                (migratedMac != nil &&
+                    $0.platform == migrated.platform &&
+                    Self.normalizeMac($0.macAddress) == migratedMac)
         }
         current.insert(migrated, at: 0)
         if let data = try? JSONEncoder().encode(current) {

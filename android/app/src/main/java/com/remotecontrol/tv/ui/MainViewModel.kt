@@ -121,6 +121,7 @@ data class MainUiState(
     val screenTestStatus: String? = null,
     val activeScreenTestPattern: ScreenTestPattern? = null,
     val wolGuideDismissed: Boolean = false,
+    val showDevicePicker: Boolean = false,
     val entitlement: EntitlementState = EntitlementState(),
     val paywallVisible: Boolean = false,
     val paywallShowAllPlans: Boolean = false,
@@ -181,6 +182,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val activeScreenTestPattern = MutableStateFlow<ScreenTestPattern?>(null)
     private var screenTestBrowserSeen: Boolean = false
     private val wolGuideDismissed = MutableStateFlow(pairingStore.isWolGuideDismissed())
+    private val showDevicePicker = MutableStateFlow(false)
     private val billingManager = BillingManager(application, pairingStore)
     private val paywallVisible = MutableStateFlow(!pairingStore.isPaywallOnboardingShown() && !billingManager.entitlement.value.hasProAccess)
     private val paywallShowAllPlans = MutableStateFlow(false)
@@ -285,9 +287,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         SleepTimerManager.state,
         screenTestStatus,
         activeScreenTestPattern,
-        wolGuideDismissed
-    ) { sheetOpen, timerSnapshot, testMsg, activePattern, wolDismissed ->
-        UtilitiesSlice(sheetOpen, timerSnapshot.remainingSec, timerSnapshot.mode, testMsg, activePattern, wolDismissed)
+        combine(wolGuideDismissed, showDevicePicker) { wol, picker -> wol to picker }
+    ) { sheetOpen, timerSnapshot, testMsg, activePattern, flags ->
+        UtilitiesSlice(sheetOpen, timerSnapshot.remainingSec, timerSnapshot.mode, testMsg, activePattern, flags.first, flags.second)
     }
 
     private val monetizationBundle = combine(
@@ -365,6 +367,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             screenTestStatus = utilities.screenTestStatus,
             activeScreenTestPattern = utilities.activeScreenTestPattern,
             wolGuideDismissed = utilities.wolGuideDismissed,
+            showDevicePicker = utilities.showDevicePicker,
             entitlement = mon.entitlement,
             paywallVisible = mon.paywallVisible,
             paywallShowAllPlans = mon.paywallShowAllPlans,
@@ -603,7 +606,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             lastAutoSwitchedAppId = appId
                             val profile = AppProfileRegistry.resolve(appId)
                             when (profile.category) {
-                                AppProfileCategory.LIVE_TV -> {
+                                AppProfileCategory.LIVE_TV,
+                                AppProfileCategory.GENERIC_APP -> {
                                     setControlMode(ControlMode.CLASSIC_REMOTE, persist = true, contextAppId = null)
                                 }
                                 AppProfileCategory.HOME_LAUNCHER -> {
@@ -702,6 +706,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             applyBrandForIp(dev.ip, dev.brand, dev.modelName)
                         }
                     }
+                    if (!userDisconnected && activeDevice.value == null) {
+                        when {
+                            savedDevices.value.isEmpty() && unique.size == 1 -> {
+                                connect(unique.first())
+                            }
+                            savedDevices.value.size == 1 && !showDevicePicker.value -> {
+                                connect(savedDevices.value.first())
+                            }
+                        }
+                    }
                     scanMessage.value = if (found.isEmpty() && savedDevices.value.isEmpty()) {
                         AppLocaleManager.tr(
                             ru = "Телевизоры на Wi-Fi не найдены. Проверьте сеть, отключите VPN или введите IP вручную.",
@@ -740,29 +754,111 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val cleanIp = ip.trim()
         if (cleanIp.isEmpty()) return
         val existing = pairingStore.getSavedDevices()
-        val isNewDevice = existing.none { it.ip == cleanIp }
+        val cleanMac = mac?.trim()?.takeIf { it.isNotBlank() }
+        val normMac = PairingStore.normalizeMac(cleanMac)
+        val existingDevice = existing.firstOrNull { it.ip == cleanIp }
+        val isNewDevice = existing.none {
+            it.ip == cleanIp ||
+                (normMac != null &&
+                    it.platform == TvPlatform.LG_WEBOS &&
+                    PairingStore.normalizeMac(it.macAddress) == normMac)
+        }
         if (isNewDevice && existing.isNotEmpty() && !billingManager.entitlement.value.hasProAccess) {
             openPaywall(showAllPlans = false)
             return
         }
-        val deviceName = name.trim().ifBlank { "Smart TV" }
-        val device = TvDevice(
-            id = "lg_$cleanIp",
-            name = deviceName,
-            ip = cleanIp,
-            macAddress = mac?.trim()?.takeIf { it.isNotBlank() },
-            platform = TvPlatform.LG_WEBOS,
-            formFactor = TvFormFactor.SMART_TV
-        )
-        pairingStore.saveDevice(device)
-        savedDevices.value = pairingStore.getSavedDevices()
-        connect(device)
+        showDevicePicker.value = false
+        val trimmedName = name.trim()
+        val device = if (existingDevice != null) {
+            val updated = existingDevice.copy(
+                name = if (trimmedName.isNotEmpty()) trimmedName else existingDevice.name,
+                macAddress = cleanMac ?: existingDevice.macAddress
+            )
+            pairingStore.saveDevice(updated)
+            savedDevices.value = pairingStore.getSavedDevices()
+            updated
+        } else {
+            TvDevice(
+                id = "lg_$cleanIp",
+                name = trimmedName.ifBlank { "Smart TV" },
+                ip = cleanIp,
+                macAddress = cleanMac,
+                platform = TvPlatform.LG_WEBOS,
+                formFactor = TvFormFactor.SMART_TV
+            )
+        }
+        if (cleanMac != null) {
+            connectOrWakeManual(device, tryWakeOnFailure = true)
+        } else if (existingDevice == null) {
+            connectOrWakeManual(device, tryWakeOnFailure = false)
+        } else {
+            connect(device)
+        }
         viewModelScope.launch {
             val info = YouTubeLoungeClient.fetchDialDeviceInfo(getApplication(), cleanIp)
             if (info != null) {
                 applyBrandForIp(cleanIp, info.brand, info.model)
             }
         }
+    }
+
+    private fun connectOrWakeManual(device: TvDevice, tryWakeOnFailure: Boolean = true) {
+        showDevicePicker.value = false
+        connectionJob?.cancel()
+        userDisconnected = false
+        lastConnectedDevice = device
+        activeDevice.value = device
+        loadSoundOutputRoles(device.id)
+        lastAutoSwitchedAppId = null
+        lastPlaybackAppId = null
+        lastTvKeyboardOpen = false
+        localMediaPlaybackState.value = MediaPlaybackState.IDLE
+        localNowPlaying.value = null to null
+        youtubeSearchJob?.cancel()
+        youtubeSearchJob = null
+        youtubeLoungeJob?.cancel()
+        youtubeLoungeJob = null
+        youtubeLoungeKey = null
+        resetYouTubeQueueState()
+        activeScreenTestPattern.value = null
+        screenTestBrowserSeen = false
+        screenTestStatus.value = null
+        pendingSessionRestore = true
+        controlMode.value = SessionModeResolver.initialModeBeforeConnect(
+            savedMode = pairingStore.getLastControlMode(device.id)
+        )
+        connectionJob = viewModelScope.launch {
+            lgWebOsController.connect(device)
+            if (!userDisconnected) {
+                val st = lgWebOsController.state.value
+                if (st.status == ConnectionStatus.ERROR && st.isHostUnreachable) {
+                    if (tryWakeOnFailure) {
+                        lgWebOsController.wake(device)
+                    } else {
+                        lgWebOsController.setWakeErrorStatus(
+                            device,
+                            AppLocaleManager.tr(
+                                ru = "ТВ по адресу ${device.ip} не найден и не добавлен. Проверьте IP-адрес, включите ТВ и убедитесь, что телефон в той же сети Wi-Fi. Чтобы включить выключенный ТВ, укажите его MAC-адрес.",
+                                en = "No TV found at ${device.ip} (not added). Check the IP address, turn the TV on, and make sure your phone is on the same Wi-Fi network. To wake a powered-off TV, enter its MAC address.",
+                                fr = "Aucune TV trouvée à l'adresse ${device.ip} (non ajoutée). Vérifiez l'IP, allumez la TV et vérifiez que vous êtes sur le même Wi-Fi. Pour allumer une TV éteinte, saisissez son adresse MAC.",
+                                es = "No se encontró ningún TV en ${device.ip} (no agregado). Revisa la IP, enciende el TV y asegúrate de estar en la misma red Wi-Fi. Para encender un TV apagado, ingresa su dirección MAC.",
+                                de = "Kein TV unter ${device.ip} gefunden (nicht hinzugefügt). Prüfe die IP, schalte den TV ein und stelle sicher, dass du im selben WLAN bist. Zum Einschalten per WoL gib die MAC-Adresse ein.",
+                                ar = "لم يتم العثور على تلفاز على العنوان ${device.ip} (لم تتم الإضافة). تحقق من IP وشغّل التلفاز وتأكد من الاتصال بنفس شبكة Wi-Fi. لتشغيل تلفاز مغلق، أدخل عنوان MAC.",
+                                zhHant = "找不到位於 ${device.ip} 的電視（未新增）。請檢查 IP 位址、開啟電視並確認位於相同 Wi-Fi 網路。若要喚醒已關機的電視，請輸入其 MAC 位址。",
+                                ko = "${device.ip}에서 TV를 찾을 수 없어 추가되지 않았습니다. IP 주소를 확인하고 TV를 켠 뒤 같은 Wi-Fi 네트워크인지 확인하세요. 꺼진 TV를 켜려면 MAC 주소를 입력하세요.",
+                                ja = "${device.ip} にテレビが見つからなかったため追加されませんでした。IP アドレスとテレビの電源、同じ Wi-Fi ネットワークか確認してください。電源オフのテレビを起動するには MAC アドレスを入力してください。"
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun hasSavedPairingKey(device: TvDevice): Boolean {
+        val key1 = pairingStore.getClientKey(device.id)?.trim()
+        val key2 = pairingStore.getClientKey("lg_${device.ip}")?.trim()
+        return !key1.isNullOrEmpty() || !key2.isNullOrEmpty()
     }
 
     private fun applyBrandForIp(ip: String, rawBrand: String?, modelName: String? = null) {
@@ -834,13 +930,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun openDevicePicker() {
+        showDevicePicker.value = true
+        scanDevices()
+    }
+
+    fun closeDevicePicker() {
+        showDevicePicker.value = false
+    }
+
     fun connect(device: TvDevice) {
         val existing = pairingStore.getSavedDevices()
-        val isNewDevice = existing.none { it.id == device.id || it.ip == device.ip }
+        val normMac = PairingStore.normalizeMac(device.macAddress)
+        val isNewDevice = existing.none {
+            it.id == device.id ||
+                it.ip == device.ip ||
+                (normMac != null &&
+                    it.platform == device.platform &&
+                    PairingStore.normalizeMac(it.macAddress) == normMac)
+        }
         if (isNewDevice && existing.isNotEmpty() && !billingManager.entitlement.value.hasProAccess) {
             openPaywall(showAllPlans = false)
             return
         }
+        showDevicePicker.value = false
         connectionJob?.cancel()
         userDisconnected = false
         lastConnectedDevice = device
@@ -873,6 +986,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun disconnect() {
+        showDevicePicker.value = false
         connectionJob?.cancel()
         connectionJob = null
         userDisconnected = true
@@ -920,6 +1034,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun wakeDevice(device: TvDevice) {
+        showDevicePicker.value = false
         connectionJob?.cancel()
         userDisconnected = false
         lastConnectedDevice = device
@@ -946,13 +1061,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         connectionJob = viewModelScope.launch {
             lgWebOsController.wake(device)
             if (!userDisconnected) {
-                tryRelocateAndReconnect(device)
+                val wakeError = lgWebOsController.state.value.statusMessage
+                tryRelocateAndReconnect(device, fallbackWakeError = wakeError)
             }
         }
     }
 
-    private suspend fun tryRelocateAndReconnect(device: TvDevice) {
+    private suspend fun tryRelocateAndReconnect(
+        device: TvDevice,
+        fallbackWakeError: String? = null
+    ) {
         if (device.platform != TvPlatform.LG_WEBOS) return
+        val isSavedDevice = pairingStore.getSavedDevices().any {
+            it.id == device.id || it.ip == device.ip
+        }
+        if (!isSavedDevice) return
         val currentState = lgWebOsController.state.value
         if (currentState.status != ConnectionStatus.ERROR || !currentState.isHostUnreachable) return
 
@@ -1007,7 +1130,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             loadSoundOutputRoles(migrated.id)
             lgWebOsController.connect(migrated)
         } else {
-            lgWebOsController.setHostUnreachableError(device)
+            val report = diagnosticsReport.value
+            val wifiOk = report?.wifiConnected ?: true
+            val vpnOff = !(report?.vpnActive ?: false)
+            val hasSavedIdentity = !device.macAddress.isNullOrBlank() ||
+                pairingStore.getClientKey(device.id) != null ||
+                pairingStore.getClientKey("lg_${device.ip}") != null
+            if (fallbackWakeError != null) {
+                lgWebOsController.setWakeErrorStatus(device, fallbackWakeError)
+            } else if (wifiOk && vpnOff && hasSavedIdentity) {
+                lgWebOsController.setStandbyStatus(device)
+            } else {
+                lgWebOsController.setHostUnreachableError(device)
+            }
         }
     }
 
@@ -2510,7 +2645,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val sleepTimerMode: SleepTimerMode?,
         val screenTestStatus: String?,
         val activeScreenTestPattern: ScreenTestPattern?,
-        val wolGuideDismissed: Boolean
+        val wolGuideDismissed: Boolean,
+        val showDevicePicker: Boolean
     )
 
     private data class MonetizationSlice(

@@ -158,6 +158,42 @@ class LgWebOsController(
         }
     }
 
+    fun setStandbyStatus(device: TvDevice) {
+        _state.update { current ->
+            current.copy(
+                device = device,
+                status = ConnectionStatus.DISCONNECTED,
+                isPowerOrStandbyHint = true,
+                isHostUnreachable = false,
+                tlsPinMismatchHost = null,
+                statusMessage = AppLocaleManager.tr(
+                    ru = "ТВ выключен · Нажмите ⏻, чтобы включить",
+                    en = "TV is off · Tap ⏻ to turn on",
+                    fr = "TV éteinte · Appuyez sur ⏻ pour allumer",
+                    es = "TV apagado · Pulsa ⏻ para encender",
+                    de = "TV ist aus · Tippe auf ⏻ zum Einschalten",
+                    ar = "التلفاز مغلق · اضغط ⏻ للتشغيل",
+                    zhHant = "電視已關機 · 點擊 ⏻ 開機",
+                    ko = "TV 꺼짐 · ⏻ 버튼을 눌러 켜세요",
+                    ja = "テレビはオフです · ⏻ を押してオンにする"
+                )
+            )
+        }
+    }
+
+    fun setWakeErrorStatus(device: TvDevice, message: String) {
+        _state.update { current ->
+            current.copy(
+                device = device,
+                status = ConnectionStatus.ERROR,
+                statusMessage = message,
+                isPowerOrStandbyHint = true,
+                isHostUnreachable = false,
+                tlsPinMismatchHost = null
+            )
+        }
+    }
+
     fun setHostUnreachableError(device: TvDevice) {
         _state.update { current ->
             current.copy(
@@ -566,7 +602,8 @@ class LgWebOsController(
                 device = device,
                 status = ConnectionStatus.ERROR,
                 statusMessage = finalMessage,
-                isPowerOrStandbyHint = true
+                isPowerOrStandbyHint = true,
+                isHostUnreachable = (mac != null || hasIr)
             )
         }
     }
