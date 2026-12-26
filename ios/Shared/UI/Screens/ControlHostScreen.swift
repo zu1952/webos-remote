@@ -254,7 +254,7 @@ struct ControlHostScreen: View {
                     .padding(12)
                     .background(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(isExplicitlyDisabled ? RemoteTheme.warning.opacity(0.15) : RemoteTheme.secondaryContainer.opacity(0.55))
+                            .fill(RemoteTheme.secondaryContainer.opacity(0.55))
                     )
                     .padding(.horizontal, 16)
                     .padding(.vertical, 4)
