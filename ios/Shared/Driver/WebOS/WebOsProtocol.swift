@@ -44,9 +44,9 @@ enum WebOsAudioOutputs {
                     es: "AUX 3,5 mm",
                     de: "AUX 3,5 mm",
                     ar: "AUX 3.5 مم",
-                    zhHant = "AUX 3.5 mm",
-                    ko = "AUX 3.5 mm",
-                    ja = "AUX 3.5 mm"
+                    zhHant: "AUX 3.5 mm",
+                    ko: "AUX 3.5 mm",
+                    ja: "AUX 3.5 mm"
                 )
             ),
             AudioOutputOption(id: "bt_soundbar", label: "Bluetooth"),
@@ -60,9 +60,9 @@ enum WebOsAudioOutputs {
                     es: "Óptico (Optical)",
                     de: "Optisch (Optical)",
                     ar: "بصري (Optical)",
-                    zhHant = "光纖 (Optical)",
+                    zhHant: "光纖 (Optical)",
                     ko: "광출력 (Optical)",
-                    ja = "光デジタル (Optical)"
+                    ja: "光デジタル (Optical)"
                 )
             ),
             AudioOutputOption(
@@ -74,9 +74,9 @@ enum WebOsAudioOutputs {
                     es: "Salida de línea (Line Out)",
                     de: "Line-Out",
                     ar: "مخرج خطي (Line Out)",
-                    zhHant = "線路輸出 (Line Out)",
-                    ko = "라인 출력 (Line Out)",
-                    ja = "ライン出力 (Line Out)"
+                    zhHant: "線路輸出 (Line Out)",
+                    ko: "라인 출력 (Line Out)",
+                    ja: "ライン出力 (Line Out)"
                 )
             ),
             AudioOutputOption(
@@ -88,9 +88,9 @@ enum WebOsAudioOutputs {
                     es: "Altavoces TV + AUX 3,5 mm",
                     de: "TV-Lautsprecher + AUX 3,5 mm",
                     ar: "سماعات التلفاز + AUX 3.5 مم",
-                    zhHant = "電視揚聲器 + AUX 3.5 mm",
-                    ko = "TV 스피커 + AUX 3.5 mm",
-                    ja = "テレビスピーカー + AUX 3.5 mm"
+                    zhHant: "電視揚聲器 + AUX 3.5 mm",
+                    ko: "TV 스피커 + AUX 3.5 mm",
+                    ja: "テレビスピーカー + AUX 3.5 mm"
                 )
             ),
             AudioOutputOption(
@@ -102,9 +102,9 @@ enum WebOsAudioOutputs {
                     es: "Altavoces TV + Óptico",
                     de: "TV-Lautsprecher + Optisch",
                     ar: "سماعات التلفاز + بصري",
-                    zhHant = "電視揚聲器 + 光纖",
-                    ko = "TV 스피커 + 광출력",
-                    ja = "テレビスピーカー + 光デジタル"
+                    zhHant: "電視揚聲器 + 光纖",
+                    ko: "TV 스피커 + 광출력",
+                    ja: "テレビスピーカー + 光デジタル"
                 )
             )
         ]

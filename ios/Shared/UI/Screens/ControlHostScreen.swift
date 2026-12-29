@@ -993,7 +993,7 @@ private struct AudioOutputConfigSheet: View {
                                     en: "Add mode",
                                     fr: "Ajouter un mode",
                                     es: "Añadir modo",
-                                    de = "Modus hinzufügen",
+                                    de: "Modus hinzufügen",
                                     ar: "إضافة وضع",
                                     zhHant: "新增模式",
                                     ko: "모드 추가",
