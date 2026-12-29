@@ -926,6 +926,12 @@ class LgWebOsController(
             }
         }
 
+        subscribe("ssap://audio/getSoundOutput") { payload ->
+            WebOsProtocol.parseSoundOutput(payload)?.let { output ->
+                _state.update { it.copy(soundOutput = output) }
+            }
+        }
+
         subscribe("ssap://com.webos.service.ime/registerRemoteKeyboard") { payload ->
             WebOsProtocol.parseKeyboardFocus(payload)?.let { focused ->
                 _state.update { it.copy(isKeyboardOpen = focused) }
@@ -1240,6 +1246,15 @@ class LgWebOsController(
     override suspend fun setMute(mute: Boolean) {
         runCatching {
             request("ssap://audio/setMute", JSONObject().put("mute", mute))
+        }
+    }
+
+    override suspend fun refreshSoundOutput() {
+        runCatching {
+            val outputPayload = request("ssap://audio/getSoundOutput")
+            WebOsProtocol.parseSoundOutput(outputPayload)?.let { output ->
+                _state.update { it.copy(soundOutput = output) }
+            }
         }
     }
 

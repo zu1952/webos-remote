@@ -18,6 +18,7 @@ protocol TvController: AnyObject {
     func setVolume(_ volume: Int) async
     func setMute(_ mute: Bool) async
     func setSoundOutput(_ output: String) async
+    func refreshSoundOutput() async
     func setSoundOutputWithFallback(primary: String, fallback: String?) async
 
     func sendText(_ text: String, replace: Bool) async
@@ -42,6 +43,7 @@ extension TvController {
     func playYouTubeVideo(_ videoId: String) async { await playYouTubeVideo(videoId, playlistId: nil) }
     func wake(device: TvDevice) async {}
     func setSoundOutput(_ output: String) async {}
+    func refreshSoundOutput() async {}
     func setSoundOutputWithFallback(primary: String, fallback: String? = nil) async {
         await setSoundOutput(primary)
     }

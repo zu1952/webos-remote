@@ -3,6 +3,7 @@ package com.remotecontrol.tv.driver.webos
 import com.remotecontrol.tv.core.brand.BrandConfig
 import com.remotecontrol.tv.core.i18n.AppLocaleManager
 import com.remotecontrol.tv.core.model.AudioOutputOption
+import com.remotecontrol.tv.core.model.AudioPresetLogic
 import com.remotecontrol.tv.core.model.MediaPlaybackState
 import com.remotecontrol.tv.core.model.RemoteKey
 import com.remotecontrol.tv.core.model.TvApp
@@ -46,13 +47,78 @@ object WebOsAudioOutputs {
                     ja = "テレビスピーカー"
                 )
             ),
-            AudioOutputOption("headphone", "AUX 3.5 mm"),
+            AudioOutputOption(
+                "headphone",
+                AppLocaleManager.tr(
+                    ru = "AUX 3.5 мм",
+                    en = "AUX 3.5 mm",
+                    fr = "AUX 3,5 mm",
+                    es = "AUX 3,5 mm",
+                    de = "AUX 3,5 mm",
+                    ar = "AUX 3.5 مم",
+                    zhHant = "AUX 3.5 mm",
+                    ko = "AUX 3.5 mm",
+                    ja = "AUX 3.5 mm"
+                )
+            ),
             AudioOutputOption("bt_soundbar", "Bluetooth"),
             AudioOutputOption("external_arc", "HDMI ARC"),
-            AudioOutputOption("external_optical", "Optical"),
-            AudioOutputOption("lineout", "Line Out"),
-            AudioOutputOption("tv_speaker_headphone", "TV Speaker + AUX 3.5 mm"),
-            AudioOutputOption("tv_external_speaker", "TV Speaker + Optical")
+            AudioOutputOption(
+                "external_optical",
+                AppLocaleManager.tr(
+                    ru = "Оптика (Optical)",
+                    en = "Optical",
+                    fr = "Optique (Optical)",
+                    es = "Óptico (Optical)",
+                    de = "Optisch (Optical)",
+                    ar = "بصري (Optical)",
+                    zhHant = "光纖 (Optical)",
+                    ko = "광출력 (Optical)",
+                    ja = "光デジタル (Optical)"
+                )
+            ),
+            AudioOutputOption(
+                "lineout",
+                AppLocaleManager.tr(
+                    ru = "Линейный выход (Line Out)",
+                    en = "Line Out",
+                    fr = "Sortie ligne (Line Out)",
+                    es = "Salida de línea (Line Out)",
+                    de = "Line-Out",
+                    ar = "مخرج خطي (Line Out)",
+                    zhHant = "線路輸出 (Line Out)",
+                    ko = "라인 출력 (Line Out)",
+                    ja = "ライン出力 (Line Out)"
+                )
+            ),
+            AudioOutputOption(
+                "tv_speaker_headphone",
+                AppLocaleManager.tr(
+                    ru = "Динамики ТВ + AUX 3.5 мм",
+                    en = "TV Speaker + AUX 3.5 mm",
+                    fr = "Haut-parleurs TV + AUX 3,5 mm",
+                    es = "Altavoces TV + AUX 3,5 mm",
+                    de = "TV-Lautsprecher + AUX 3,5 mm",
+                    ar = "سماعات التلفاز + AUX 3.5 مم",
+                    zhHant = "電視揚聲器 + AUX 3.5 mm",
+                    ko = "TV 스피커 + AUX 3.5 mm",
+                    ja = "テレビスピーカー + AUX 3.5 mm"
+                )
+            ),
+            AudioOutputOption(
+                "tv_external_speaker",
+                AppLocaleManager.tr(
+                    ru = "Динамики ТВ + Оптика",
+                    en = "TV Speaker + Optical",
+                    fr = "Haut-parleurs TV + Optique",
+                    es = "Altavoces TV + Óptico",
+                    de = "TV-Lautsprecher + Optisch",
+                    ar = "سماعات التلفاز + بصري",
+                    zhHant = "電視揚聲器 + 光纖",
+                    ko = "TV 스피커 + 광출력",
+                    ja = "テレビスピーカー + 光デジタル"
+                )
+            )
         )
 
     fun labelFor(id: String?): String {
@@ -69,7 +135,8 @@ object WebOsAudioOutputs {
                 ja = "不明"
             )
         }
-        return standardOptions.firstOrNull { it.id == id }?.label ?: id
+        return standardOptions.firstOrNull { it.id == id }?.label
+            ?: if (AudioPresetLogic.isBluetoothOutput(id)) "Bluetooth" else id
     }
 
     fun optionsIncluding(currentId: String?): List<AudioOutputOption> {
@@ -77,9 +144,10 @@ object WebOsAudioOutputs {
         if (currentId.isNullOrBlank() || current.any { it.id == currentId }) {
             return current
         }
-        return current + AudioOutputOption(
-            id = currentId,
-            label = AppLocaleManager.tr(
+        val extraLabel = if (AudioPresetLogic.isBluetoothOutput(currentId)) {
+            "Bluetooth ($currentId)"
+        } else {
+            AppLocaleManager.tr(
                 ru = "Выход ТВ ($currentId)",
                 en = "TV Output ($currentId)",
                 fr = "Sortie TV ($currentId)",
@@ -90,6 +158,10 @@ object WebOsAudioOutputs {
                 ko = "TV 출력 ($currentId)",
                 ja = "テレビ出力 ($currentId)"
             )
+        }
+        return current + AudioOutputOption(
+            id = currentId,
+            label = extraLabel
         )
     }
 }

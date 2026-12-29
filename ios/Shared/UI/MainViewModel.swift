@@ -1234,16 +1234,42 @@ final class MainViewModel: ObservableObject {
         return newId
     }
 
+    @discardableResult
+    func addAudioPresetForOutput(_ outputId: String) -> String {
+        let clean = outputId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty else { return "" }
+        if let existing = audioPresets.first(where: { $0.outputId == clean }) {
+            return existing.id
+        }
+        let template = AudioPresetLogic.suggestedTemplateForOutput(clean)
+        let deviceId = currentDeviceKeyId()
+        let newId = "preset_\(Int(Date().timeIntervalSince1970 * 1000))_\(Int.random(in: 100...999))"
+        let newPreset = AudioOutputPreset(
+            id: newId,
+            name: template.name,
+            icon: template.icon,
+            outputId: clean
+        )
+        audioPresets.append(newPreset)
+        pairingStore.saveAudioPresets(deviceId: deviceId, presets: audioPresets)
+        return newId
+    }
+
     func updateAudioPreset(
         id: String,
         name: String? = nil,
         icon: AudioPresetIcon? = nil,
         outputId: String? = nil
     ) {
-        guard let idx = audioPresets.firstIndex(where: { $0.id == id }) else { return }
-        if let name { audioPresets[idx].name = name }
-        if let icon { audioPresets[idx].icon = icon }
-        if let outputId { audioPresets[idx].outputId = outputId }
+        let updated = AudioPresetLogic.applyUpdate(
+            presets: audioPresets,
+            id: id,
+            name: name,
+            icon: icon,
+            outputId: outputId
+        )
+        guard updated != audioPresets else { return }
+        audioPresets = updated
         let deviceId = currentDeviceKeyId()
         pairingStore.saveAudioPresets(deviceId: deviceId, presets: audioPresets)
         if audioPresets.count >= 2 {
@@ -1264,6 +1290,9 @@ final class MainViewModel: ObservableObject {
     func setSoundOutputDialogVisible(_ visible: Bool) {
         if visible {
             presentControlSheet(.soundOutput)
+            Task { [weak self] in
+                await self?.lgWebOsController.refreshSoundOutput()
+            }
         } else {
             dismissControlSheet(.soundOutput)
         }

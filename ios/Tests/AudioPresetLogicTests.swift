@@ -63,4 +63,52 @@ final class AudioPresetLogicTests: XCTestCase {
         XCTAssertNil(AudioPresetLogic.fallbackOutputFor(presets: proWithBt, targetPreset: proWithBt[1]))
         XCTAssertTrue(AudioPresetLogic.shouldShowBluetoothBadge(preset: proWithBt[2], currentSoundOutput: "tv_speaker", isActivePreset: false))
     }
+
+    func testApplyUpdateAutoRenamesDefaultNameOnIconChange() {
+        let initial = [
+            AudioOutputPreset(id: "tv", name: AudioPresetLogic.defaultName(for: .tv), icon: .tv, outputId: "tv_speaker"),
+            AudioOutputPreset(id: "hp", name: AudioPresetLogic.defaultName(for: .headphones), icon: .headphones, outputId: "headphone")
+        ]
+        let updated = AudioPresetLogic.applyUpdate(presets: initial, id: "hp", icon: .speaker)
+        XCTAssertEqual(updated[1].icon, .speaker)
+        XCTAssertEqual(updated[1].name, AudioPresetLogic.defaultName(for: .speaker))
+        XCTAssertEqual(updated[0].name, initial[0].name)
+    }
+
+    func testApplyUpdatePreservesCustomNameOnIconChange() {
+        let initial = [
+            AudioOutputPreset(id: "tv", name: "TV", icon: .tv, outputId: "tv_speaker"),
+            AudioOutputPreset(id: "sp", name: "Bedroom Speakers", icon: .headphones, outputId: "headphone")
+        ]
+        let updated = AudioPresetLogic.applyUpdate(presets: initial, id: "sp", icon: .speaker)
+        XCTAssertEqual(updated[1].icon, .speaker)
+        XCTAssertEqual(updated[1].name, "Bedroom Speakers")
+    }
+
+    func testApplyUpdateSwapsOutputsWhenAssignedToAnotherPreset() {
+        let initial = [
+            AudioOutputPreset(id: "tv", name: "TV", icon: .tv, outputId: "tv_speaker"),
+            AudioOutputPreset(id: "sp", name: "Speakers", icon: .speaker, outputId: "headphone")
+        ]
+        let updated = AudioPresetLogic.applyUpdate(presets: initial, id: "sp", outputId: "tv_speaker")
+        XCTAssertEqual(updated[0].outputId, "headphone")
+        XCTAssertEqual(updated[1].outputId, "tv_speaker")
+    }
+
+    func testBluetoothOutputDoesNotMatchSpeakerRepurposedHeadphone() {
+        let presets = [
+            AudioOutputPreset(id: "tv", name: "TV", icon: .tv, outputId: "tv_speaker"),
+            AudioOutputPreset(id: "sp", name: "Speakers", icon: .speaker, outputId: "headphone")
+        ]
+        XCTAssertNil(AudioPresetLogic.matchingPresetIndex(presets: presets, currentSoundOutput: "bt_soundbar"))
+        XCTAssertNil(AudioPresetLogic.fallbackOutputFor(presets: presets, targetPreset: presets[1]))
+    }
+
+    func testIsBluetoothOutputMatchesKnownIds() {
+        XCTAssertTrue(AudioPresetLogic.isBluetoothOutput("bt_soundbar"))
+        XCTAssertTrue(AudioPresetLogic.isBluetoothOutput("bluetooth"))
+        XCTAssertTrue(AudioPresetLogic.isBluetoothOutput("bt_headphone"))
+        XCTAssertFalse(AudioPresetLogic.isBluetoothOutput("headphone"))
+        XCTAssertFalse(AudioPresetLogic.isBluetoothOutput("tv_speaker"))
+    }
 }

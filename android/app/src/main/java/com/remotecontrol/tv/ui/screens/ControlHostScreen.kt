@@ -18,12 +18,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.VolumeDown
@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -133,6 +134,7 @@ fun ControlHostScreen(
     onUpdateSoundOutputRole: (isPersonal: Boolean, outputId: String) -> Unit,
     onActivateSoundOutput: (outputId: String) -> Unit = {},
     onAddAudioPreset: (AudioPresetTemplate) -> String = { "" },
+    onAddAudioPresetForOutput: (String) -> String = { "" },
     onUpdateAudioPreset: (id: String, name: String?, icon: AudioPresetIcon?, outputId: String?) -> Unit = { _, _, _, _ -> },
     onDeleteAudioPreset: (id: String) -> Unit = {},
     onSendText: (String) -> Unit,
@@ -610,6 +612,7 @@ fun ControlHostScreen(
             presets = state.audioPresets,
             onActivateOutput = onActivateSoundOutput,
             onAddPreset = onAddAudioPreset,
+            onAddPresetForOutput = onAddAudioPresetForOutput,
             onUpdatePreset = onUpdateAudioPreset,
             onDeletePreset = onDeleteAudioPreset,
             onDismiss = onCloseSoundOutputConfig
@@ -916,6 +919,7 @@ private fun AudioOutputConfigDialog(
     presets: List<AudioOutputPreset>,
     onActivateOutput: (outputId: String) -> Unit,
     onAddPreset: (AudioPresetTemplate) -> String,
+    onAddPresetForOutput: (outputId: String) -> String = { "" },
     onUpdatePreset: (id: String, name: String?, icon: AudioPresetIcon?, outputId: String?) -> Unit,
     onDeletePreset: (id: String) -> Unit,
     onDismiss: () -> Unit
@@ -923,116 +927,323 @@ private fun AudioOutputConfigDialog(
     val safePresets = remember(presets) {
         presets.ifEmpty { AudioPresetLogic.defaultPresets() }
     }
-    var selectedPresetId by remember {
-        mutableStateOf(
-            safePresets.firstOrNull { it.outputId == currentSoundOutput }?.id
-                ?: safePresets.first().id
-        )
-    }
+    var editingPresetId by remember { mutableStateOf<String?>(null) }
     var showAddMenu by remember { mutableStateOf(false) }
 
-    val selectedPreset = safePresets.firstOrNull { it.id == selectedPresetId } ?: safePresets.first()
+    val editingPreset = editingPresetId?.let { id ->
+        safePresets.firstOrNull { it.id == id }
+    }
+    if (editingPresetId != null && editingPreset == null) {
+        editingPresetId = null
+    }
+
     val options = remember(currentSoundOutput) { WebOsAudioOutputs.optionsIncluding(currentSoundOutput) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.audio_config_title)) },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 460.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                // Scrollable tabs + Add button
+        title = {
+            if (editingPreset == null) {
+                Text(stringResource(R.string.audio_config_title))
+            } else {
                 Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    IconButton(
+                        onClick = { editingPresetId = null },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = AppLocaleManager.tr(
+                                ru = "Назад",
+                                en = "Back",
+                                fr = "Retour",
+                                es = "Atrás",
+                                de = "Zurück",
+                                ar = "رجوع",
+                                zhHant = "返回",
+                                ko = "뒤로",
+                                ja = "戻る"
+                            )
+                        )
+                    }
+                    Text(
+                        AppLocaleManager.tr(
+                            ru = "Настройка режима",
+                            en = "Edit mode",
+                            fr = "Modifier le mode",
+                            es = "Editar modo",
+                            de = "Modus bearbeiten",
+                            ar = "تعديل الوضع",
+                            zhHant = "編輯模式",
+                            ko = "모드 편집",
+                            ja = "モードを編集"
+                        )
+                    )
+                }
+            }
+        },
+        text = {
+            if (editingPreset == null) {
+                // Step 1: Mode List
+                val matchedIdx = AudioPresetLogic.matchingPresetIndex(safePresets, currentSoundOutput)
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .heightIn(max = 460.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    safePresets.forEach { preset ->
-                        val isTabSelected = preset.id == selectedPreset.id
-                        val isLive = preset.outputId == currentSoundOutput
+                    Text(
+                        text = AppLocaleManager.tr(
+                            ru = "Нажатие на кнопку звука переключает режимы по кругу. Нажмите на режим, чтобы включить его сейчас.",
+                            en = "Tapping the audio button cycles through these modes. Tap a mode to activate it now.",
+                            fr = "Appuyer sur le bouton audio fait défiler ces modes. Touchez un mode pour l'activer.",
+                            es = "Al pulsar el botón de audio se alternan estos modos. Toca uno para activarlo.",
+                            de = "Tippen auf die Audio-Taste wechselt zwischen diesen Modi. Tippe zum Aktivieren.",
+                            ar = "الضغط على زر الصوت يبدّل بين هذه الأوضاع. انقر على وضع لتفعيله الآن.",
+                            zhHant = "點擊音訊按鈕會循環切換這些模式。點擊模式可立即啟用。",
+                            ko = "오디오 버튼을 누르면 이 모드들이 순환 전환됩니다. 탭하여 바로 활성화하세요.",
+                            ja = "音声ボタンをタップするとモードが切り替わります。タップして今すぐ有効化できます。"
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    if (!currentSoundOutput.isNullOrBlank() && matchedIdx < 0) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = if (isTabSelected) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceVariant
-                            },
+                            color = Color(0xFF22C55E).copy(alpha = 0.14f),
                             modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { selectedPresetId = preset.id }
+                                .fillMaxWidth()
+                                .border(
+                                    1.dp,
+                                    Color(0xFF22C55E).copy(alpha = 0.45f),
+                                    RoundedCornerShape(12.dp)
+                                )
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 10.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(
-                                    imageVector = audioPresetIconVector(preset, currentSoundOutput, isLive),
-                                    contentDescription = null,
-                                    tint = if (isTabSelected) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                    modifier = Modifier.size(18.dp)
+                                Box(
+                                    modifier = Modifier
+                                        .size(8.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFF22C55E))
                                 )
-                                Text(
-                                    text = preset.name,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    color = if (isTabSelected) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    }
-                                )
-                                if (isLive) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(7.dp)
-                                            .clip(CircleShape)
-                                            .background(Color(0xFF22C55E))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = AppLocaleManager.tr(
+                                            ru = "Сейчас на ТВ: ${WebOsAudioOutputs.labelFor(currentSoundOutput)}",
+                                            en = "Active on TV: ${WebOsAudioOutputs.labelFor(currentSoundOutput)}",
+                                            fr = "Actif sur la TV : ${WebOsAudioOutputs.labelFor(currentSoundOutput)}",
+                                            es = "Activo en TV: ${WebOsAudioOutputs.labelFor(currentSoundOutput)}",
+                                            de = "Auf TV aktiv: ${WebOsAudioOutputs.labelFor(currentSoundOutput)}",
+                                            ar = "نشط على التلفاز: ${WebOsAudioOutputs.labelFor(currentSoundOutput)}",
+                                            zhHant = "電視目前輸出：${WebOsAudioOutputs.labelFor(currentSoundOutput)}",
+                                            ko = "TV 현재 출력: ${WebOsAudioOutputs.labelFor(currentSoundOutput)}",
+                                            ja = "テレビの現在の出力：${WebOsAudioOutputs.labelFor(currentSoundOutput)}"
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = AppLocaleManager.tr(
+                                            ru = "Этот выход ещё не добавлен в кнопку",
+                                            en = "This output is not on the button yet",
+                                            fr = "Cette sortie n'est pas encore sur le bouton",
+                                            es = "Esta salida aún no está en el botón",
+                                            de = "Dieser Ausgang ist noch nicht auf der Taste",
+                                            ar = "هذا المخرج غير مضاف للزر بعد",
+                                            zhHant = "此輸出尚未加入按鈕",
+                                            ko = "이 출력은 아직 버튼에 없습니다",
+                                            ja = "この出力はまだボタンに追加されていません"
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                TextButton(
+                                    onClick = { onAddPresetForOutput(currentSoundOutput) }
+                                ) {
+                                    Text(
+                                        text = AppLocaleManager.tr(
+                                            ru = "+ Добавить",
+                                            en = "+ Add",
+                                            fr = "+ Ajouter",
+                                            es = "+ Añadir",
+                                            de = "+ Hinzu",
+                                            ar = "+ إضافة",
+                                            zhHant = "+ 新增",
+                                            ko = "+ 추가",
+                                            ja = "+ 追加"
+                                        ),
+                                        fontWeight = FontWeight.SemiBold
                                     )
                                 }
                             }
                         }
                     }
 
-                    Box {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { showAddMenu = true }
-                        ) {
-                            Box(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                contentAlignment = Alignment.Center
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        safePresets.forEachIndexed { index, preset ->
+                            val isLive = index == matchedIdx
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (isLive) {
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceVariant
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .then(
+                                        if (isLive) {
+                                            Modifier.border(
+                                                1.dp,
+                                                MaterialTheme.colorScheme.primary,
+                                                RoundedCornerShape(14.dp)
+                                            )
+                                        } else {
+                                            Modifier
+                                        }
+                                    )
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Add,
-                                    contentDescription = AppLocaleManager.tr(
-                                        ru = "Добавить вкладку",
-                                        en = "Add tab",
-                                        fr = "Ajouter un onglet",
-                                        es = "Añadir pestaña",
-                                        de = "Tab hinzufügen",
-                                        ar = "إضافة تبويب",
-                                        zhHant = "新增分頁",
-                                        ko = "탭 추가",
-                                        ja = "タブを追加"
-                                    ),
-                                    modifier = Modifier.size(18.dp)
-                                )
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = 10.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .clickable { onActivateOutput(preset.outputId) }
+                                            .padding(vertical = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(40.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(
+                                                    if (isLive) {
+                                                        MaterialTheme.colorScheme.primaryContainer
+                                                    } else {
+                                                        MaterialTheme.colorScheme.surface
+                                                    }
+                                                ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = audioPresetIconVector(preset, currentSoundOutput, isLive),
+                                                contentDescription = null,
+                                                tint = if (isLive) {
+                                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                },
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
+
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Text(
+                                                    text = preset.name,
+                                                    style = MaterialTheme.typography.bodyLarge,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f, fill = false)
+                                                )
+                                                if (isLive) {
+                                                    Surface(
+                                                        shape = RoundedCornerShape(8.dp),
+                                                        color = Color(0xFF22C55E).copy(alpha = 0.2f)
+                                                    ) {
+                                                        Text(
+                                                            text = stringResource(R.string.audio_now_badge),
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            fontWeight = FontWeight.SemiBold,
+                                                            color = Color(0xFF15803D),
+                                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                            Text(
+                                                text = WebOsAudioOutputs.labelFor(preset.outputId),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+
+                                    IconButton(
+                                        onClick = { editingPresetId = preset.id }
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Edit,
+                                            contentDescription = AppLocaleManager.tr(
+                                                ru = "Изменить",
+                                                en = "Edit",
+                                                fr = "Modifier",
+                                                es = "Editar",
+                                                de = "Bearbeiten",
+                                                ar = "تعديل",
+                                                zhHant = "編輯",
+                                                ko = "편집",
+                                                ja = "編集"
+                                            ),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
                             }
+                        }
+                    }
+
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(
+                            onClick = { showAddMenu = true },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                AppLocaleManager.tr(
+                                    ru = "Добавить режим",
+                                    en = "Add mode",
+                                    fr = "Ajouter un mode",
+                                    es = "Añadir modo",
+                                    de = "Modus hinzufügen",
+                                    ar = "إضافة وضع",
+                                    zhHant = "新增模式",
+                                    ko = "모드 추가",
+                                    ja = "モードを追加"
+                                )
+                            )
                         }
                         DropdownMenu(
                             expanded = showAddMenu,
@@ -1052,7 +1263,7 @@ private fun AudioOutputConfigDialog(
                                         showAddMenu = false
                                         val newId = onAddPreset(template)
                                         if (newId.isNotEmpty()) {
-                                            selectedPresetId = newId
+                                            editingPresetId = newId
                                         }
                                     }
                                 )
@@ -1060,197 +1271,274 @@ private fun AudioOutputConfigDialog(
                         }
                     }
                 }
-
-                // Editable name + Delete button
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+            } else {
+                // Step 2: Mode Editor
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 460.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    OutlinedTextField(
-                        value = selectedPreset.name,
-                        onValueChange = { newName ->
-                            onUpdatePreset(selectedPreset.id, newName, null, null)
-                        },
-                        label = {
-                            Text(
-                                AppLocaleManager.tr(
-                                    ru = "Название вкладки",
-                                    en = "Tab name",
-                                    fr = "Nom de l'onglet",
-                                    es = "Nombre de pestaña",
-                                    de = "Tab-Name",
-                                    ar = "اسم التبويب",
-                                    zhHant = "分頁名稱",
-                                    ko = "탭 이름",
-                                    ja = "タブ名"
-                                )
-                            )
-                        },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (safePresets.size > AudioPresetLogic.MIN_PRESETS) {
-                        IconButton(
-                            onClick = {
-                                val nextSelection = safePresets.firstOrNull { it.id != selectedPreset.id }?.id
-                                onDeletePreset(selectedPreset.id)
-                                if (nextSelection != null) {
-                                    selectedPresetId = nextSelection
+                    // Section 1: Device type (2x3 grid with labels)
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = AppLocaleManager.tr(
+                                ru = "Устройство",
+                                en = "Device",
+                                fr = "Appareil",
+                                es = "Dispositivo",
+                                de = "Gerät",
+                                ar = "الجهاز",
+                                zhHant = "裝置",
+                                ko = "기기",
+                                ja = "デバイス"
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            AudioPresetIcon.entries.chunked(3).forEach { rowIcons ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    rowIcons.forEach { iconOption ->
+                                        val isIconSelected = editingPreset.icon == iconOption
+                                        Surface(
+                                            shape = RoundedCornerShape(10.dp),
+                                            color = if (isIconSelected) {
+                                                MaterialTheme.colorScheme.primaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.surfaceVariant
+                                            },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .then(
+                                                    if (isIconSelected) {
+                                                        Modifier.border(
+                                                            1.5.dp,
+                                                            MaterialTheme.colorScheme.primary,
+                                                            RoundedCornerShape(10.dp)
+                                                        )
+                                                    } else {
+                                                        Modifier
+                                                    }
+                                                )
+                                                .clickable {
+                                                    onUpdatePreset(editingPreset.id, null, iconOption, null)
+                                                }
+                                        ) {
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 4.dp, vertical = 8.dp),
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = audioPresetIconVector(iconOption),
+                                                    contentDescription = AudioPresetLogic.defaultNameFor(iconOption),
+                                                    tint = if (isIconSelected) {
+                                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                                    } else {
+                                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                                    },
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                                Text(
+                                                    text = AudioPresetLogic.defaultNameFor(iconOption),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    color = if (isIconSelected) {
+                                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                                    } else {
+                                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
+                        }
+                    }
+
+                    // Section 2: Name
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = AppLocaleManager.tr(
+                                ru = "Название",
+                                en = "Name",
+                                fr = "Nom",
+                                es = "Nombre",
+                                de = "Name",
+                                ar = "الاسم",
+                                zhHant = "名稱",
+                                ko = "이름",
+                                ja = "名前"
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        OutlinedTextField(
+                            value = editingPreset.name,
+                            onValueChange = { newName ->
+                                onUpdatePreset(editingPreset.id, newName, null, null)
+                            },
+                            singleLine = true,
+                            trailingIcon = {
+                                if (editingPreset.name.isNotEmpty()) {
+                                    IconButton(
+                                        onClick = { onUpdatePreset(editingPreset.id, "", null, null) }
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    // Section 3: TV Audio Output
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = AppLocaleManager.tr(
+                                ru = "Выход звука на ТВ",
+                                en = "TV Audio Output",
+                                fr = "Sortie audio TV",
+                                es = "Salida de audio del TV",
+                                de = "TV-Audioausgang",
+                                ar = "مخرج صوت التلفاز",
+                                zhHant = "電視音訊輸出",
+                                ko = "TV 오디오 출력",
+                                ja = "テレビの音声出力"
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 2.dp)
+                        )
+                        options.forEach { option ->
+                            val isSelectedForTab = option.id == editingPreset.outputId
+                            val isLiveOnTv = option.id == currentSoundOutput
+                            val otherPreset = safePresets.firstOrNull {
+                                it.id != editingPreset.id && it.outputId == option.id
+                            }
+
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (isSelectedForTab) {
+                                    MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
+                                } else {
+                                    Color.Transparent
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable {
+                                        onUpdatePreset(editingPreset.id, null, null, option.id)
+                                    }
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    RadioButton(
+                                        selected = isSelectedForTab,
+                                        onClick = {
+                                            onUpdatePreset(editingPreset.id, null, null, option.id)
+                                        }
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = option.label,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = if (isSelectedForTab) FontWeight.SemiBold else FontWeight.Normal
+                                        )
+                                        if (otherPreset != null) {
+                                            Text(
+                                                text = stringResource(R.string.audio_other_role_hint, otherPreset.name),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                    if (isLiveOnTv) {
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = Color(0xFF22C55E).copy(alpha = 0.2f),
+                                            modifier = Modifier.padding(end = 6.dp)
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.audio_now_badge),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = Color(0xFF15803D),
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Delete action
+                    if (safePresets.size > AudioPresetLogic.MIN_PRESETS) {
+                        TextButton(
+                            onClick = {
+                                onDeletePreset(editingPreset.id)
+                                editingPresetId = null
+                            },
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = stringResource(R.string.action_delete),
-                                tint = MaterialTheme.colorScheme.error
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(18.dp)
                             )
-                        }
-                    }
-                }
-
-                // Compact icon picker row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    AudioPresetIcon.entries.forEach { iconOption ->
-                        val isIconSelected = selectedPreset.icon == iconOption
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (isIconSelected) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceVariant
-                            },
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .then(
-                                    if (isIconSelected) {
-                                        Modifier.border(
-                                            1.5.dp,
-                                            MaterialTheme.colorScheme.primary,
-                                            RoundedCornerShape(10.dp)
-                                        )
-                                    } else {
-                                        Modifier
-                                    }
-                                )
-                                .clickable {
-                                    onUpdatePreset(selectedPreset.id, null, iconOption, null)
-                                }
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = audioPresetIconVector(iconOption),
-                                    contentDescription = iconOption.name,
-                                    tint = if (isIconSelected) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-
-                if (selectedPreset.outputId != currentSoundOutput) {
-                    OutlinedButton(
-                        onClick = { onActivateOutput(selectedPreset.outputId) },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            AppLocaleManager.tr(
-                                ru = "Включить «${selectedPreset.name}» на ТВ",
-                                en = "Activate \"${selectedPreset.name}\" on TV",
-                                fr = "Activer « ${selectedPreset.name} » sur la TV",
-                                es = "Activar \"${selectedPreset.name}\" en el TV",
-                                de = "„${selectedPreset.name}“ auf TV aktivieren",
-                                ar = "تفعيل \"${selectedPreset.name}\" على التلفاز",
-                                zhHant = "在電視上啟用「${selectedPreset.name}」",
-                                ko = "TV에서 '${selectedPreset.name}' 활성화",
-                                ja = "テレビで「${selectedPreset.name}」を有効化"
-                            ),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    options.forEach { option ->
-                        val isSelectedForTab = option.id == selectedPreset.outputId
-                        val isLiveOnTv = option.id == currentSoundOutput
-                        val otherPreset = safePresets.firstOrNull {
-                            it.id != selectedPreset.id && it.outputId == option.id
-                        }
-
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (isSelectedForTab) {
-                                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
-                            } else {
-                                Color.Transparent
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable {
-                                    onUpdatePreset(selectedPreset.id, null, null, option.id)
-                                }
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 6.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(
-                                    selected = isSelectedForTab,
-                                    onClick = {
-                                        onUpdatePreset(selectedPreset.id, null, null, option.id)
-                                    }
-                                )
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = option.label,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = if (isSelectedForTab) FontWeight.SemiBold else FontWeight.Normal
-                                    )
-                                    if (otherPreset != null) {
-                                        Text(
-                                            text = stringResource(R.string.audio_other_role_hint, otherPreset.name),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                                if (isLiveOnTv) {
-                                    Surface(
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = Color(0xFF22C55E).copy(alpha = 0.2f),
-                                        modifier = Modifier.padding(end = 6.dp)
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.audio_now_badge),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = Color(0xFF15803D),
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                        )
-                                    }
-                                }
-                            }
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = AppLocaleManager.tr(
+                                    ru = "Удалить режим",
+                                    en = "Delete mode",
+                                    fr = "Supprimer le mode",
+                                    es = "Eliminar modo",
+                                    de = "Modus löschen",
+                                    ar = "حذف الوضع",
+                                    zhHant = "刪除模式",
+                                    ko = "모드 삭제",
+                                    ja = "モードを削除"
+                                ),
+                                color = MaterialTheme.colorScheme.error
+                            )
                         }
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = {
+                    if (editingPreset != null) {
+                        editingPresetId = null
+                    } else {
+                        onDismiss()
+                    }
+                }
+            ) {
                 Text(stringResource(R.string.action_done))
             }
         }

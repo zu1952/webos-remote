@@ -132,6 +132,8 @@ struct AudioOutputPreset: Identifiable, Codable, Equatable {
 }
 
 enum AudioPresetTemplate: String, CaseIterable, Identifiable {
+    case bluetoothHeadphones
+    case wiredHeadphones
     case soundbar
     case homeTheater
     case speaker
@@ -141,6 +143,7 @@ enum AudioPresetTemplate: String, CaseIterable, Identifiable {
 
     var icon: AudioPresetIcon {
         switch self {
+        case .bluetoothHeadphones, .wiredHeadphones: return .headphones
         case .soundbar: return .soundbar
         case .homeTheater: return .homeTheater
         case .speaker: return .speaker
@@ -150,6 +153,8 @@ enum AudioPresetTemplate: String, CaseIterable, Identifiable {
 
     var defaultOutputId: String {
         switch self {
+        case .bluetoothHeadphones: return "bt_soundbar"
+        case .wiredHeadphones: return "headphone"
         case .soundbar: return "external_arc"
         case .homeTheater: return "external_optical"
         case .speaker: return "headphone"
@@ -159,6 +164,30 @@ enum AudioPresetTemplate: String, CaseIterable, Identifiable {
 
     var defaultName: String {
         switch self {
+        case .bluetoothHeadphones:
+            return AppLocaleManager.tr(
+                ru: "Bluetooth-наушники",
+                en: "Bluetooth Headphones",
+                fr: "Casque Bluetooth",
+                es: "Auriculares Bluetooth",
+                de: "Bluetooth-Kopfhörer",
+                ar: "سماعات بلوتوث",
+                zhHant: "藍牙耳機",
+                ko: "블루투스 헤드폰",
+                ja: "Bluetoothヘッドホン"
+            )
+        case .wiredHeadphones:
+            return AppLocaleManager.tr(
+                ru: "Наушники (AUX 3.5 мм)",
+                en: "Headphones (AUX 3.5 mm)",
+                fr: "Casque (AUX 3,5 mm)",
+                es: "Auriculares (AUX 3,5 mm)",
+                de: "Kopfhörer (AUX 3,5 mm)",
+                ar: "سماعات (AUX 3.5 مم)",
+                zhHant: "耳機 (AUX 3.5 mm)",
+                ko: "헤드폰 (AUX 3.5 mm)",
+                ja: "ヘッドホン (AUX 3.5 mm)"
+            )
         case .soundbar:
             return AppLocaleManager.tr(
                 ru: "Саундбар",
@@ -230,6 +259,90 @@ enum AudioPresetLogic {
         )
     }
 
+    static func defaultName(for icon: AudioPresetIcon) -> String {
+        switch icon {
+        case .tv: return defaultTvName
+        case .headphones: return defaultHeadphonesName
+        case .soundbar: return AudioPresetTemplate.soundbar.defaultName
+        case .homeTheater:
+            return AppLocaleManager.tr(
+                ru: "Кинотеатр",
+                en: "Home Theater",
+                fr: "Home cinéma",
+                es: "Cine en casa",
+                de: "Heimkino",
+                ar: "مسرح منزلي",
+                zhHant: "家庭劇院",
+                ko: "홈시어터",
+                ja: "ホームシアター"
+            )
+        case .speaker: return AudioPresetTemplate.speaker.defaultName
+        case .custom:
+            return AppLocaleManager.tr(
+                ru: "Другое",
+                en: "Other",
+                fr: "Autre",
+                es: "Otro",
+                de: "Andere",
+                ar: "أخرى",
+                zhHant: "其他",
+                ko: "기타",
+                ja: "その他"
+            )
+        }
+    }
+
+    static func resolvedNameOnIconChange(
+        currentName: String,
+        previousIcon: AudioPresetIcon,
+        newIcon: AudioPresetIcon
+    ) -> String {
+        let trimmed = currentName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let knownDefaults = AudioPresetIcon.allCases.map { defaultName(for: $0) }
+            + AudioPresetTemplate.allCases.map { $0.defaultName }
+            + [defaultName(for: previousIcon)]
+        if trimmed.isEmpty || knownDefaults.contains(where: { $0.caseInsensitiveCompare(trimmed) == .orderedSame }) {
+            return defaultName(for: newIcon)
+        }
+        return currentName
+    }
+
+    static func applyUpdate(
+        presets: [AudioOutputPreset],
+        id: String,
+        name: String? = nil,
+        icon: AudioPresetIcon? = nil,
+        outputId: String? = nil
+    ) -> [AudioOutputPreset] {
+        guard let targetIdx = presets.firstIndex(where: { $0.id == id }) else {
+            return presets
+        }
+        var updated = presets
+        let oldPreset = presets[targetIdx]
+        let nextIcon = icon ?? oldPreset.icon
+        let nextName: String
+        if let name {
+            nextName = name
+        } else if let icon, icon != oldPreset.icon {
+            nextName = resolvedNameOnIconChange(
+                currentName: oldPreset.name,
+                previousIcon: oldPreset.icon,
+                newIcon: icon
+            )
+        } else {
+            nextName = oldPreset.name
+        }
+        let nextOutputId = outputId ?? oldPreset.outputId
+        if let outputId, outputId != oldPreset.outputId,
+           let otherIdx = presets.firstIndex(where: { $0.id != id && $0.outputId == outputId }) {
+            updated[otherIdx].outputId = oldPreset.outputId
+        }
+        updated[targetIdx].name = nextName
+        updated[targetIdx].icon = nextIcon
+        updated[targetIdx].outputId = nextOutputId
+        return updated
+    }
+
     static func defaultPresets(
         tvOutputId: String = "tv_speaker",
         headphonesOutputId: String = "headphone"
@@ -240,6 +353,30 @@ enum AudioPresetLogic {
         ]
     }
 
+    static func isBluetoothOutput(_ outputId: String?) -> Bool {
+        guard let norm = outputId?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+              !norm.isEmpty else { return false }
+        return norm == "bt_soundbar" || norm == "bluetooth" || norm.hasPrefix("bt_") || norm.contains("bluetooth")
+    }
+
+    static func suggestedTemplateForOutput(_ outputId: String) -> (icon: AudioPresetIcon, name: String) {
+        if isBluetoothOutput(outputId) {
+            return (.headphones, AudioPresetTemplate.bluetoothHeadphones.defaultName)
+        }
+        switch outputId {
+        case "headphone":
+            return (.headphones, defaultHeadphonesName)
+        case "tv_speaker":
+            return (.tv, defaultTvName)
+        case "external_arc":
+            return (.soundbar, AudioPresetTemplate.soundbar.defaultName)
+        case "external_optical":
+            return (.homeTheater, defaultName(for: .homeTheater))
+        default:
+            return (.custom, defaultName(for: .custom))
+        }
+    }
+
     static func matchingPresetIndex(
         presets: [AudioOutputPreset],
         currentSoundOutput: String?
@@ -248,8 +385,11 @@ enum AudioPresetLogic {
         if let exact = presets.firstIndex(where: { $0.outputId == currentSoundOutput }) {
             return exact
         }
-        if currentSoundOutput == "bt_soundbar" {
-            return presets.firstIndex(where: { $0.outputId == "headphone" })
+        if isBluetoothOutput(currentSoundOutput) {
+            if let btIdx = presets.firstIndex(where: { isBluetoothOutput($0.outputId) }) {
+                return btIdx
+            }
+            return presets.firstIndex(where: { $0.outputId == "headphone" && $0.icon == .headphones })
         }
         return nil
     }
@@ -258,8 +398,8 @@ enum AudioPresetLogic {
         presets: [AudioOutputPreset],
         targetPreset: AudioOutputPreset
     ) -> String? {
-        guard targetPreset.outputId == "headphone" else { return nil }
-        let hasExplicitBluetooth = presets.contains { $0.outputId == "bt_soundbar" }
+        guard targetPreset.outputId == "headphone", targetPreset.icon == .headphones else { return nil }
+        let hasExplicitBluetooth = presets.contains { isBluetoothOutput($0.outputId) }
         return hasExplicitBluetooth ? nil : "bt_soundbar"
     }
 
@@ -269,7 +409,7 @@ enum AudioPresetLogic {
         isActivePreset: Bool
     ) -> Bool {
         guard preset.icon == .headphones else { return false }
-        return preset.outputId == "bt_soundbar" || (isActivePreset && currentSoundOutput == "bt_soundbar")
+        return isBluetoothOutput(preset.outputId) || (isActivePreset && isBluetoothOutput(currentSoundOutput))
     }
 
     static func cycleNextPreset(

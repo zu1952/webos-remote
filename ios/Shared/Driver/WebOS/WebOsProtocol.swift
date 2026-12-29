@@ -35,13 +35,78 @@ enum WebOsAudioOutputs {
                     ja: "テレビスピーカー"
                 )
             ),
-            AudioOutputOption(id: "headphone", label: "AUX 3.5 mm"),
+            AudioOutputOption(
+                id: "headphone",
+                label: AppLocaleManager.tr(
+                    ru: "AUX 3.5 мм",
+                    en: "AUX 3.5 mm",
+                    fr: "AUX 3,5 mm",
+                    es: "AUX 3,5 mm",
+                    de: "AUX 3,5 mm",
+                    ar: "AUX 3.5 مم",
+                    zhHant = "AUX 3.5 mm",
+                    ko = "AUX 3.5 mm",
+                    ja = "AUX 3.5 mm"
+                )
+            ),
             AudioOutputOption(id: "bt_soundbar", label: "Bluetooth"),
             AudioOutputOption(id: "external_arc", label: "HDMI ARC"),
-            AudioOutputOption(id: "external_optical", label: "Optical"),
-            AudioOutputOption(id: "lineout", label: "Line Out"),
-            AudioOutputOption(id: "tv_speaker_headphone", label: "TV Speaker + AUX 3.5 mm"),
-            AudioOutputOption(id: "tv_external_speaker", label: "TV Speaker + Optical")
+            AudioOutputOption(
+                id: "external_optical",
+                label: AppLocaleManager.tr(
+                    ru: "Оптика (Optical)",
+                    en: "Optical",
+                    fr: "Optique (Optical)",
+                    es: "Óptico (Optical)",
+                    de: "Optisch (Optical)",
+                    ar: "بصري (Optical)",
+                    zhHant = "光纖 (Optical)",
+                    ko: "광출력 (Optical)",
+                    ja = "光デジタル (Optical)"
+                )
+            ),
+            AudioOutputOption(
+                id: "lineout",
+                label: AppLocaleManager.tr(
+                    ru: "Линейный выход (Line Out)",
+                    en: "Line Out",
+                    fr: "Sortie ligne (Line Out)",
+                    es: "Salida de línea (Line Out)",
+                    de: "Line-Out",
+                    ar: "مخرج خطي (Line Out)",
+                    zhHant = "線路輸出 (Line Out)",
+                    ko = "라인 출력 (Line Out)",
+                    ja = "ライン出力 (Line Out)"
+                )
+            ),
+            AudioOutputOption(
+                id: "tv_speaker_headphone",
+                label: AppLocaleManager.tr(
+                    ru: "Динамики ТВ + AUX 3.5 мм",
+                    en: "TV Speaker + AUX 3.5 mm",
+                    fr: "Haut-parleurs TV + AUX 3,5 mm",
+                    es: "Altavoces TV + AUX 3,5 mm",
+                    de: "TV-Lautsprecher + AUX 3,5 mm",
+                    ar: "سماعات التلفاز + AUX 3.5 مم",
+                    zhHant = "電視揚聲器 + AUX 3.5 mm",
+                    ko = "TV 스피커 + AUX 3.5 mm",
+                    ja = "テレビスピーカー + AUX 3.5 mm"
+                )
+            ),
+            AudioOutputOption(
+                id: "tv_external_speaker",
+                label: AppLocaleManager.tr(
+                    ru: "Динамики ТВ + Оптика",
+                    en: "TV Speaker + Optical",
+                    fr: "Haut-parleurs TV + Optique",
+                    es: "Altavoces TV + Óptico",
+                    de: "TV-Lautsprecher + Optisch",
+                    ar: "سماعات التلفاز + بصري",
+                    zhHant = "電視揚聲器 + 光纖",
+                    ko = "TV 스피커 + 광출력",
+                    ja = "テレビスピーカー + 光デジタル"
+                )
+            )
         ]
     }
 
@@ -59,7 +124,8 @@ enum WebOsAudioOutputs {
                 ja: "不明"
             )
         }
-        return standardOptions.first(where: { $0.id == clean })?.label ?? clean
+        return standardOptions.first(where: { $0.id == clean })?.label
+            ?? (AudioPresetLogic.isBluetoothOutput(clean) ? "Bluetooth" : clean)
     }
 
     static func optionsIncluding(_ currentId: String?) -> [AudioOutputOption] {
@@ -69,20 +135,23 @@ enum WebOsAudioOutputs {
               !current.contains(where: { $0.id == id }) else {
             return current
         }
+        let extraLabel = AudioPresetLogic.isBluetoothOutput(id)
+            ? "Bluetooth (\(id))"
+            : AppLocaleManager.tr(
+                ru: "Выход ТВ (\(id))",
+                en: "TV Output (\(id))",
+                fr: "Sortie TV (\(id))",
+                es: "Salida del TV (\(id))",
+                de: "TV-Ausgang (\(id))",
+                ar: "مخرج التلفاز (\(id))",
+                zhHant: "電視輸出 (\(id))",
+                ko: "TV 출력 (\(id))",
+                ja: "テレビ出力 (\(id))"
+            )
         return current + [
             AudioOutputOption(
                 id: id,
-                label: AppLocaleManager.tr(
-                    ru: "Выход ТВ (\(id))",
-                    en: "TV Output (\(id))",
-                    fr: "Sortie TV (\(id))",
-                    es: "Salida del TV (\(id))",
-                    de: "TV-Ausgang (\(id))",
-                    ar: "مخرج التلفاز (\(id))",
-                    zhHant: "電視輸出 (\(id))",
-                    ko: "TV 출력 (\(id))",
-                    ja: "テレビ出力 (\(id))"
-                )
+                label: extraLabel
             )
         ]
     }

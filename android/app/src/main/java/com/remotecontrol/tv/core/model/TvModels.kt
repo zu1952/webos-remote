@@ -137,12 +137,36 @@ enum class AudioPresetTemplate(
     val icon: AudioPresetIcon,
     val defaultOutputId: String
 ) {
+    BLUETOOTH_HEADPHONES(AudioPresetIcon.HEADPHONES, "bt_soundbar"),
+    WIRED_HEADPHONES(AudioPresetIcon.HEADPHONES, "headphone"),
     SOUNDBAR(AudioPresetIcon.SOUNDBAR, "external_arc"),
     HOME_THEATER(AudioPresetIcon.HOME_THEATER, "external_optical"),
     SPEAKER(AudioPresetIcon.SPEAKER, "headphone"),
     CUSTOM(AudioPresetIcon.CUSTOM, "lineout");
 
     fun defaultName(): String = when (this) {
+        BLUETOOTH_HEADPHONES -> AppLocaleManager.tr(
+            ru = "Bluetooth-наушники",
+            en = "Bluetooth Headphones",
+            fr = "Casque Bluetooth",
+            es = "Auriculares Bluetooth",
+            de = "Bluetooth-Kopfhörer",
+            ar = "سماعات بلوتوث",
+            zhHant = "藍牙耳機",
+            ko = "블루투스 헤드폰",
+            ja = "Bluetoothヘッドホン"
+        )
+        WIRED_HEADPHONES -> AppLocaleManager.tr(
+            ru = "Наушники (AUX 3.5 мм)",
+            en = "Headphones (AUX 3.5 mm)",
+            fr = "Casque (AUX 3,5 mm)",
+            es = "Auriculares (AUX 3,5 mm)",
+            de = "Kopfhörer (AUX 3,5 mm)",
+            ar = "سماعات (AUX 3.5 مم)",
+            zhHant = "耳機 (AUX 3.5 mm)",
+            ko = "헤드폰 (AUX 3.5 mm)",
+            ja = "ヘッドホン (AUX 3.5 mm)"
+        )
         SOUNDBAR -> AppLocaleManager.tr(
             ru = "Саундбар",
             en = "Soundbar",
@@ -219,6 +243,90 @@ object AudioPresetLogic {
         ja = "ヘッドホン"
     )
 
+    fun defaultNameFor(icon: AudioPresetIcon): String = when (icon) {
+        AudioPresetIcon.TV -> defaultTvName()
+        AudioPresetIcon.HEADPHONES -> defaultHeadphonesName()
+        AudioPresetIcon.SOUNDBAR -> AudioPresetTemplate.SOUNDBAR.defaultName()
+        AudioPresetIcon.HOME_THEATER -> AppLocaleManager.tr(
+            ru = "Кинотеатр",
+            en = "Home Theater",
+            fr = "Home cinéma",
+            es = "Cine en casa",
+            de = "Heimkino",
+            ar = "مسرح منزلي",
+            zhHant = "家庭劇院",
+            ko = "홈시어터",
+            ja = "ホームシアター"
+        )
+        AudioPresetIcon.SPEAKER -> AudioPresetTemplate.SPEAKER.defaultName()
+        AudioPresetIcon.CUSTOM -> AppLocaleManager.tr(
+            ru = "Другое",
+            en = "Other",
+            fr = "Autre",
+            es = "Otro",
+            de = "Andere",
+            ar = "أخرى",
+            zhHant = "其他",
+            ko = "기타",
+            ja = "その他"
+        )
+    }
+
+    fun resolvedNameOnIconChange(
+        currentName: String,
+        previousIcon: AudioPresetIcon,
+        newIcon: AudioPresetIcon
+    ): String {
+        val trimmed = currentName.trim()
+        val knownDefaults = (
+            AudioPresetIcon.entries.map { defaultNameFor(it) } +
+                AudioPresetTemplate.entries.map { it.defaultName() } +
+                listOf(defaultNameFor(previousIcon))
+            )
+        return if (trimmed.isEmpty() || knownDefaults.any { it.equals(trimmed, ignoreCase = true) }) {
+            defaultNameFor(newIcon)
+        } else {
+            currentName
+        }
+    }
+
+    fun applyUpdate(
+        presets: List<AudioOutputPreset>,
+        id: String,
+        name: String? = null,
+        icon: AudioPresetIcon? = null,
+        outputId: String? = null
+    ): List<AudioOutputPreset> {
+        val targetIdx = presets.indexOfFirst { it.id == id }
+        if (targetIdx < 0) return presets
+        val oldPreset = presets[targetIdx]
+        val nextIcon = icon ?: oldPreset.icon
+        val nextName = when {
+            name != null -> name
+            icon != null && icon != oldPreset.icon ->
+                resolvedNameOnIconChange(oldPreset.name, oldPreset.icon, icon)
+            else -> oldPreset.name
+        }
+        val nextOutputId = outputId ?: oldPreset.outputId
+        val shouldSwap = outputId != null && outputId != oldPreset.outputId
+        val otherIdx = if (shouldSwap) {
+            presets.indexOfFirst { it.id != id && it.outputId == outputId }
+        } else {
+            -1
+        }
+        return presets.mapIndexed { idx, preset ->
+            when (idx) {
+                targetIdx -> preset.copy(
+                    name = nextName,
+                    icon = nextIcon,
+                    outputId = nextOutputId
+                )
+                otherIdx -> preset.copy(outputId = oldPreset.outputId)
+                else -> preset
+            }
+        }
+    }
+
     fun defaultPresets(
         tvOutputId: String = "tv_speaker",
         headphonesOutputId: String = "headphone"
@@ -237,6 +345,20 @@ object AudioPresetLogic {
         )
     )
 
+    fun isBluetoothOutput(outputId: String?): Boolean {
+        val norm = outputId?.trim()?.lowercase() ?: return false
+        return norm == "bt_soundbar" || norm == "bluetooth" || norm.startsWith("bt_") || norm.contains("bluetooth")
+    }
+
+    fun suggestedTemplateForOutput(outputId: String): Pair<AudioPresetIcon, String> = when {
+        isBluetoothOutput(outputId) -> AudioPresetIcon.HEADPHONES to AudioPresetTemplate.BLUETOOTH_HEADPHONES.defaultName()
+        outputId == "headphone" -> AudioPresetIcon.HEADPHONES to defaultHeadphonesName()
+        outputId == "tv_speaker" -> AudioPresetIcon.TV to defaultTvName()
+        outputId == "external_arc" -> AudioPresetIcon.SOUNDBAR to AudioPresetTemplate.SOUNDBAR.defaultName()
+        outputId == "external_optical" -> AudioPresetIcon.HOME_THEATER to defaultNameFor(AudioPresetIcon.HOME_THEATER)
+        else -> AudioPresetIcon.CUSTOM to defaultNameFor(AudioPresetIcon.CUSTOM)
+    }
+
     fun matchingPresetIndex(
         presets: List<AudioOutputPreset>,
         currentSoundOutput: String?
@@ -244,8 +366,12 @@ object AudioPresetLogic {
         if (presets.isEmpty()) return -1
         val exact = presets.indexOfFirst { it.outputId == currentSoundOutput }
         if (exact >= 0) return exact
-        if (currentSoundOutput == "bt_soundbar") {
-            return presets.indexOfFirst { it.outputId == "headphone" }
+        if (isBluetoothOutput(currentSoundOutput)) {
+            val btIdx = presets.indexOfFirst { isBluetoothOutput(it.outputId) }
+            if (btIdx >= 0) return btIdx
+            return presets.indexOfFirst {
+                it.outputId == "headphone" && it.icon == AudioPresetIcon.HEADPHONES
+            }
         }
         return -1
     }
@@ -254,8 +380,8 @@ object AudioPresetLogic {
         presets: List<AudioOutputPreset>,
         targetPreset: AudioOutputPreset
     ): String? {
-        if (targetPreset.outputId != "headphone") return null
-        val hasExplicitBluetooth = presets.any { it.outputId == "bt_soundbar" }
+        if (targetPreset.outputId != "headphone" || targetPreset.icon != AudioPresetIcon.HEADPHONES) return null
+        val hasExplicitBluetooth = presets.any { isBluetoothOutput(it.outputId) }
         return if (hasExplicitBluetooth) null else "bt_soundbar"
     }
 
@@ -265,7 +391,7 @@ object AudioPresetLogic {
         isActivePreset: Boolean
     ): Boolean {
         if (preset.icon != AudioPresetIcon.HEADPHONES) return false
-        return preset.outputId == "bt_soundbar" || (isActivePreset && currentSoundOutput == "bt_soundbar")
+        return isBluetoothOutput(preset.outputId) || (isActivePreset && isBluetoothOutput(currentSoundOutput))
     }
 
     fun cycleNextPreset(

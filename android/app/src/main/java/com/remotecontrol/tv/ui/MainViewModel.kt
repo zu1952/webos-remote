@@ -1427,6 +1427,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         return newPreset.id
     }
 
+    fun addAudioPresetForOutput(outputId: String): String {
+        val clean = outputId.trim()
+        if (clean.isEmpty()) return ""
+        val existing = audioPresets.value.firstOrNull { it.outputId == clean }
+        if (existing != null) return existing.id
+        val (icon, name) = AudioPresetLogic.suggestedTemplateForOutput(clean)
+        val deviceId = currentDeviceKeyId()
+        val newPreset = AudioOutputPreset(
+            id = "preset_${System.currentTimeMillis()}_${(100..999).random()}",
+            name = name,
+            icon = icon,
+            outputId = clean
+        )
+        val updated = audioPresets.value + newPreset
+        audioPresets.value = updated
+        pairingStore.saveAudioPresets(deviceId, updated)
+        return newPreset.id
+    }
+
     fun updateAudioPreset(
         id: String,
         name: String? = null,
@@ -1434,17 +1453,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         outputId: String? = null
     ) {
         val deviceId = currentDeviceKeyId()
-        val updated = audioPresets.value.map { preset ->
-            if (preset.id == id) {
-                preset.copy(
-                    name = name ?: preset.name,
-                    icon = icon ?: preset.icon,
-                    outputId = outputId ?: preset.outputId
-                )
-            } else {
-                preset
-            }
-        }
+        val updated = AudioPresetLogic.applyUpdate(
+            presets = audioPresets.value,
+            id = id,
+            name = name,
+            icon = icon,
+            outputId = outputId
+        )
         audioPresets.value = updated
         pairingStore.saveAudioPresets(deviceId, updated)
         if (updated.size >= 2) {
@@ -1469,6 +1484,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         soundOutputDialogVisible.value = visible
+        if (visible) {
+            viewModelScope.launch { activeController().refreshSoundOutput() }
+        }
     }
 
     fun updateSoundOutputRole(isPersonal: Boolean, outputId: String) {

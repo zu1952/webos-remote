@@ -952,6 +952,12 @@ final class LgWebOsController: NSObject, TvController, URLSessionWebSocketDelega
             }
         }
 
+        subscribe("ssap://audio/getSoundOutput") { [weak self] payload in
+            if let output = WebOsProtocol.parseSoundOutput(payload) {
+                self?.updateState { $0.soundOutput = output }
+            }
+        }
+
         subscribe("ssap://com.webos.service.ime/registerRemoteKeyboard") { [weak self] payload in
             if let focused = WebOsProtocol.parseKeyboardFocus(payload) {
                 self?.updateState { $0.isKeyboardOpen = focused }
@@ -1222,6 +1228,13 @@ final class LgWebOsController: NSObject, TvController, URLSessionWebSocketDelega
 
     func setMute(_ mute: Bool) async {
         _ = try? await request("ssap://audio/setMute", payload: ["mute": mute])
+    }
+
+    func refreshSoundOutput() async {
+        if let actual = try? await request("ssap://audio/getSoundOutput"),
+           let output = WebOsProtocol.parseSoundOutput(actual) {
+            updateState { $0.soundOutput = output }
+        }
     }
 
     func setSoundOutput(_ output: String) async {

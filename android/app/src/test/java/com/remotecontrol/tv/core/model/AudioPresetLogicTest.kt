@@ -75,4 +75,57 @@ class AudioPresetLogicTest {
         assertNull(AudioPresetLogic.fallbackOutputFor(proWithBt, proWithBt[1]))
         assertTrue(AudioPresetLogic.shouldShowBluetoothBadge(proWithBt[2], "tv_speaker", isActivePreset = false))
     }
+
+    @Test
+    fun applyUpdate_autoRenamesDefaultNameOnIconChange() {
+        val initial = listOf(
+            AudioOutputPreset("tv", AudioPresetLogic.defaultNameFor(AudioPresetIcon.TV), AudioPresetIcon.TV, "tv_speaker"),
+            AudioOutputPreset("hp", AudioPresetLogic.defaultNameFor(AudioPresetIcon.HEADPHONES), AudioPresetIcon.HEADPHONES, "headphone")
+        )
+        val updated = AudioPresetLogic.applyUpdate(initial, id = "hp", icon = AudioPresetIcon.SPEAKER)
+        assertEquals(AudioPresetIcon.SPEAKER, updated[1].icon)
+        assertEquals(AudioPresetLogic.defaultNameFor(AudioPresetIcon.SPEAKER), updated[1].name)
+        assertEquals(initial[0].name, updated[0].name)
+    }
+
+    @Test
+    fun applyUpdate_preservesCustomNameOnIconChange() {
+        val initial = listOf(
+            AudioOutputPreset("tv", "TV", AudioPresetIcon.TV, "tv_speaker"),
+            AudioOutputPreset("sp", "Bedroom Speakers", AudioPresetIcon.HEADPHONES, "headphone")
+        )
+        val updated = AudioPresetLogic.applyUpdate(initial, id = "sp", icon = AudioPresetIcon.SPEAKER)
+        assertEquals(AudioPresetIcon.SPEAKER, updated[1].icon)
+        assertEquals("Bedroom Speakers", updated[1].name)
+    }
+
+    @Test
+    fun applyUpdate_swapsOutputsWhenAssignedToAnotherPreset() {
+        val initial = listOf(
+            AudioOutputPreset("tv", "TV", AudioPresetIcon.TV, "tv_speaker"),
+            AudioOutputPreset("sp", "Speakers", AudioPresetIcon.SPEAKER, "headphone")
+        )
+        val updated = AudioPresetLogic.applyUpdate(initial, id = "sp", outputId = "tv_speaker")
+        assertEquals("headphone", updated[0].outputId)
+        assertEquals("tv_speaker", updated[1].outputId)
+    }
+
+    @Test
+    fun bluetoothOutput_doesNotMatchSpeakerRepurposedHeadphone() {
+        val presets = listOf(
+            AudioOutputPreset("tv", "TV", AudioPresetIcon.TV, "tv_speaker"),
+            AudioOutputPreset("sp", "Speakers", AudioPresetIcon.SPEAKER, "headphone")
+        )
+        assertEquals(-1, AudioPresetLogic.matchingPresetIndex(presets, "bt_soundbar"))
+        assertNull(AudioPresetLogic.fallbackOutputFor(presets, presets[1]))
+    }
+
+    @Test
+    fun isBluetoothOutput_matchesKnownIds() {
+        assertTrue(AudioPresetLogic.isBluetoothOutput("bt_soundbar"))
+        assertTrue(AudioPresetLogic.isBluetoothOutput("bluetooth"))
+        assertTrue(AudioPresetLogic.isBluetoothOutput("bt_headphone"))
+        assertFalse(AudioPresetLogic.isBluetoothOutput("headphone"))
+        assertFalse(AudioPresetLogic.isBluetoothOutput("tv_speaker"))
+    }
 }

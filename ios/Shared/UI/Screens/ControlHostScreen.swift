@@ -378,6 +378,7 @@ struct ControlHostScreen: View {
                     presets: vm.audioPresets,
                     onActivateOutput: { vm.activateSoundOutput($0) },
                     onAddPreset: { vm.addAudioPreset(template: $0) },
+                    onAddPresetForOutput: { vm.addAudioPresetForOutput($0) },
                     onUpdatePreset: { id, name, icon, outputId in
                         vm.updateAudioPreset(id: id, name: name, icon: icon, outputId: outputId)
                     },
@@ -769,194 +770,433 @@ private struct AudioOutputConfigSheet: View {
     let presets: [AudioOutputPreset]
     let onActivateOutput: (String) -> Void
     let onAddPreset: (AudioPresetTemplate) -> String
+    var onAddPresetForOutput: (String) -> String = { _ in "" }
     let onUpdatePreset: (String, String?, AudioPresetIcon?, String?) -> Void
     let onDeletePreset: (String) -> Void
     let onDismiss: () -> Void
 
-    @State private var selectedPresetId: String = ""
+    @State private var navPath: [String] = []
 
     private var safePresets: [AudioOutputPreset] {
         presets.isEmpty ? AudioPresetLogic.defaultPresets() : presets
     }
 
-    private var selectedPreset: AudioOutputPreset {
-        safePresets.first(where: { $0.id == selectedPresetId }) ?? safePresets[0]
-    }
-
-    private var options: [AudioOutputOption] {
-        WebOsAudioOutputs.optionsIncluding(currentSoundOutput)
-    }
-
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $navPath) {
+            let matchedIdx = AudioPresetLogic.matchingPresetIndex(
+                presets: safePresets,
+                currentSoundOutput: currentSoundOutput
+            )
             ScrollView {
-                VStack(spacing: 12) {
-                    // Scrollable tabs + Add menu
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(safePresets) { preset in
-                                let isSelected = (preset.id == selectedPreset.id)
-                                let isLive = (preset.outputId == currentSoundOutput)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(
+                        AppLocaleManager.tr(
+                            ru: "Нажатие на кнопку звука переключает режимы по кругу. Нажмите на режим, чтобы включить его сейчас.",
+                            en: "Tapping the audio button cycles through these modes. Tap a mode to activate it now.",
+                            fr: "Appuyer sur le bouton audio fait défiler ces modes. Touchez un mode pour l'activer.",
+                            es: "Al pulsar el botón de audio se alternan estos modos. Toca uno para activarlo.",
+                            de: "Tippen auf die Audio-Taste wechselt zwischen diesen Modi. Tippe zum Aktivieren.",
+                            ar: "الضغط على زر الصوت يبدّل بين هذه الأوضاع. انقر على وضع لتفعيله الآن.",
+                            zhHant: "點擊音訊按鈕會循環切換這些模式。點擊模式可立即啟用。",
+                            ko: "오디오 버튼을 누르면 이 모드들이 순환 전환됩니다. 탭하여 바로 활성화하세요.",
+                            ja: "音声ボタンをタップするとモードが切り替わります。タップして今すぐ有効化できます。"
+                        )
+                    )
+                    .font(.caption)
+                    .foregroundColor(RemoteTheme.onSurfaceVariant)
+
+                    if let liveOutput = currentSoundOutput?.trimmingCharacters(in: .whitespacesAndNewlines),
+                       !liveOutput.isEmpty,
+                       matchedIdx == nil {
+                        HStack(spacing: 8) {
+                            Circle()
+                                .fill(RemoteTheme.success)
+                                .frame(width: 8, height: 8)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(
+                                    AppLocaleManager.tr(
+                                        ru: "Сейчас на ТВ: \(WebOsAudioOutputs.labelFor(liveOutput))",
+                                        en: "Active on TV: \(WebOsAudioOutputs.labelFor(liveOutput))",
+                                        fr: "Actif sur la TV : \(WebOsAudioOutputs.labelFor(liveOutput))",
+                                        es: "Activo en TV: \(WebOsAudioOutputs.labelFor(liveOutput))",
+                                        de: "Auf TV aktiv: \(WebOsAudioOutputs.labelFor(liveOutput))",
+                                        ar: "نشط على التلفاز: \(WebOsAudioOutputs.labelFor(liveOutput))",
+                                        zhHant: "電視目前輸出：\(WebOsAudioOutputs.labelFor(liveOutput))",
+                                        ko: "TV 현재 출력: \(WebOsAudioOutputs.labelFor(liveOutput))",
+                                        ja: "テレビの現在の出力：\(WebOsAudioOutputs.labelFor(liveOutput))"
+                                    )
+                                )
+                                .font(.caption.weight(.semibold))
+                                .foregroundColor(RemoteTheme.onSurface)
+                                .lineLimit(1)
+
+                                Text(
+                                    AppLocaleManager.tr(
+                                        ru: "Этот выход ещё не добавлен в кнопку",
+                                        en: "This output is not on the button yet",
+                                        fr: "Cette sortie n'est pas encore sur le bouton",
+                                        es: "Esta salida aún no está en el botón",
+                                        de: "Dieser Ausgang ist noch nicht auf der Taste",
+                                        ar: "هذا المخرج غير مضاف للزر بعد",
+                                        zhHant: "此輸出尚未加入按鈕",
+                                        ko: "이 출력은 아직 버튼에 없습니다",
+                                        ja: "この出力はまだボタンに追加されていません"
+                                    )
+                                )
+                                .font(.caption2)
+                                .foregroundColor(RemoteTheme.onSurfaceVariant)
+                            }
+
+                            Spacer(minLength: 0)
+
+                            Button {
+                                _ = onAddPresetForOutput(liveOutput)
+                            } label: {
+                                Text(
+                                    AppLocaleManager.tr(
+                                        ru: "+ Добавить",
+                                        en: "+ Add",
+                                        fr: "+ Ajouter",
+                                        es: "+ Añadir",
+                                        de: "+ Hinzu",
+                                        ar: "+ إضافة",
+                                        zhHant: "+ 新增",
+                                        ko: "+ 추가",
+                                        ja: "+ 追加"
+                                    )
+                                )
+                                .font(.caption.weight(.semibold))
+                                .foregroundColor(RemoteTheme.primary)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(RemoteTheme.success.opacity(0.14))
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .stroke(RemoteTheme.success.opacity(0.45), lineWidth: 1)
+                        )
+                    }
+
+                    VStack(spacing: 8) {
+                        ForEach(Array(safePresets.enumerated()), id: \.element.id) { index, preset in
+                            let isLive = (index == matchedIdx)
+                            HStack(spacing: 8) {
                                 Button {
-                                    selectedPresetId = preset.id
+                                    Haptics.tap()
+                                    onActivateOutput(preset.outputId)
                                 } label: {
-                                    HStack(spacing: 6) {
+                                    HStack(spacing: 10) {
                                         AudioPresetIconView(
                                             icon: preset.icon,
-                                            size: 15,
-                                            color: isSelected ? RemoteTheme.onPrimaryContainer : RemoteTheme.onSurfaceVariant,
+                                            size: 18,
+                                            color: isLive ? RemoteTheme.onPrimaryContainer : RemoteTheme.onSurfaceVariant,
                                             showBluetoothBadge: AudioPresetLogic.shouldShowBluetoothBadge(
                                                 preset: preset,
                                                 currentSoundOutput: currentSoundOutput,
                                                 isActivePreset: isLive
                                             )
                                         )
-                                        Text(preset.name)
-                                            .font(.subheadline.weight(.medium))
-                                            .foregroundColor(isSelected ? RemoteTheme.onPrimaryContainer : RemoteTheme.onSurfaceVariant)
-                                            .lineLimit(1)
-                                        if isLive {
-                                            Circle()
-                                                .fill(RemoteTheme.success)
-                                                .frame(width: 7, height: 7)
+                                        .frame(width: 40, height: 40)
+                                        .background(
+                                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                                .fill(isLive ? RemoteTheme.primaryContainer : RemoteTheme.surface)
+                                        )
+
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            HStack(spacing: 6) {
+                                                Text(preset.name)
+                                                    .font(.subheadline.weight(.semibold))
+                                                    .foregroundColor(RemoteTheme.onSurface)
+                                                    .lineLimit(1)
+                                                if isLive {
+                                                    Text(Strings.audioNowBadge)
+                                                        .font(.caption2.weight(.semibold))
+                                                        .foregroundColor(RemoteTheme.successText)
+                                                        .padding(.horizontal, 6)
+                                                        .padding(.vertical, 2)
+                                                        .background(RoundedRectangle(cornerRadius: 8).fill(RemoteTheme.success.opacity(0.2)))
+                                                }
+                                            }
+                                            Text(WebOsAudioOutputs.labelFor(preset.outputId))
+                                                .font(.caption)
+                                                .foregroundColor(RemoteTheme.onSurfaceVariant)
+                                                .lineLimit(1)
                                         }
+                                        Spacer(minLength: 0)
                                     }
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 8)
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+
+                                NavigationLink(value: preset.id) {
+                                    Image(systemName: "pencil")
+                                        .font(.system(size: 14, weight: .semibold))
+                                        .foregroundColor(RemoteTheme.onSurfaceVariant)
+                                        .frame(width: 34, height: 34)
+                                        .background(
+                                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                                .fill(RemoteTheme.surface)
+                                        )
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(
+                                    AppLocaleManager.tr(
+                                        ru: "Изменить",
+                                        en: "Edit",
+                                        fr: "Modifier",
+                                        es: "Editar",
+                                        de: "Bearbeiten",
+                                        ar: "تعديل",
+                                        zhHant: "編輯",
+                                        ko: "편집",
+                                        ja: "編集"
+                                    )
+                                )
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 8)
+                            .background(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .fill(isLive ? RemoteTheme.primaryContainer.opacity(0.35) : RemoteTheme.surfaceVariant)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .stroke(isLive ? RemoteTheme.primary : Color.clear, lineWidth: 1)
+                            )
+                        }
+                    }
+
+                    Menu {
+                        ForEach(AudioPresetTemplate.allCases) { template in
+                            Button {
+                                let newId = onAddPreset(template)
+                                if !newId.isEmpty {
+                                    navPath.append(newId)
+                                }
+                            } label: {
+                                Text(template.defaultName)
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "plus")
+                                .font(.system(size: 14, weight: .semibold))
+                            Text(
+                                AppLocaleManager.tr(
+                                    ru: "Добавить режим",
+                                    en: "Add mode",
+                                    fr: "Ajouter un mode",
+                                    es: "Añadir modo",
+                                    de = "Modus hinzufügen",
+                                    ar: "إضافة وضع",
+                                    zhHant: "新增模式",
+                                    ko: "모드 추가",
+                                    ja: "モードを追加"
+                                )
+                            )
+                            .font(.subheadline.weight(.semibold))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 11)
+                        .foregroundColor(RemoteTheme.onSurface)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .stroke(RemoteTheme.outline, lineWidth: 1)
+                        )
+                    }
+                }
+                .padding(16)
+            }
+            .background(RemoteTheme.background)
+            .navigationTitle(Strings.audioConfigTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(Strings.actionDone, action: onDismiss)
+                }
+            }
+            .navigationDestination(for: String.self) { presetId in
+                AudioPresetEditorView(
+                    presetId: presetId,
+                    currentSoundOutput: currentSoundOutput,
+                    presets: safePresets,
+                    onUpdatePreset: onUpdatePreset,
+                    onDeletePreset: { id in
+                        onDeletePreset(id)
+                        if !navPath.isEmpty {
+                            navPath.removeLast()
+                        }
+                    }
+                )
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+}
+
+private struct AudioPresetEditorView: View {
+    let presetId: String
+    let currentSoundOutput: String?
+    let presets: [AudioOutputPreset]
+    let onUpdatePreset: (String, String?, AudioPresetIcon?, String?) -> Void
+    let onDeletePreset: (String) -> Void
+
+    private var preset: AudioOutputPreset? {
+        presets.first(where: { $0.id == presetId })
+    }
+
+    private var options: [AudioOutputOption] {
+        WebOsAudioOutputs.optionsIncluding(currentSoundOutput)
+    }
+
+    private let deviceColumns = [
+        GridItem(.flexible(), spacing: 8),
+        GridItem(.flexible(), spacing: 8),
+        GridItem(.flexible(), spacing: 8)
+    ]
+
+    var body: some View {
+        ScrollView {
+            if let preset {
+                VStack(alignment: .leading, spacing: 16) {
+                    // Section 1: Device type (2x3 grid with labels)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(
+                            AppLocaleManager.tr(
+                                ru: "Устройство",
+                                en: "Device",
+                                fr: "Appareil",
+                                es: "Dispositivo",
+                                de: "Gerät",
+                                ar: "الجهاز",
+                                zhHant: "裝置",
+                                ko: "기기",
+                                ja: "デバイス"
+                            )
+                        )
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(RemoteTheme.onSurfaceVariant)
+
+                        LazyVGrid(columns: deviceColumns, spacing: 8) {
+                            ForEach(AudioPresetIcon.allCases, id: \.self) { iconOption in
+                                let isIconSelected = (preset.icon == iconOption)
+                                Button {
+                                    onUpdatePreset(preset.id, nil, iconOption, nil)
+                                } label: {
+                                    VStack(spacing: 5) {
+                                        AudioPresetIconView(
+                                            icon: iconOption,
+                                            size: 18,
+                                            color: isIconSelected ? RemoteTheme.onPrimaryContainer : RemoteTheme.onSurfaceVariant
+                                        )
+                                        Text(AudioPresetLogic.defaultName(for: iconOption))
+                                            .font(.caption2.weight(isIconSelected ? .semibold : .regular))
+                                            .foregroundColor(isIconSelected ? RemoteTheme.onPrimaryContainer : RemoteTheme.onSurfaceVariant)
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.8)
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 10)
+                                    .padding(.horizontal, 4)
                                     .background(
-                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                            .fill(isSelected ? RemoteTheme.primaryContainer : RemoteTheme.surfaceVariant)
+                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                            .fill(isIconSelected ? RemoteTheme.primaryContainer : RemoteTheme.surfaceVariant)
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                            .stroke(isIconSelected ? RemoteTheme.primary : Color.clear, lineWidth: 1.5)
                                     )
                                 }
                                 .buttonStyle(.plain)
                             }
-
-                            Menu {
-                                ForEach(AudioPresetTemplate.allCases) { template in
-                                    Button {
-                                        let newId = onAddPreset(template)
-                                        selectedPresetId = newId
-                                    } label: {
-                                        Text(template.defaultName)
-                                    }
-                                }
-                            } label: {
-                                Image(systemName: "plus")
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .foregroundColor(RemoteTheme.onSurface)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 9)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                            .fill(RemoteTheme.surfaceVariant)
-                                    )
-                            }
                         }
                     }
 
-                    // Editable name + delete
-                    HStack(spacing: 8) {
-                        TextField(
+                    // Section 2: Name
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(
                             AppLocaleManager.tr(
-                                ru: "Название вкладки",
-                                en: "Tab name",
-                                fr: "Nom de l'onglet",
-                                es: "Nombre de pestaña",
-                                de: "Tab-Name",
-                                ar: "اسم التبويب",
-                                zhHant: "分頁名稱",
-                                ko: "탭 이름",
-                                ja: "タブ名"
-                            ),
-                            text: Binding(
-                                get: { selectedPreset.name },
-                                set: { onUpdatePreset(selectedPreset.id, $0, nil, nil) }
+                                ru: "Название",
+                                en: "Name",
+                                fr: "Nom",
+                                es: "Nombre",
+                                de: "Name",
+                                ar: "الاسم",
+                                zhHant: "名稱",
+                                ko: "이름",
+                                ja: "名前"
                             )
                         )
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(RemoteTheme.onSurfaceVariant)
+
+                        HStack(spacing: 8) {
+                            TextField(
+                                AppLocaleManager.tr(
+                                    ru: "Название режима",
+                                    en: "Mode name",
+                                    fr: "Nom du mode",
+                                    es: "Nombre del modo",
+                                    de: "Modusname",
+                                    ar: "اسم الوضع",
+                                    zhHant: "模式名稱",
+                                    ko: "모드 이름",
+                                    ja: "モード名"
+                                ),
+                                text: Binding(
+                                    get: { preset.name },
+                                    set: { onUpdatePreset(preset.id, $0, nil, nil) }
+                                )
+                            )
+                            if !preset.name.isEmpty {
+                                Button {
+                                    onUpdatePreset(preset.id, "", nil, nil)
+                                } label: {
+                                    Image(systemName: "xmark.circle.fill")
+                                        .foregroundColor(RemoteTheme.onSurfaceVariant)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 10)
                         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(RemoteTheme.surfaceVariant))
                         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(RemoteTheme.outline, lineWidth: 1))
-
-                        if safePresets.count > AudioPresetLogic.minPresets {
-                            Button(role: .destructive) {
-                                let nextId = safePresets.first(where: { $0.id != selectedPreset.id })?.id ?? ""
-                                onDeletePreset(selectedPreset.id)
-                                selectedPresetId = nextId
-                            } label: {
-                                Image(systemName: "trash")
-                                    .font(.system(size: 16))
-                                    .foregroundColor(RemoteTheme.error)
-                                    .frame(width: 40, height: 40)
-                                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(RemoteTheme.surfaceVariant))
-                            }
-                            .buttonStyle(.plain)
-                        }
                     }
 
-                    // Icon picker
-                    HStack(spacing: 8) {
-                        ForEach(AudioPresetIcon.allCases, id: \.self) { iconOption in
-                            let isIconSelected = (selectedPreset.icon == iconOption)
-                            Button {
-                                onUpdatePreset(selectedPreset.id, nil, iconOption, nil)
-                            } label: {
-                                AudioPresetIconView(
-                                    icon: iconOption,
-                                    size: 17,
-                                    color: isIconSelected ? RemoteTheme.onPrimaryContainer : RemoteTheme.onSurfaceVariant
-                                )
-                                .frame(width: 40, height: 40)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .fill(isIconSelected ? RemoteTheme.primaryContainer : RemoteTheme.surfaceVariant)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .stroke(isIconSelected ? RemoteTheme.primary : Color.clear, lineWidth: 1.5)
-                                )
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        Spacer()
-                    }
-
-                    if selectedPreset.outputId != currentSoundOutput {
-                        Button {
-                            onActivateOutput(selectedPreset.outputId)
-                        } label: {
-                            Text(
-                                AppLocaleManager.tr(
-                                    ru: "Включить «\(selectedPreset.name)» на ТВ",
-                                    en: "Activate \"\(selectedPreset.name)\" on TV",
-                                    fr: "Activer « \(selectedPreset.name) » sur la TV",
-                                    es: "Activar \"\(selectedPreset.name)\" en el TV",
-                                    de: "„\(selectedPreset.name)“ auf TV aktivieren",
-                                    ar: "تفعيل \"\(selectedPreset.name)\" على التلفاز",
-                                    zhHant: "在電視上啟用「\(selectedPreset.name)」",
-                                    ko: "TV에서 '\(selectedPreset.name)' 활성화",
-                                    ja: "テレビで「\(selectedPreset.name)」を有効化"
-                                )
+                    // Section 3: TV Audio Output
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(
+                            AppLocaleManager.tr(
+                                ru: "Выход звука на ТВ",
+                                en: "TV Audio Output",
+                                fr: "Sortie audio TV",
+                                es: "Salida de audio del TV",
+                                de: "TV-Audioausgang",
+                                ar: "مخرج صوت التلفاز",
+                                zhHant: "電視音訊輸出",
+                                ko: "TV 오디오 출력",
+                                ja: "テレビの音声出力"
                             )
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(RemoteTheme.outline, lineWidth: 1))
-                            .foregroundColor(RemoteTheme.onSurface)
-                        }
-                        .buttonStyle(.plain)
-                    }
+                        )
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(RemoteTheme.onSurfaceVariant)
 
-                    VStack(spacing: 6) {
                         ForEach(options) { option in
-                            let isSelected = (option.id == selectedPreset.outputId)
+                            let isSelected = (option.id == preset.outputId)
                             let isLive = (option.id == currentSoundOutput)
-                            let otherPreset = safePresets.first(where: {
-                                $0.id != selectedPreset.id && $0.outputId == option.id
+                            let otherPreset = presets.first(where: {
+                                $0.id != preset.id && $0.outputId == option.id
                             })
 
                             Button {
-                                onUpdatePreset(selectedPreset.id, nil, nil, option.id)
+                                onUpdatePreset(preset.id, nil, nil, option.id)
                             } label: {
                                 HStack(spacing: 10) {
                                     Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
@@ -994,25 +1234,54 @@ private struct AudioOutputConfigSheet: View {
                             .buttonStyle(.plain)
                         }
                     }
+
+                    // Delete button
+                    if presets.count > AudioPresetLogic.minPresets {
+                        Button(role: .destructive) {
+                            onDeletePreset(preset.id)
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "trash")
+                                Text(
+                                    AppLocaleManager.tr(
+                                        ru: "Удалить режим",
+                                        en: "Delete mode",
+                                        fr: "Supprimer le mode",
+                                        es: "Eliminar modo",
+                                        de: "Modus löschen",
+                                        ar: "حذف الوضع",
+                                        zhHant: "刪除模式",
+                                        ko: "모드 삭제",
+                                        ja: "モードを削除"
+                                    )
+                                )
+                                .font(.subheadline.weight(.semibold))
+                            }
+                            .foregroundColor(RemoteTheme.error)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
                 .padding(16)
             }
-            .background(RemoteTheme.background)
-            .navigationTitle(Strings.audioConfigTitle)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(Strings.actionDone, action: onDismiss)
-                }
-            }
-            .onAppear {
-                if selectedPresetId.isEmpty {
-                    selectedPresetId = safePresets.first(where: { $0.outputId == currentSoundOutput })?.id
-                        ?? safePresets[0].id
-                }
-            }
         }
-        .preferredColorScheme(.dark)
+        .background(RemoteTheme.background)
+        .navigationTitle(
+            AppLocaleManager.tr(
+                ru: "Настройка режима",
+                en: "Edit Mode",
+                fr: "Modifier le mode",
+                es: "Editar modo",
+                de: "Modus bearbeiten",
+                ar: "تعديل الوضع",
+                zhHant: "編輯模式",
+                ko: "모드 편집",
+                ja: "モードを編集"
+            )
+        )
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

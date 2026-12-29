@@ -175,6 +175,7 @@ class MainActivity : ComponentActivity() {
                             onUpdateSoundOutputRole = vm::updateSoundOutputRole,
                             onActivateSoundOutput = vm::activateSoundOutput,
                             onAddAudioPreset = vm::addAudioPreset,
+                            onAddAudioPresetForOutput = vm::addAudioPresetForOutput,
                             onUpdateAudioPreset = vm::updateAudioPreset,
                             onDeleteAudioPreset = vm::deleteAudioPreset,
                             onSendText = vm::sendText,
